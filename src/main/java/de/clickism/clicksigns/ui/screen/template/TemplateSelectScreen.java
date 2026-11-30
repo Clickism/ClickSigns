@@ -15,12 +15,10 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.function.Consumer;
 
-import static de.clickism.clicksigns.util.ComponentUtil.l;
 import static de.clickism.clicksigns.util.ComponentUtil.t;
 
 public class TemplateSelectScreen extends UiScreen<TemplateSelectScreen> {
     private final State<Boolean> showLocal = state(false);
-    private final State<Template> selected = state(null);
 
     private Consumer<Template> onTemplateSelected = template -> {};
     private boolean reloadedLocal = false;
@@ -33,7 +31,7 @@ public class TemplateSelectScreen extends UiScreen<TemplateSelectScreen> {
     @Override
     public void build() {
         Ref<TemplateList> listRef = ref();
-        Ref<TemplateInfo> infoRef = ref();
+        Ref<TemplatePreview> previewRef = ref();
 
         if (showLocal.get() && !reloadedLocal) {
             reloadedLocal = true;
@@ -41,7 +39,6 @@ public class TemplateSelectScreen extends UiScreen<TemplateSelectScreen> {
             ClickSignsClient.LOCAL_TEMPLATE_MANAGER.reload();
         }
 
-        var selected = this.selected.get();
         this.grow()
             .children(
                 // Top Bar
@@ -66,8 +63,12 @@ public class TemplateSelectScreen extends UiScreen<TemplateSelectScreen> {
                                         .when(context -> showLocal.get(), style()
                                             .alpha(UiConstants.INACTIVE_ALPHA)))
                                     .onClick(event -> {
-                                        showLocal.update(false);
-                                        this.selected.update(o -> null); // Clear selection when switching to resource templates
+                                        if (showLocal.get()) {
+                                            showLocal.update(false);
+                                        } else {
+                                            listRef.get().selected(null);
+                                            previewRef.get().select(null);
+                                        }
                                     }),
                                 button(t("💾", "clicksigns.template.category.local"))
                                     .tooltip(t("clicksigns.template.category.local.tooltip"))
@@ -76,8 +77,12 @@ public class TemplateSelectScreen extends UiScreen<TemplateSelectScreen> {
                                         .when(context -> !showLocal.get(), style()
                                             .alpha(UiConstants.INACTIVE_ALPHA)))
                                     .onClick(event -> {
-                                        showLocal.update(true);
-                                        this.selected.update(o -> null); // Clear selection when switching to resource templates
+                                        if (!showLocal.get()) {
+                                            showLocal.update(true);
+                                        } else {
+                                            listRef.get().selected(null);
+                                            previewRef.get().select(null);
+                                        }
                                     })
                             ),
 
@@ -85,7 +90,7 @@ public class TemplateSelectScreen extends UiScreen<TemplateSelectScreen> {
                             .growWidth()
                             .crossAlign(Align.END)
                             .children(
-                                button(t("📦", "clicksigns.template.installedPacks"))
+                                button(t("📥", "clicksigns.template.installedPacks"))
                                     .tooltip(t("clicksigns.template.installedPacks.tooltip"))
                                     .onClick(event -> {
                                         // Open installed packs screen
@@ -106,72 +111,95 @@ public class TemplateSelectScreen extends UiScreen<TemplateSelectScreen> {
                             .children(
                                 new TemplateList()
                                     .ref(listRef)
-                                    .selected(this.selected.get())
                                     .showLocal(showLocal.get())
                                     .grow()
-                                    .onTemplateSelected(this.selected::update)
+                                    .onTemplateSelected(template -> previewRef.get().select(template))
                             ),
 
                         // Preview
-                        box()
-                            .grow()
-                            .padding(16)
-                            .children(
-                                // Template info
-                                new TemplateInfo()
-                                    .ref(infoRef),
-                                // Spacer
-                                box().grow(),
-                                // Buttons
-                                box()
-                                    .horizontal()
-                                    .growWidth()
-                                    .childGap(8)
-                                    .children(
-                                        // Delete button
-                                        showLocal.get() && selected != null
-                                            ? button(t("🗑", "clicksigns.templateList.delete"))
-                                            .buttonColor(UiColor.MAROON)
-                                            .growWidth()
-                                            .onClick(event -> {
-                                                // Delete template
-                                                ClickSignsClient.LOCAL_TEMPLATE_MANAGER.deleteTemplate(selected);
-                                                // Find the next template to select
-                                                var templateList = listRef.get();
-                                                var templates = templateList.templates();
-                                                var index = templates.indexOf(selected);
-                                                var nextIndex = index < templates.size() - 1
-                                                    ? index + 1
-                                                    : index - 1;
-                                                var nextTemplate = nextIndex >= 0 && nextIndex < templates.size()
-                                                    ? templates.get(nextIndex)
-                                                    : null;
-                                                this.selected.update(o -> nextTemplate);
-                                                templateList.invalidateTree(); // Invalidate list
-                                            })
-                                            : box().growWidth(), // Spacer,
-                                        // Apply button
-                                        button(t("🛠", "clicksigns.templateList.apply"))
-                                            .buttonColor(UiColor.LIME)
-                                            .growWidth()
-                                            .onClick(event -> {
-                                                // Call callback and close screen
-                                                if (selected != null) {
-                                                    onTemplateSelected.accept(selected);
-                                                }
-                                                close();
-                                            })
-                                    )
-                            )
+                        new TemplatePreview(listRef)
+                            .ref(previewRef)
                     )
             );
     }
 
-    private class TemplateInfo extends UiComponent<TemplateInfo> {
+    private class TemplatePreview extends UiComponent<TemplatePreview> {
+        private final State<Template> selected = state(null);
+        private final Ref<TemplateList> listRef;
+
+        private TemplatePreview(Ref<TemplateList> listRef) {
+            this.listRef = listRef;
+        }
+
+        public void select(@Nullable Template template) {
+            selected.update(o -> template);
+        }
+
+        @Override
+        protected void build() {
+            var template = selected.get();
+            grow()
+                .padding(16)
+                .children(
+                    // Template info
+                    new TemplateInfo(template),
+                    // Spacer
+                    box().grow(),
+                    // Buttons
+                    box()
+                        .horizontal()
+                        .growWidth()
+                        .childGap(8)
+                        .children(
+                            // Delete button
+                            showLocal.get() && template != null
+                                ? button(t("🗑", "clicksigns.templateList.delete"))
+                                .buttonColor(UiColor.MAROON)
+                                .growWidth()
+                                .onClick(event -> {
+                                    // Delete template
+                                    ClickSignsClient.LOCAL_TEMPLATE_MANAGER.deleteTemplate(template);
+                                    // Find the next template to select
+                                    var templateList = listRef.get();
+                                    var templates = templateList.templates();
+                                    var index = templates.indexOf(template);
+                                    var nextIndex = index < templates.size() - 1
+                                        ? index + 1
+                                        : index - 1;
+                                    var nextTemplate = nextIndex >= 0 && nextIndex < templates.size()
+                                        ? templates.get(nextIndex)
+                                        : null;
+                                    templateList.selected(nextTemplate);
+                                    templateList.invalidateTree(); // Invalidate list
+                                    select(nextTemplate);
+                                })
+                                : box().growWidth(), // Spacer
+                            // Apply button
+                            button(t("🛠", "clicksigns.templateList.apply"))
+                                .buttonColor(UiColor.LIME)
+                                .growWidth()
+                                .onClick(event -> {
+                                    // Call callback and close screen
+                                    if (template != null) {
+                                        onTemplateSelected.accept(template);
+                                    }
+                                    close();
+                                })
+                        )
+                );
+        }
+    }
+
+    private static class TemplateInfo extends UiComponent<TemplateInfo> {
+        private final @Nullable Template template;
+
+        private TemplateInfo(@Nullable Template template) {
+            this.template = template;
+        }
+
         @Override
         protected void build() {
             childGap(8);
-            var template = selected.get();
             if (template == null) {
                 add(text(t("clicksigns.templateList.noneSelected"))
                     .style(style()

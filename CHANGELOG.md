@@ -8,3 +8,4 @@
   - `version`: The version of the pack
   - `icon`: The identifier of the icon for the pack (e.g., `namespace:path/to/icon.png`), by default, it will fall back to the `pack.png` of the pack's namespace if no icon is provided.
 - **New:** Added a button in the template selection to view installed sign packs. This screen shows all installed packs and their metadata.
+- Fixed: Scroll state resets when selecting a template from the template selection screen.
