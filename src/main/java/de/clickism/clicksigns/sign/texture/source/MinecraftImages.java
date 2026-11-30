@@ -1,7 +1,6 @@
 package de.clickism.clicksigns.sign.texture.source;
 
 import com.mojang.blaze3d.platform.NativeImage;
-import de.clickism.clicksigns.ClickSigns;
 import de.clickism.clicksigns.util.ColorUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.DynamicTexture;
@@ -52,12 +51,22 @@ public class MinecraftImages {
      * @param image    the image to upload
      */
     public static void upload(Identifier location, Image image) {
-        var minecraft = Minecraft.getInstance();
         var nativeImage = toNativeImage(image);
+        upload(location, nativeImage);
+    }
+
+    /**
+     * Uploads the given native image to the Minecraft texture manager at the specified resource location.
+     *
+     * @param location the resource location where the native image will be uploaded
+     * @param image    the native image to upload
+     */
+    public static void upload(Identifier location, NativeImage image) {
+        var minecraft = Minecraft.getInstance();
         var texture = new DynamicTexture(
             //? if >=26.1
             location::toString,
-            nativeImage
+            image
         );
         minecraft.getTextureManager().register(location, texture);
     }

@@ -2,6 +2,7 @@ package de.clickism.clicksigns.util;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import de.clickism.clicksigns.ClickSigns;
+import de.clickism.clicksigns.sign.texture.source.MinecraftImages;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.Identifier;
@@ -54,8 +55,7 @@ public class PackIconLoader {
             }
             try (var stream = iconSupplier.get()) {
                 var image = NativeImage.read(stream);
-                var texture = new DynamicTexture(textureId::toString, image);
-                client.getTextureManager().register(textureId, texture);
+                MinecraftImages.upload(textureId, image);
                 return Optional.of(textureId);
             } catch (IOException e) {
                 throw new RuntimeException(e);
