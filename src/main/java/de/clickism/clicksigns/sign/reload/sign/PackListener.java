@@ -14,7 +14,23 @@ public class PackListener implements SignReloadListener {
         SignRegistries.PACKS.clear();
         forEachResource(manager, "", PACK_FILE, (location, resource) -> {
             var pack = fromJsonOrNull(resource, Pack.class);
-            if (pack == null) return;
+            if (pack == null) {
+                ClickSigns.LOGGER.error(
+                    "Failed to load pack from {}. Ignoring...",
+                    location
+                );
+                return;
+            }
+            // Update namespace to match the resource location, as not needed to be specified in the pack.json
+            var namespace = location.getNamespace();
+            pack = new Pack(
+                namespace,
+                pack.name(),
+                pack.description(),
+                pack.version(),
+                pack.author(),
+                pack.icon()
+            );
             // Check that the file name is exactly "pack.json"
             var path = location.getPath();
             if (!path.equals(fromRoot(PACK_FILE))) {
@@ -23,7 +39,6 @@ public class PackListener implements SignReloadListener {
                     location
                 );
             }
-            var namespace = location.getNamespace();
             SignRegistries.PACKS.put(namespace, pack);
         });
     }

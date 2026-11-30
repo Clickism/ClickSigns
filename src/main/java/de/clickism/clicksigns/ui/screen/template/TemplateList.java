@@ -6,6 +6,7 @@ import de.clickism.clicksigns.sign.template.Template;
 import de.clickism.clicksigns.ui.components.CommonComponents;
 import de.clickism.clicksigns.ui.components.sign.SignView;
 import de.clickism.clicksigns.ui.editable.EditableRoadSign;
+import de.clickism.clicksigns.util.Util;
 import de.clickism.clickui.State;
 import de.clickism.clickui.UiColor;
 import de.clickism.clickui.UiComponent;
@@ -20,7 +21,6 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.function.Consumer;
 
-import static de.clickism.clicksigns.util.ComponentUtil.l;
 import static de.clickism.clicksigns.util.ComponentUtil.t;
 
 public class TemplateList extends UiComponent<TemplateList> implements CommonComponents {
@@ -92,7 +92,7 @@ public class TemplateList extends UiComponent<TemplateList> implements CommonCom
     }
 
     private UiElement<?> entry(Template template) {
-        var name = templateDisplayName(template);
+        var name = packDisplayNameOf(template);
         return text(name.copy().append(" : ").append(template.meta().name()))
             .padding(5, 12, 4, 24)
             .growWidth()
@@ -122,7 +122,7 @@ public class TemplateList extends UiComponent<TemplateList> implements CommonCom
      * @param template the template for which to get the display name
      * @return a Component representing the display name of the template's category or namespace
      */
-    private Component templateDisplayName(Template template) {
+    private Component packDisplayNameOf(Template template) {
         if (template.isLocal()) {
             return t("clicksigns.template.category.local.name");
         }
@@ -131,12 +131,7 @@ public class TemplateList extends UiComponent<TemplateList> implements CommonCom
         if (pack != null) {
             return pack.name();
         }
-        return Component.literal(capitalize(namespace));
-    }
-
-    private String capitalize(String str) {
-        if (str == null || str.isEmpty()) return str;
-        return str.substring(0, 1).toUpperCase() + str.substring(1);
+        return Component.literal(Util.capitalize(namespace));
     }
 
     public TemplateList onTemplateSelected(Consumer<Template> onTemplateSelected) {

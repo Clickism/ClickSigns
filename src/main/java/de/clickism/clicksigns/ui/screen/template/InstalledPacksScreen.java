@@ -4,6 +4,7 @@ import de.clickism.clicksigns.registry.CategorizedRegistry;
 import de.clickism.clicksigns.registry.SignRegistries;
 import de.clickism.clicksigns.sign.template.Pack;
 import de.clickism.clicksigns.ui.components.CommonComponents;
+import de.clickism.clicksigns.util.Util;
 import de.clickism.clickui.UiColor;
 import de.clickism.clickui.UiElement;
 import de.clickism.clickui.UiScreen;
@@ -79,16 +80,14 @@ public class InstalledPacksScreen extends UiScreen<InstalledPacksScreen> impleme
                             .horizontal()
                             .childGap(4)
                             .children(
-                                infoBox(pack.version() != null
-                                    ? "v" + pack.version()
-                                    : null),
-                                infoBox("👤 " + pack.author())
+                                infoBox("📦 ", pack.version()),
+                                infoBox("👤 ", pack.author())
                             )
                     )
             );
     }
 
-    private UiElement<?> infoBox(@Nullable String text) {
+    private UiElement<?> infoBox(String icon, @Nullable String text) {
         if (text == null) {
             return null;
         }
@@ -97,7 +96,7 @@ public class InstalledPacksScreen extends UiScreen<InstalledPacksScreen> impleme
             .style(style()
                 .backgroundColor(UiColor.BLACK_A50))
             .children(
-                text(text)
+                text(icon + text)
                     .style(style()
                         .fontScale(0.7f)
                         .textColor(UiColor.LIGHT_GRAY))
@@ -133,7 +132,7 @@ public class InstalledPacksScreen extends UiScreen<InstalledPacksScreen> impleme
     private void findPacksFrom(CategorizedRegistry<?> registry, HashMap<String, Pack> packs) {
         registry.all().forEach(entry -> {
             var packId = entry.identifier().getNamespace();
-            packs.computeIfAbsent(packId, id -> new Pack(l(packId)));
+            packs.computeIfAbsent(packId, id -> new Pack(id, l(Util.capitalize(packId))));
         });
     }
 }
