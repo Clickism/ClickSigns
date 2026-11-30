@@ -1,1 +1,10 @@
-- Added Japanese translation (@HayaKoh-WeldyAlin)
+- **Added Japanese translation (@HayaKoh-WeldyAlin)**
+- Added support for translatable components in sign packs (including pack name, category names, etc.)
+  - Translations need to be provided in the `lang` folder of the resource pack (similar to how resourcepacks provide translations for items).
+  - All built-in category names have been moved to use translation keys.
+- Extended the `pack.json` format to support the following:
+  - `description`: A short description of the pack
+  - `author`: The author of the pack
+  - `version`: The version of the pack
+  - `icon`: The identifier of the icon for the pack (e.g., `namespace:path/to/icon.png`), by default, it will fall back to the `pack.png` of the pack's namespace if no icon is provided.
+- **New:** Added a button in the template selection to view installed sign packs. This screen shows all installed packs and their metadata.
