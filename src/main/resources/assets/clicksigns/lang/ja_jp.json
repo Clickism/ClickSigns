@@ -163,5 +163,31 @@
   "block.clicksigns.road_sign": "道路標識",
 
   "clicksigns.pack.name": "ClickSigns",
-  "clicksigns.pack.description": "ClickSignsのデフォルト看板パック。"
+  "clicksigns.pack.description": "組み込みの看板パック。",
+
+  "clicksigns.pack.tilesets.backs": "背面",
+  "clicksigns.pack.tilesets.highway": "高速道路",
+  "clicksigns.pack.tilesets.highway.rounded": "高速道路（角丸）",
+  "clicksigns.pack.tilesets.plain": "無地",
+  "clicksigns.pack.tilesets.street": "一般道",
+  "clicksigns.pack.tilesets.street.classic": "一般道（クラシック）",
+  "clicksigns.pack.tilesets.transit": "公共交通",
+  "clicksigns.pack.tilesets.transit.light": "公共交通（ライト）",
+
+  "clicksigns.pack.static.eu": "EUの形状",
+
+  "clicksigns.pack.templates.eu": "EUの標識",
+  "clicksigns.pack.templates.transit": "公共交通の標識",
+  "clicksigns.pack.templates.street": "一般道の標識",
+  "clicksigns.pack.templates.highway": "高速道路の標識",
+
+  "clicksigns.pack.symbols.us": "USの図柄",
+  "clicksigns.pack.symbols.pictograms": "ピクトグラム",
+  "clicksigns.pack.symbols.cancelMarks": "打ち消し記号",
+  "clicksigns.pack.symbols.arrows.circular": "フラット矢印",
+  "clicksigns.pack.symbols.arrows.connectors": "矢印コネクタ",
+  "clicksigns.pack.symbols.arrows.highway": "矢印（高速道路）",
+  "clicksigns.pack.symbols.arrows.street": "矢印（一般道）",
+  "clicksigns.pack.symbols.arrows.tiny": "矢印（極小）"
 }
+
