@@ -33,6 +33,24 @@ public record Template(
     }
 
     /**
+     * Gets the pack that this template belongs to.
+     *
+     * @return the pack that this template belongs to, or null if the pack is not found
+     */
+    public @Nullable Pack pack() {
+        return SignRegistries.PACKS.get(identifier.getNamespace());
+    }
+
+    /**
+     * Checks if this template is a local template.
+     *
+     * @return true if the template is local, false otherwise
+     */
+    public boolean isLocal() {
+        return identifier.getNamespace().equals(LocalTemplateLoader.LOCAL_TEMPLATE_NAMESPACE);
+    }
+
+    /**
      * Metadata for a sign template.
      *
      * @param name   the display name of the template

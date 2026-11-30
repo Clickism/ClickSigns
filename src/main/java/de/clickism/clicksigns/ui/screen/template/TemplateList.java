@@ -1,7 +1,6 @@
 package de.clickism.clicksigns.ui.screen.template;
 
 import de.clickism.clicksigns.ClickSignsClient;
-import de.clickism.clicksigns.registry.Category;
 import de.clickism.clicksigns.registry.SignRegistries;
 import de.clickism.clicksigns.sign.template.Template;
 import de.clickism.clicksigns.ui.components.CommonComponents;
@@ -93,8 +92,7 @@ public class TemplateList extends UiComponent<TemplateList> implements CommonCom
     }
 
     private UiElement<?> entry(Template template) {
-        var namespace = template.identifier().getNamespace();
-        var name = SignRegistries.PACK_NAMES.getOrDefault(namespace, l(capitalize(namespace)));
+        var name = templateDisplayName(template);
         return text(name.copy().append(" : ").append(template.meta().name()))
             .padding(5, 12, 4, 24)
             .growWidth()
@@ -116,6 +114,24 @@ public class TemplateList extends UiComponent<TemplateList> implements CommonCom
                 selected = template;
                 onTemplateSelected.accept(template);
             });
+    }
+
+    /**
+     * Returns a display name for the given template, based on its category or namespace.
+     *
+     * @param template the template for which to get the display name
+     * @return a Component representing the display name of the template's category or namespace
+     */
+    private Component templateDisplayName(Template template) {
+        if (template.isLocal()) {
+            return t("clicksigns.template.category.local.name");
+        }
+        var namespace = template.identifier().getNamespace();
+        var pack = SignRegistries.PACKS.get(namespace);
+        if (pack != null) {
+            return pack.name();
+        }
+        return Component.literal(capitalize(namespace));
     }
 
     private String capitalize(String str) {

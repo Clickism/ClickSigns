@@ -3,8 +3,7 @@ package de.clickism.clicksigns.sign.reload.sign;
 import de.clickism.clicksigns.ClickSigns;
 import de.clickism.clicksigns.registry.SignRegistries;
 import de.clickism.clicksigns.sign.reload.SignReloadListener;
-import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import de.clickism.clicksigns.sign.template.Pack;
 import net.minecraft.server.packs.resources.ResourceManager;
 
 public class PackListener implements SignReloadListener {
@@ -12,9 +11,9 @@ public class PackListener implements SignReloadListener {
 
     @Override
     public void onReload(ResourceManager manager) {
-        SignRegistries.PACK_NAMES.clear();
+        SignRegistries.PACKS.clear();
         forEachResource(manager, "", PACK_FILE, (location, resource) -> {
-            var pack = fromJsonOrNull(resource, PackJson.class);
+            var pack = fromJsonOrNull(resource, Pack.class);
             if (pack == null) return;
             // Check that the file name is exactly "pack.json"
             var path = location.getPath();
@@ -25,12 +24,7 @@ public class PackListener implements SignReloadListener {
                 );
             }
             var namespace = location.getNamespace();
-            SignRegistries.PACK_NAMES.put(namespace, pack.name());
+            SignRegistries.PACKS.put(namespace, pack);
         });
-    }
-
-    protected record PackJson(
-        Component name
-    ) {
     }
 }

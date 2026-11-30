@@ -122,9 +122,14 @@
   "clicksigns.template.placeholder.name": "Name",
   "clicksigns.template.placeholder.author": "Author",
   "clicksigns.template.category.local": "Local Templates",
+  "clicksigns.template.category.local.name": "Local",
   "clicksigns.template.category.local.tooltip": "Local templates are stored on your computer (.minecraft/sign_templates). You can save your signs as templates in the editor and find them here.",
   "clicksigns.template.category.resource": "Resource Templates",
   "clicksigns.template.category.resource.tooltip": "Resource templates are loaded from resource packs or are built into the mod.",
+
+  "clicksigns.template.installedPacks": "Packs",
+  "clicksigns.template.installedPacks.tooltip": "Click to see installed packs.",
+  "clicksigns.template.installedPacks.title": "Installed Sign Packs",
 
   "clicksigns.category.uncategorized": "Uncategorized",
 
@@ -155,5 +160,8 @@
   "clicksigns.texture.editor.processors.add": "Add Processor",
 
   "item.clicksigns.road_sign": "Road Sign",
-  "block.clicksigns.road_sign": "Road Sign"
+  "block.clicksigns.road_sign": "Road Sign",
+
+  "clicksigns.pack.name": "ClickSigns",
+  "clicksigns.pack.description": "Built-in sign pack."
 }

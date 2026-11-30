@@ -122,9 +122,14 @@
   "clicksigns.template.placeholder.name": "名称",
   "clicksigns.template.placeholder.author": "作成者",
   "clicksigns.template.category.local": "ローカルテンプレート",
+  "clicksigns.template.category.local.name": "ローカル",
   "clicksigns.template.category.local.tooltip": "ローカルテンプレートはお使いのコンピューター（.minecraft/sign_templates）に保存されます。 エディタ内で看板をテンプレートとして保存でき、それらはここで確認できます。",
   "clicksigns.template.category.resource": "リソーステンプレート",
   "clicksigns.template.category.resource.tooltip": "リソーステンプレートはリソースパックから読み込まれるかModに組み込まれています。",
+
+  "clicksigns.template.installedPacks": "パック",
+  "clicksigns.template.installedPacks.tooltip": "クリックしてインストール済みパックを表示",
+  "clicksigns.template.installedPacks.title": "インストール済みの看板パック",
 
   "clicksigns.category.uncategorized": "未分類",
 
@@ -155,5 +160,8 @@
   "clicksigns.texture.editor.processors.add": "プロセッサを追加",
 
   "item.clicksigns.road_sign": "道路標識",
-  "block.clicksigns.road_sign": "道路標識"
+  "block.clicksigns.road_sign": "道路標識",
+
+  "clicksigns.pack.name": "ClickSigns",
+  "clicksigns.pack.description": "ClickSignsのデフォルト看板パック。"
 }

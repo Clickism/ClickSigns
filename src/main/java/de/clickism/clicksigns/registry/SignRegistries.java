@@ -4,6 +4,7 @@ import de.clickism.clicksigns.sign.StaticTexture;
 import de.clickism.clicksigns.sign.Symbol;
 import de.clickism.clicksigns.sign.TileSet;
 import de.clickism.clicksigns.sign.color.ColorResolver;
+import de.clickism.clicksigns.sign.template.Pack;
 import de.clickism.clicksigns.sign.template.Template;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -40,9 +41,9 @@ public class SignRegistries {
      */
     public static final Map<Identifier, ColorResolver> STATIC_TEXTURE_COLOR_RESOLVERS = new HashMap<>();
     /**
-     * Registry for pack names. From namespace to pack name. Used for displaying the pack name in the UI.
+     * Registry for sign packs.
      */
-    public static final Map<String, Component> PACK_NAMES = new HashMap<>();
+    public static final Map<String, Pack> PACKS = new HashMap<>();
 
     private SignRegistries() {
         // Singleton

@@ -1,3 +1,10 @@
 {
-  "name": "ClickSigns"
+  "name": {
+    "translate": "clicksigns.pack.name"
+  },
+  "description": {
+    "translate": "clicksigns.pack.description"
+  },
+  "author": "Clickism",
+  "icon": "clicksigns:icon.png"
 }

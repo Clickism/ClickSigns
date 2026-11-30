@@ -84,7 +84,6 @@ tasks.processResources {
         "minecraft_version" to minecraftVersion,
         "fabric_loader_version" to project.property("deps.fabric_loader")
     )
-
     filesMatching(listOf("fabric.mod.json")) {
         expand(properties)
     }

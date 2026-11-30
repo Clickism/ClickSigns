@@ -7,11 +7,15 @@ import de.clickism.clicksigns.ui.components.sign.SignTextField;
 import de.clickism.clicksigns.ui.components.sign.SignView;
 import de.clickism.clicksigns.ui.editable.EditableRoadSign;
 import de.clickism.clickui.*;
+import de.clickism.clickui.layout.Align;
 import de.clickism.clickui.style.Border;
 import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.function.Consumer;
 
+import static de.clickism.clicksigns.util.ComponentUtil.l;
 import static de.clickism.clicksigns.util.ComponentUtil.t;
 
 public class TemplateSelectScreen extends UiScreen<TemplateSelectScreen> {
@@ -77,7 +81,17 @@ public class TemplateSelectScreen extends UiScreen<TemplateSelectScreen> {
                                     })
                             ),
 
-                        box().growWidth()
+                        box()
+                            .growWidth()
+                            .crossAlign(Align.END)
+                            .children(
+                                button(t("📦", "clicksigns.template.installedPacks"))
+                                    .tooltip(t("clicksigns.template.installedPacks.tooltip"))
+                                    .onClick(event -> {
+                                        // Open installed packs screen
+                                        new InstalledPacksScreen().open();
+                                    })
+                            )
                     ),
 
                 box()
@@ -178,18 +192,16 @@ public class TemplateSelectScreen extends UiScreen<TemplateSelectScreen> {
                 .childGap(8)
                 .children(
                     // Name
-                    infoField(t("clicksigns.templateList.info.name"), meta.name().getString()),
-                    // Author (optional)
-                    meta.author() != null && !meta.author().getString().isEmpty()
-                        ? infoField(t("clicksigns.templateList.info.author"), meta.author().getString())
-                        : null
+                    infoField(t("clicksigns.templateList.info.name"), meta.name()),
+                    // Author
+                    infoField(t("clicksigns.templateList.info.author"), meta.author())
                 ));
         }
 
-        private UiElement<?> infoField(
-            net.minecraft.network.chat.Component label,
-            String value
-        ) {
+        private UiElement<?> infoField(Component label, @Nullable Component value) {
+            if (value == null || value.getString().isEmpty()) {
+                return null;
+            }
             return box()
                 .style(style()
                     .backgroundColor(UiColor.BLACK_A50))
