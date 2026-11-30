@@ -7,8 +7,17 @@ import de.clickism.clicksigns.platform.network.Packet;
 import de.clickism.clicksigns.platform.network.PacketType;
 import de.clickism.clicksigns.sign.RoadSign;
 import de.clickism.clicksigns.sign.codec.RoadSignCodec;
+import de.clickism.clicksigns.sign.element.PlateElement;
+import de.clickism.clicksigns.sign.element.SignElement;
+import de.clickism.clicksigns.sign.element.SymbolElement;
+import de.clickism.clicksigns.sign.element.TextElement;
+import de.clickism.clicksigns.util.Size;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.player.Player;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.Objects;
 
 /**
  * Packet for updating a road sign
@@ -21,6 +30,17 @@ public record RoadSignUpdatePacket(
     RoadSign roadSign
 ) implements Packet {
 
+    /**
+     * Maximum distance from the player to the road sign block entity for editing.
+     */
+    private static final double MAX_EDIT_DISTANCE = 8.0;
+
+    /**
+     * Maximum number of elements in a road sign.
+     * This is used to prevent malicious clients from sending too many elements.
+     */
+    private static final double MAX_ELEMENTS = 256;
+
     public static final PacketType<RoadSignUpdatePacket> TYPE = new PacketType<>(
         ClickSigns.identifier("road_sign_update"),
         // Writer
@@ -29,7 +49,7 @@ public record RoadSignUpdatePacket(
                 buf.writeBlockPos(packet.pos());
                 RoadSignCodec.codec().writePacket(buf, packet.roadSign());
             } catch (Exception e) {
-                ClickSigns.LOGGER.error("Error writing RoadSignUpdatePacket", e);
+                throw new RuntimeException("Error writing RoadSignUpdatePacket", e);
             }
         },
         // Reader
@@ -39,8 +59,7 @@ public record RoadSignUpdatePacket(
                 RoadSign roadSign = RoadSignCodec.codec().readPacket(buf);
                 return new RoadSignUpdatePacket(pos, roadSign);
             } catch (Exception e) {
-                ClickSigns.LOGGER.error("Error reading RoadSignUpdatePacket", e);
-                return null;
+                throw new RuntimeException("Error reading RoadSignUpdatePacket", e);
             }
         },
         // Server Handler
@@ -50,6 +69,11 @@ public record RoadSignUpdatePacket(
                 var level = player.level();
                 var blockEntity = level.getBlockEntity(packet.pos());
                 if (!(blockEntity instanceof RoadSignBlockEntity roadSignBlockEntity)) return;
+                // Validate packet
+                if (!isValid(packet.pos(), packet.roadSign())) {
+                    ClickSigns.LOGGER.warn("Player {} sent an invalid RoadSignUpdatePacket for road sign at {}.", player.getName().getString(), packet.pos());
+                    return;
+                }
                 // Update road sign
                 roadSignBlockEntity.updateRoadSign(packet.roadSign());
                 Platform.network().sendToAllInLevel(level, packet);
@@ -76,5 +100,102 @@ public record RoadSignUpdatePacket(
     @Override
     public PacketType<?> type() {
         return TYPE;
+    }
+
+    /**
+     * Validates the road sign update packet.
+     *
+     * @return true if the packet is valid, false otherwise
+     */
+    private static boolean isValid(BlockPos pos, RoadSign roadSign) {
+        var client = Minecraft.getInstance();
+        var player = client.player;
+        if (player == null) return false;
+        // Check distance
+        if (player.distanceToSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5) > MAX_EDIT_DISTANCE * MAX_EDIT_DISTANCE) {
+            ClickSigns.LOGGER.warn("Player {} is too far away from the road sign at {} to edit it.", player.getName().getString(), pos);
+            return false;
+        }
+        // Check number of elements
+        if (roadSign.elements().size() > MAX_ELEMENTS) {
+            ClickSigns.LOGGER.warn("Player {} tried to send a road sign with too many elements ({}).", player.getName().getString(), roadSign.elements().size());
+            return false;
+        }
+        // Check for null elements
+        if (roadSign.elements().stream().anyMatch(Objects::isNull)) {
+            ClickSigns.LOGGER.warn("Player {} tried to send a road sign with null elements.", player.getName().getString());
+            return false;
+        }
+        // Check declared size is within bounds
+        if (!checkSizeWithinBounds(roadSign.frontSource().declaredSize(), RoadSign.MAX_SIGN_SIZE)) {
+            return false;
+        }
+        if (!checkSizeWithinBounds(roadSign.backSource().declaredSize(), RoadSign.MAX_SIGN_SIZE)) {
+            return false;
+        }
+        // Check that elements are valid
+        for (SignElement element : roadSign.elements()) {
+            if (!checkElementValid(element, player)) {
+                ClickSigns.LOGGER.warn("Player {} tried to send a road sign with invalid element: {}.", player.getName().getString(), element);
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Checks if a sign element is valid.
+     *
+     * @param element the sign element to check
+     * @param player  the player who sent the packet
+     * @return true if the element is valid, false otherwise
+     */
+    private static boolean checkElementValid(SignElement element, Player player) {
+        if (element instanceof PlateElement plate) {
+            if (checkSizeWithinBounds(plate.frontSource().declaredSize(), PlateElement.MAX_PLATE_SIZE)) {
+                return false;
+            }
+            if (checkSizeWithinBounds(plate.backSource().declaredSize(), PlateElement.MAX_PLATE_SIZE)) {
+                return false;
+            }
+        }
+        if (element instanceof SymbolElement symbol) {
+            if (checkSizeWithinBounds(symbol.textureSource().declaredSize(), RoadSign.MAX_SIGN_SIZE)) {
+                return false;
+            }
+            if (checkSizeWithinBounds(symbol.textureSource().declaredSize(), RoadSign.MAX_SIGN_SIZE)) {
+                return false;
+            }
+        }
+        if (element instanceof TextElement text) {
+            if (text.scale() <= 0 || text.scale() > TextElement.MAX_TEXT_PT * 9f) {
+                ClickSigns.LOGGER.warn("Player {} tried to send a text element with invalid scale ({}).", player.getName().getString(), text.scale());
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Checks if a size is within bounds.
+     *
+     * @param size    the size to check
+     * @param maxSize the maximum allowed size
+     * @return true if the size is within bounds, false otherwise
+     */
+    private static boolean checkSizeWithinBounds(@Nullable Size size, Size maxSize) {
+        if (size == null) {
+            return true;
+        }
+        // Check size is within bounds
+        if (size.width() <= 0 || size.height() <= 0) {
+            ClickSigns.LOGGER.warn("Road sign size {} is invalid.", size);
+            return false;
+        }
+        if (size.width() > maxSize.width() || size.height() > maxSize.height()) {
+            ClickSigns.LOGGER.warn("Road sign size {} is too large.", size);
+            return false;
+        }
+        return true;
     }
 }

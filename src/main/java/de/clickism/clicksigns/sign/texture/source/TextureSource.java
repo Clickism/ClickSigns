@@ -10,9 +10,11 @@ import de.clickism.clicksigns.sign.texture.Texture;
 import de.clickism.clicksigns.sign.texture.source.processors.Tiler;
 import de.clickism.clicksigns.ui.UiUtil;
 import de.clickism.clicksigns.util.PixelSized;
+import de.clickism.clicksigns.util.Size;
 import de.clickism.clickui.UiColor;
 import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.io.IOException;
 import java.util.*;
@@ -353,6 +355,23 @@ public record TextureSource(
      */
     public TextureSource resize(PixelSized pixelSized) {
         return resize(pixelSized.width(), pixelSized.height());
+    }
+
+    /**
+     * Returns the declared size of this texture source, if it has a resizable processor.
+     * <p>
+     * If this texture source does not have a resizable processor, returns null.
+     *
+     * @return the declared size of this texture source, or null if it does not have a resizable processor
+     */
+    public @Nullable Size declaredSize() {
+        // Reversed so that the last resizable processor is used, in case there are multiple
+        for (var processor : processors.reversed()) {
+            if (processor instanceof ResizableTextureProcessor resizable) {
+                return new Size(resizable.outputWidth(), resizable.outputHeight());
+            }
+        }
+        return null;
     }
 
     /**
