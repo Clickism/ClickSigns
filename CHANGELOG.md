@@ -1,2 +1,1 @@
-- Stable release.
-- Updated mod icon.
+- Added Japanese translation (@HayaKoh-WeldyAlin)
