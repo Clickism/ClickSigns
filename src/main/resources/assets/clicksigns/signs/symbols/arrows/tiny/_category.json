@@ -1,5 +1,7 @@
 {
-  "name": "Arrows (Tiny)",
+  "name": {
+    "translate": "clicksigns.pack.symbols.arrows.tiny"
+  },
   "priority": 7,
   "default": {
     "texture": {

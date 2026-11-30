@@ -163,5 +163,30 @@
   "block.clicksigns.road_sign": "Road Sign",
 
   "clicksigns.pack.name": "ClickSigns",
-  "clicksigns.pack.description": "Built-in sign pack."
+  "clicksigns.pack.description": "Built-in sign pack.",
+
+  "clicksigns.pack.tilesets.backs": "Backs",
+  "clicksigns.pack.tilesets.highway": "Highway",
+  "clicksigns.pack.tilesets.highway.rounded": "Highway (Rounded)",
+  "clicksigns.pack.tilesets.plain": "Plain",
+  "clicksigns.pack.tilesets.street": "Street",
+  "clicksigns.pack.tilesets.street.classic": "Street (Classic)",
+  "clicksigns.pack.tilesets.transit": "Transit",
+  "clicksigns.pack.tilesets.transit.light": "Transit (Light)",
+
+  "clicksigns.pack.static.eu": "EU Shapes",
+
+  "clicksigns.pack.templates.eu": "EU Signs",
+  "clicksigns.pack.templates.transit": "Transit Signs",
+  "clicksigns.pack.templates.street": "Street Signs",
+  "clicksigns.pack.templates.highway": "Highway Signs",
+
+  "clicksigns.pack.symbols.us": "US Symbols",
+  "clicksigns.pack.symbols.pictograms": "Pictograms",
+  "clicksigns.pack.symbols.cancelMarks": "Cancel Marks",
+  "clicksigns.pack.symbols.arrows.circular": "Flat Arrows",
+  "clicksigns.pack.symbols.arrows.connectors": "Arrow Connectors",
+  "clicksigns.pack.symbols.arrows.highway": "Arrows (Highway)",
+  "clicksigns.pack.symbols.arrows.street": "Arrows (Street)",
+  "clicksigns.pack.symbols.arrows.tiny": "Arrows (Tiny)"
 }

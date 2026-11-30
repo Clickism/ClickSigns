@@ -1,3 +1,5 @@
 {
-  "name": "EU Shapes"
+  "name": {
+    "translate": "clicksigns.pack.static.eu"
+  }
 }

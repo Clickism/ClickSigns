@@ -1,4 +1,6 @@
 {
-  "name": "Cancel Marks",
+  "name": {
+    "translate": "clicksigns.pack.symbols.cancelMarks"
+  },
   "priority": -10
 }

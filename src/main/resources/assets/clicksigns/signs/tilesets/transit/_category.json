@@ -1,5 +1,7 @@
 {
-  "name": "Transit",
+  "name": {
+    "translate": "clicksigns.pack.tilesets.transit"
+  },
   "default": {
     "cornerSize": 3,
     "colors": {

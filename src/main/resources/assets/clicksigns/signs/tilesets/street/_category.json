@@ -1,5 +1,7 @@
 {
-  "name": "Street",
+  "name": {
+    "translate": "clicksigns.pack.tilesets.street"
+  },
   "default": {
     "cornerSize": 4,
     "colors": {

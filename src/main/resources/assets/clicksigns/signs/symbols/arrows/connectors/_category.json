@@ -1,5 +1,7 @@
 {
-  "name": "Arrow Connectors",
+  "name": {
+    "translate": "clicksigns.pack.symbols.arrows.connectors"
+  },
   "priority": 6,
   "default": {
     "texture": {

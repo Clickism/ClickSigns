@@ -1,5 +1,7 @@
 {
-  "name": "Plain",
+  "name": {
+    "translate": "clicksigns.pack.tilesets.plain"
+  },
   "default": {
     "cornerSize": 4,
     "colors": {

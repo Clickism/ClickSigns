@@ -1,3 +1,5 @@
 {
-  "name": "Highway Signs"
+  "name": {
+    "translate": "clicksigns.pack.templates.highway"
+  }
 }

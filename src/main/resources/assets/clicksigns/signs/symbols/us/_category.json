@@ -1,3 +1,5 @@
 {
-  "name": "US Symbols"
+  "name": {
+    "translate": "clicksigns.pack.symbols.us"
+  }
 }

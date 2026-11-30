@@ -1,5 +1,7 @@
 {
-  "name": "Pictograms",
+  "name": {
+    "translate": "clicksigns.pack.symbols.pictograms"
+  },
   "default": {
     "texture": {
       "processors": [

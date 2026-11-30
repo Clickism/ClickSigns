@@ -1,3 +1,5 @@
 {
-  "name": "Street Signs"
+  "name": {
+    "translate": "clicksigns.pack.templates.street"
+  }
 }

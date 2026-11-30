@@ -1,5 +1,7 @@
 {
-  "name": "Highway",
+  "name": {
+    "translate": "clicksigns.pack.tilesets.highway"
+  },
   "default": {
     "cornerSize": 4,
     "colors": {

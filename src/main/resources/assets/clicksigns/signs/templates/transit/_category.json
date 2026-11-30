@@ -1,3 +1,5 @@
 {
-  "name": "Transit Signs"
+  "name": {
+    "translate": "clicksigns.pack.templates.transit"
+  }
 }

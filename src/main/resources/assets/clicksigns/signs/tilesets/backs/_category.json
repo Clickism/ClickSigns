@@ -1,5 +1,7 @@
 {
-  "name": "Backs",
+  "name": {
+    "translate": "clicksigns.pack.tilesets.backs"
+  },
   "default": {
     "cornerSize": 4
   },

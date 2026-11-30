@@ -1,5 +1,7 @@
 {
-  "name": "Flat Arrows",
+  "name": {
+    "translate": "clicksigns.pack.symbols.arrows.circular"
+  },
   "default": {
     "texture": {
       "processors": [

@@ -1,3 +1,5 @@
 {
-  "name": "EU Signs"
+  "name": {
+    "translate": "clicksigns.pack.templates.eu"
+  }
 }

@@ -1,5 +1,7 @@
 {
-  "name": "Arrows (Highway)",
+  "name": {
+    "translate": "clicksigns.pack.symbols.arrows.highway"
+  },
   "priority": 10,
   "default": {
     "texture": {

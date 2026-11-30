@@ -1,5 +1,7 @@
 {
-  "name": "Arrows (Street)",
+  "name": {
+    "translate": "clicksigns.pack.symbols.arrows.street"
+  },
   "priority": 9,
   "default": {
     "texture": {
