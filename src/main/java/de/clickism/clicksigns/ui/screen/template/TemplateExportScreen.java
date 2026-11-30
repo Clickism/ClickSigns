@@ -189,10 +189,10 @@ public class TemplateExportScreen extends UiScreen<TemplateExportScreen>
         var name = nameField.get().value();
         var author = authorField.get().value();
         return new Template.Meta(
-            name,
+            l(name),
             author.isEmpty()
                 ? null
-                : author
+                : l(author)
         );
     }
 }

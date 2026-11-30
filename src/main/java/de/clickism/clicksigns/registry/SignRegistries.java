@@ -5,6 +5,7 @@ import de.clickism.clicksigns.sign.Symbol;
 import de.clickism.clicksigns.sign.TileSet;
 import de.clickism.clicksigns.sign.color.ColorResolver;
 import de.clickism.clicksigns.sign.template.Template;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
 import java.util.HashMap;
@@ -41,7 +42,7 @@ public class SignRegistries {
     /**
      * Registry for pack names. From namespace to pack name. Used for displaying the pack name in the UI.
      */
-    public static final Map<String, String> PACK_NAMES = new HashMap<>();
+    public static final Map<String, Component> PACK_NAMES = new HashMap<>();
 
     private SignRegistries() {
         // Singleton

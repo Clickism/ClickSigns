@@ -4,6 +4,7 @@ import de.clickism.clicksigns.registry.Categorized;
 import de.clickism.clicksigns.registry.CategorizedRegistry;
 import de.clickism.clicksigns.registry.SignRegistries;
 import de.clickism.clicksigns.sign.RoadSign;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -38,8 +39,8 @@ public record Template(
      * @param author the author of the template
      */
     public record Meta(
-        String name,
-        @Nullable String author
+        Component name,
+        @Nullable Component author
     ) {
         /**
          * Creates a placeholder meta instance with default values.
@@ -47,8 +48,8 @@ public record Template(
          * @return a new Meta instance with placeholder values
          */
         public static Meta placeholder() {
-            var name = t("clicksigns.template.placeholder.name").getString();
-            var author = t("clicksigns.template.placeholder.author").getString();
+            var name = t("clicksigns.template.placeholder.name");
+            var author = t("clicksigns.template.placeholder.author");
             return new Meta(name, author);
         }
     }

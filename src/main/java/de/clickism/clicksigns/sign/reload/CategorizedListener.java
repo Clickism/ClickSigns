@@ -3,6 +3,7 @@ package de.clickism.clicksigns.sign.reload;
 import com.mojang.datafixers.util.Pair;
 import de.clickism.clicksigns.ClickSigns;
 import de.clickism.clicksigns.registry.CategorizedRegistry;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
@@ -234,7 +235,7 @@ public abstract class CategorizedListener<C> implements SignReloadListener {
      * @param category the category JSON to get the name from
      * @return the category name
      */
-    protected abstract String categoryName(C category);
+    protected abstract Component categoryName(C category);
 
     /**
      * Gets the priority of the category.

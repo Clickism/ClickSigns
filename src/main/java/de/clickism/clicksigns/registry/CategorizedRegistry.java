@@ -1,6 +1,7 @@
 package de.clickism.clicksigns.registry;
 
 import de.clickism.clicksigns.ClickSigns;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.Nullable;
 
@@ -48,7 +49,7 @@ public class CategorizedRegistry<T extends Categorized<T>> extends Registry<T> {
     public Category<T> uncategorized() {
         return new Category<>(
             ClickSigns.identifier("uncategorized"),
-            t("clicksigns.category.uncategorized").getString(),
+            t("clicksigns.category.uncategorized"),
             this,
             Integer.MIN_VALUE
         );
@@ -154,7 +155,7 @@ public class CategorizedRegistry<T extends Categorized<T>> extends Registry<T> {
      * @param name       the display name of the category
      * @return the created category
      */
-    public Category<T> createCategory(Identifier identifier, String name, int priority) {
+    public Category<T> createCategory(Identifier identifier, Component name, int priority) {
         return new Category<>(identifier, name, this, priority);
     }
 
@@ -165,7 +166,7 @@ public class CategorizedRegistry<T extends Categorized<T>> extends Registry<T> {
      * @param name       the display name of the category
      * @return the created and registered category
      */
-    public Category<T> createAndRegisterCategory(Identifier identifier, String name, int priority) {
+    public Category<T> createAndRegisterCategory(Identifier identifier, Component name, int priority) {
         var category = createCategory(identifier, name, priority);
         registerCategory(category);
         return category;

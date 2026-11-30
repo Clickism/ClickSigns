@@ -4,6 +4,7 @@ import com.google.gson.annotations.SerializedName;
 import de.clickism.clicksigns.registry.SignRegistries;
 import de.clickism.clicksigns.sign.StaticTexture;
 import de.clickism.clicksigns.sign.reload.DefinedTextureListener;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
@@ -30,7 +31,7 @@ public class StaticTextureListener extends DefinedTextureListener<StaticTextureL
     }
 
     @Override
-    protected String categoryName(CategoryJson category) {
+    protected Component categoryName(CategoryJson category) {
         return category.name();
     }
 
@@ -68,7 +69,7 @@ public class StaticTextureListener extends DefinedTextureListener<StaticTextureL
      * @param name name of the category
      */
     protected record CategoryJson(
-        String name,
+        Component name,
         int priority,
         @SerializedName("default")
         @Nullable StaticDefinition defaultDefinition

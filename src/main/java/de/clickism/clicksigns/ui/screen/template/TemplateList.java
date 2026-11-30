@@ -43,7 +43,7 @@ public class TemplateList extends UiComponent<TemplateList> implements CommonCom
         if (showLocal.get()) {
             // Add local templates
             var localTemplates = ClickSignsClient.LOCAL_TEMPLATE_MANAGER.templates().stream()
-                .sorted(Comparator.comparing(template -> template.meta().name()))
+                .sorted(Comparator.comparing(template -> template.meta().name().getString()))
                 .toList();
             if (!localTemplates.isEmpty()) {
                 box.add(category(t("clicksigns.template.category.local")));
@@ -55,13 +55,13 @@ public class TemplateList extends UiComponent<TemplateList> implements CommonCom
         } else {
             // Add resource templates
             SignRegistries.RESOURCE_TEMPLATES.allCategories().stream()
-                .sorted(Comparator.comparing(Category::displayName))
+                .sorted(Comparator.comparing(c -> c.displayName().getString()))
                 .forEach(category -> {
                     var entries = category.resolveEntries().stream()
-                        .sorted(Comparator.comparing(template -> template.meta().name()))
+                        .sorted(Comparator.comparing(template -> template.meta().name().getString()))
                         .toList();
                     if (entries.isEmpty()) return;
-                    box.add(category(l(category.displayName())));
+                    box.add(category(category.displayName()));
                     entries.forEach(template -> {
                         box.add(entry(template));
                         templates.add(template);
@@ -94,15 +94,15 @@ public class TemplateList extends UiComponent<TemplateList> implements CommonCom
 
     private UiElement<?> entry(Template template) {
         var namespace = template.identifier().getNamespace();
-        var name = SignRegistries.PACK_NAMES.getOrDefault(namespace, capitalize(namespace));
-        return text(name + " : " + template.meta().name())
+        var name = SignRegistries.PACK_NAMES.getOrDefault(namespace, l(capitalize(namespace)));
+        return text(name.copy().append(" : ").append(template.meta().name()))
             .padding(5, 12, 4, 24)
             .growWidth()
             .tooltip(box()
                 .padding(4)
                 .childGap(4)
                 .children(
-                    smallHeader(l(template.meta().name())).padding(0),
+                    smallHeader(template.meta().name()).padding(0),
                     new SignView(new EditableRoadSign(template.roadSign()))
                 ))
             .style(style()

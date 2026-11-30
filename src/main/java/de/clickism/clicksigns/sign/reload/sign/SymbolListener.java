@@ -8,6 +8,7 @@ import de.clickism.clicksigns.serialization.JsonTagImpl;
 import de.clickism.clicksigns.sign.Symbol;
 import de.clickism.clicksigns.sign.reload.DefinedTextureListener;
 import de.clickism.clicksigns.sign.texture.source.TextureSource;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import org.jetbrains.annotations.Nullable;
@@ -27,7 +28,7 @@ public class SymbolListener extends DefinedTextureListener<SymbolListener.Symbol
     }
 
     @Override
-    protected String categoryName(CategoryJson category) {
+    protected Component categoryName(CategoryJson category) {
         return category.name();
     }
 
@@ -80,7 +81,7 @@ public class SymbolListener extends DefinedTextureListener<SymbolListener.Symbol
      * @param name name of the category
      */
     protected record CategoryJson(
-        String name,
+        Component name,
         int priority,
         @SerializedName("default")
         @Nullable SymbolDefinition defaultDefinition

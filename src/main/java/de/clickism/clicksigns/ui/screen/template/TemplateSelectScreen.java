@@ -178,10 +178,10 @@ public class TemplateSelectScreen extends UiScreen<TemplateSelectScreen> {
                 .childGap(8)
                 .children(
                     // Name
-                    infoField(t("clicksigns.templateList.info.name"), meta.name()),
+                    infoField(t("clicksigns.templateList.info.name"), meta.name().getString()),
                     // Author (optional)
-                    meta.author() != null && !meta.author().isEmpty()
-                        ? infoField(t("clicksigns.templateList.info.author"), meta.author())
+                    meta.author() != null && !meta.author().getString().isEmpty()
+                        ? infoField(t("clicksigns.templateList.info.author"), meta.author().getString())
                         : null
                 ));
         }

@@ -56,7 +56,7 @@ public class LocalTemplateManager {
     }
 
     public void saveAsTemplate(Template.Meta meta, RoadSign sign, boolean includeTexts) {
-        var pathName = cleanName(meta.name());
+        var pathName = cleanName(meta.name().getString());
         var path = root.resolve(pathName + ".template.json");
         int counter = 1;
         while (path.toFile().exists()) {

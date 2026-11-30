@@ -1,5 +1,6 @@
 package de.clickism.clicksigns.registry;
 
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
 import java.util.Collections;
@@ -12,7 +13,7 @@ import java.util.Set;
  */
 public class Category<T extends Categorized<T>> {
     private final Identifier identifier;
-    private final String name;
+    private final Component name;
     private final Set<Identifier> entries = new HashSet<>();
     private final CategorizedRegistry<T> registry;
     private final int priority;
@@ -24,7 +25,7 @@ public class Category<T extends Categorized<T>> {
      * @param name       the name of the category
      * @param priority   the priority of the category
      */
-    public Category(Identifier identifier, String name, CategorizedRegistry<T> registry, int priority) {
+    public Category(Identifier identifier, Component name, CategorizedRegistry<T> registry, int priority) {
         this.identifier = identifier;
         this.name = name;
         this.registry = registry;
@@ -54,7 +55,7 @@ public class Category<T extends Categorized<T>> {
      *
      * @return the name of this category
      */
-    public String displayName() {
+    public Component displayName() {
         return name;
     }
 

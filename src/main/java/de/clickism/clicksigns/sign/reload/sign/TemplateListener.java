@@ -5,6 +5,7 @@ import de.clickism.clicksigns.ClickSigns;
 import de.clickism.clicksigns.registry.SignRegistries;
 import de.clickism.clicksigns.sign.reload.SimpleReloadListener;
 import de.clickism.clicksigns.sign.template.TemplateParser;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import org.jetbrains.annotations.Nullable;
@@ -26,7 +27,7 @@ public class TemplateListener extends SimpleReloadListener<TemplateListener.Cate
     }
 
     @Override
-    protected String categoryName(CategoryJson category) {
+    protected Component categoryName(CategoryJson category) {
         return category.name();
     }
 
@@ -57,7 +58,7 @@ public class TemplateListener extends SimpleReloadListener<TemplateListener.Cate
      * @param name name of the category
      */
     protected record CategoryJson(
-        String name,
+        Component name,
         int priority
     ) {
     }
