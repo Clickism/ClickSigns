@@ -204,9 +204,9 @@ class SignElementControls extends UiComponent<SignElementControls> implements Co
             .fastChangeAmount(4)
             .minValue(TextElement.MIN_TEXT_PT)
             .maxValue(TextElement.MAX_TEXT_PT)
-            .value((int) (text.scale() * 9f)) // Convert scale to pt
+            .value((int) TextElement.scaleToPt(text.scale())) // Convert scale to pt
             .onValueChanged(newPt -> {
-                var newScale = ((float) newPt) / 9f; // Convert pt to scale
+                var newScale = TextElement.scaleFromPt(newPt); // Convert pt to scale
                 context.roadSign().updateTextElement(id, element ->
                     element.withScale(newScale));
             })

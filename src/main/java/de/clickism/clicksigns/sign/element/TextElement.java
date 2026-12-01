@@ -31,6 +31,7 @@ public record TextElement(
     TextStyle style
 ) implements SignElement {
     public static final int MIN_TEXT_PT = 3;
+    public static final int DEFAULT_TEXT_PT = 9;
     public static final int MAX_TEXT_PT = 72;
 
     /**
@@ -254,5 +255,25 @@ public record TextElement(
      */
     public TextElement withStyle(Function<TextStyle, TextStyle> styleUpdater) {
         return withStyle(styleUpdater.apply(style));
+    }
+
+    /**
+     * Converts a scale value to points (pt) based on the default text point size.
+     *
+     * @param scale the scale value to convert
+     * @return the equivalent point size
+     */
+    public static float scaleToPt(float scale) {
+        return scale * DEFAULT_TEXT_PT;
+    }
+
+    /**
+     * Converts a point size (pt) to a scale value based on the default text point size.
+     *
+     * @param pt the point size to convert
+     * @return the equivalent scale value
+     */
+    public static float scaleFromPt(float pt) {
+        return pt / DEFAULT_TEXT_PT;
     }
 }
