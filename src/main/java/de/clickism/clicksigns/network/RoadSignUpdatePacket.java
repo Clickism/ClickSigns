@@ -127,15 +127,15 @@ public record RoadSignUpdatePacket(
             return false;
         }
         // Check declared size is within bounds
-        if (!checkSizeWithinBounds(roadSign.frontSource().declaredSize(), RoadSign.MIN_SIGN_SIZE, RoadSign.MAX_SIGN_SIZE)) {
+        if (!isSizeWithinBonuds(roadSign.frontSource().declaredSize(), RoadSign.MIN_SIGN_SIZE, RoadSign.MAX_SIGN_SIZE)) {
             return false;
         }
-        if (!checkSizeWithinBounds(roadSign.backSource().declaredSize(), RoadSign.MIN_SIGN_SIZE, RoadSign.MAX_SIGN_SIZE)) {
+        if (!isSizeWithinBonuds(roadSign.backSource().declaredSize(), RoadSign.MIN_SIGN_SIZE, RoadSign.MAX_SIGN_SIZE)) {
             return false;
         }
         // Check that elements are valid
         for (SignElement element : roadSign.elements()) {
-            if (!checkElementValid(element, player)) {
+            if (!isElementValid(element, player)) {
                 ClickSigns.LOGGER.warn("Player {} tried to send a road sign with invalid element: {}.", player.getName().getString(), element);
                 return false;
             }
@@ -150,26 +150,26 @@ public record RoadSignUpdatePacket(
      * @param player  the player who sent the packet
      * @return true if the element is valid, false otherwise
      */
-    private static boolean checkElementValid(SignElement element, Player player) {
+    private static boolean isElementValid(SignElement element, Player player) {
         if (element instanceof PlateElement plate) {
-            if (checkSizeWithinBounds(plate.frontSource().declaredSize(), PlateElement.MIN_PLATE_SIZE, PlateElement.MAX_PLATE_SIZE)) {
+            if (!isSizeWithinBonuds(plate.frontSource().declaredSize(), PlateElement.MIN_PLATE_SIZE, PlateElement.MAX_PLATE_SIZE)) {
                 return false;
             }
-            if (checkSizeWithinBounds(plate.backSource().declaredSize(), PlateElement.MIN_PLATE_SIZE, PlateElement.MAX_PLATE_SIZE)) {
+            if (!isSizeWithinBonuds(plate.backSource().declaredSize(), PlateElement.MIN_PLATE_SIZE, PlateElement.MAX_PLATE_SIZE)) {
                 return false;
             }
         }
         if (element instanceof SymbolElement symbol) {
-            if (checkSizeWithinBounds(symbol.textureSource().declaredSize(), new Size(0, 0), RoadSign.MAX_SIGN_SIZE)) {
+            if (!isSizeWithinBonuds(symbol.textureSource().declaredSize(), new Size(0, 0), RoadSign.MAX_SIGN_SIZE)) {
                 return false;
             }
-            if (checkSizeWithinBounds(symbol.textureSource().declaredSize(), new Size(0, 0), RoadSign.MAX_SIGN_SIZE)) {
+            if (!isSizeWithinBonuds(symbol.textureSource().declaredSize(), new Size(0, 0), RoadSign.MAX_SIGN_SIZE)) {
                 return false;
             }
         }
         if (element instanceof TextElement text) {
             var pt = TextElement.scaleToPt(text.scale());
-            if (pt <= TextElement.MIN_TEXT_PT || text.scale() > TextElement.MAX_TEXT_PT) {
+            if (pt < TextElement.MIN_TEXT_PT || text.scale() > TextElement.MAX_TEXT_PT) {
                 ClickSigns.LOGGER.warn("Player {} tried to send a text element with invalid scale ({}).", player.getName().getString(), text.scale());
                 return false;
             }
@@ -183,7 +183,7 @@ public record RoadSignUpdatePacket(
      * @param size    the size to check
      * @return true if the size is within bounds, false otherwise
      */
-    private static boolean checkSizeWithinBounds(@Nullable Size size, Size minSize, Size maxSize) {
+    private static boolean isSizeWithinBonuds(@Nullable Size size, Size minSize, Size maxSize) {
         if (size == null) {
             return true;
         }
