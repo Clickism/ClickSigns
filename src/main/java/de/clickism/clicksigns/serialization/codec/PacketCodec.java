@@ -9,6 +9,8 @@ import java.util.Collection;
 import java.util.List;
 
 public interface PacketCodec<T> {
+    int MAX_LIST_SIZE = 4096;
+
     static <T> PacketCodec<T> of(PacketWriter<T> writer, PacketReader<T> reader) {
         return new PacketCodec<>() {
             @Override
@@ -36,6 +38,10 @@ public interface PacketCodec<T> {
 
     static <T> List<T> readList(FriendlyByteBuf buf, PacketReader<T> reader) {
         int size = buf.readVarInt();
+        if (size < 0 || size > MAX_LIST_SIZE) {
+            // Check size to not allocate too much memory for malicious packets
+            throw new IllegalArgumentException("List size is out of bounds: " + size);
+        }
         List<T> list = new ArrayList<>(size);
         for (int i = 0; i < size; i++) {
             list.add(reader.read(buf));
