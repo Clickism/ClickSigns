@@ -124,6 +124,7 @@
   "clicksigns.template.category.local": "ローカルテンプレート",
   "clicksigns.template.category.local.name": "ローカル",
   "clicksigns.template.category.local.tooltip": "ローカルテンプレートはお使いのコンピューター（.minecraft/sign_templates）に保存されます。 エディタ内で看板をテンプレートとして保存でき、それらはここで確認できます。",
+  "clicksigns.template.category.local.openDirectory": "ディレクトリを開く",
   "clicksigns.template.category.resource": "リソーステンプレート",
   "clicksigns.template.category.resource.tooltip": "リソーステンプレートはリソースパックから読み込まれるかModに組み込まれています。",
 

@@ -1,7 +1,9 @@
 package de.clickism.clicksigns.ui.screen.template;
 
+import com.mojang.blaze3d.Blaze3D;
 import de.clickism.clicksigns.ClickSignsClient;
 import de.clickism.clicksigns.registry.SignRegistries;
+import de.clickism.clicksigns.sign.template.LocalTemplateManager;
 import de.clickism.clicksigns.sign.template.Template;
 import de.clickism.clicksigns.ui.components.CommonComponents;
 import de.clickism.clicksigns.ui.components.sign.SignView;
@@ -44,8 +46,25 @@ public class TemplateList extends UiComponent<TemplateList> implements CommonCom
             var localTemplates = ClickSignsClient.LOCAL_TEMPLATE_MANAGER.templates().stream()
                 .sorted(Comparator.comparing(template -> template.meta().name().getString()))
                 .toList();
+            // Category header with button
+            box.add(
+                category(
+                    t("clicksigns.template.category.local"),
+                    // Add directory button
+                    button(t("📥", "clicksigns.template.category.local.openDirectory"))
+                        .defaultBackground(false)
+                        .height(12)
+                        .padding(3, 4)
+                        .buttonColor(UiColor.DARK_GRAY)
+                        .style(style()
+                            .fontScale(0.825f)
+                            .backgroundColor(UiColor.WHITE_A20))
+                        .onClick(event -> Blaze3D.openPath(
+                            LocalTemplateManager.localTemplateDirectory()
+                        ))
+                )
+            );
             if (!localTemplates.isEmpty()) {
-                box.add(category(t("clicksigns.template.category.local")));
                 localTemplates.forEach(template -> {
                     box.add(entry(template));
                     templates.add(template);
@@ -73,22 +92,32 @@ public class TemplateList extends UiComponent<TemplateList> implements CommonCom
         return templates;
     }
 
-    private UiElement<?> category(Component name) {
+    private UiElement<?> category(Component name, UiElement<?>... children) {
         return box()
             .padding(8, 24)
+            .childGap(4)
             .growWidth()
+            .horizontal()
+            .alignCenter()
             .children(
                 box()
-                    .padding(4)
+                    .padding(2, 4, 3, 4)
+                    .childGap(8)
                     .growWidth()
                     .alignCenter()
+                    .horizontal()
                     .overrideStyle(Style.empty()
                         .borderColor(UiColor.LIGHT_GRAY)
                         .backgroundColor(UiColor.BLACK_A50))
                     .children(
                         text(name)
+                            .padding(1, 0, 0, 0)
                     )
-            );
+                    .children(
+                        children
+                    )
+            )
+            ;
     }
 
     private UiElement<?> entry(Template template) {
