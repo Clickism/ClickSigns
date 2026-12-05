@@ -13,6 +13,7 @@ import de.clickism.clickui.State;
 import de.clickism.clickui.UiColor;
 import de.clickism.clickui.UiComponent;
 import de.clickism.clickui.UiElement;
+import de.clickism.clickui.layout.Align;
 import de.clickism.clickui.style.Border;
 import de.clickism.clickui.style.Style;
 import net.minecraft.network.chat.Component;
@@ -122,9 +123,30 @@ public class TemplateList extends UiComponent<TemplateList> implements CommonCom
 
     private UiElement<?> entry(Template template) {
         var name = packDisplayNameOf(template);
-        return text(name.copy().append(" : ").append(template.meta().name()))
-            .padding(5, 12, 4, 24)
+        return box()
+            .horizontal()
+            .childGap(2)
+            .padding(4, 12, 3, 24)
             .growWidth()
+            .children(
+                text(name.copy())
+                    .padding(3, 3, 1, 3)
+                    .style(style()
+                        .fontScale(0.825f)
+                        .textColor(UiColor.LIGHT_GRAY)
+                        .backgroundColor(UiColor.BLACK_A50)
+                    ),
+                // Separator
+                box()
+                    .growHeight()
+                    .width(2)
+                    .style(style()
+                        .backgroundColor(UiColor.WHITE_A20)
+                    ),
+                // Template name
+                text(template.meta().name())
+                    .padding(2, 0, 0, 4)
+            )
             .tooltip(box()
                 .padding(4)
                 .childGap(4)
