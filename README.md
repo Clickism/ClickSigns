@@ -48,5 +48,19 @@ Here are some of mine and community-made signs/builds created with ClickSigns. Y
 > <img src="https://cdn.modrinth.com/data/xaXWiLzT/images/76063e9c7de16c9ed84d478a55f02bfe35f92466.png" width="600" alt="">
 
 ---
+### Sign Packs
+Here are some of the community-made sign packs that you can use in ClickSigns:
+> **HayaKoh's Road**
+> 
+> Japanese style road signs & symbol pack.
+> 
+> Download: https://modrinth.com/resourcepack/hayakohs-road-clicksign
+> 
+> <img src="https://cdn.modrinth.com/data/8MWPNk8h/images/47556f75b3f9cd8fe85e45d974c17e12c1ec2d03.png" width="600" alt="">
+
+> [!NOTE]
+> *Feel free to contact me (on discord) if you want your sign pack to be featured here!*
+
+---
 ### Licensing
 This project is licensed under the **GPLv3** license. Refer to [LICENSE.md](LICENSE.md) for more information.
