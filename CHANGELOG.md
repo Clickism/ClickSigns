@@ -1,6 +1,8 @@
 - **Added Japanese translation (@HayaKoh-WeldyAlin)**
 - Added support for translatable components in sign packs (including pack name, category names, etc.)
   - Translations need to be provided in the `lang` folder of the resource pack (similar to how resourcepacks provide translations for items).
+  - Everywhere where previously only a string was used, you can now provide a translatable component in the following
+    way: `{ "translate": "translation.key.here" }`
   - All built-in category names have been moved to use translation keys.
 - Extended the `pack.json` format to support the following:
   - `description`: A short description of the pack
