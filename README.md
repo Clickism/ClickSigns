@@ -63,4 +63,4 @@ Here are some of the community-made sign packs that you can use in ClickSigns:
 
 ---
 ### Licensing
-This project is licensed under the **GPLv3** license. Refer to [LICENSE.md](LICENSE.md) for more information.
+This project is licensed under the **LGPLv3** license. Refer to [LICENSE.md](LICENSE.md) for more information.
