@@ -366,7 +366,8 @@ public record TextureSource(
      */
     public @Nullable Size declaredSize() {
         // Reversed so that the last resizable processor is used, in case there are multiple
-        for (var processor : processors.reversed()) {
+        for (int i = processors.size() - 1; i >= 0; i--) {
+            var processor = processors.get(i);
             if (processor instanceof ResizableTextureProcessor resizable) {
                 return new Size(resizable.outputWidth(), resizable.outputHeight());
             }

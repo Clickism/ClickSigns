@@ -60,7 +60,7 @@ public class TemplateList extends UiComponent<TemplateList> implements CommonCom
                         .style(style()
                             .fontScale(0.825f)
                             .backgroundColor(UiColor.WHITE_A20))
-                        .onClick(event -> Blaze3D.openPath(
+                        .onClick(event -> Util.openPath(
                             LocalTemplateManager.localTemplateDirectory()
                         ))
                 )
