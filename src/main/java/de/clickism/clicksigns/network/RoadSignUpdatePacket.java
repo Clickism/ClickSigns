@@ -189,15 +189,15 @@ public record RoadSignUpdatePacket(
         }
         // Check size is within bounds
         if (size.width() <= 0 || size.height() <= 0) {
-            ClickSigns.LOGGER.warn("Road sign size {} is invalid.", size);
+            ClickSigns.LOGGER.warn("Size {} is invalid.", size);
             return false;
         }
         if (size.width() > maxSize.width() || size.height() > maxSize.height()) {
-            ClickSigns.LOGGER.warn("Road sign size {} is too large.", size);
+            ClickSigns.LOGGER.warn("Size {} is too large.", size);
             return false;
         }
         if (size.width() < minSize.width() || size.height() < minSize.height()) {
-            ClickSigns.LOGGER.warn("Road sign size {} is too small.", size);
+            ClickSigns.LOGGER.warn("Size {} is too small.", size);
             return false;
         }
         return true;
