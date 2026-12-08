@@ -1,16 +1,1 @@
-- **Added Japanese translation (@HayaKoh-WeldyAlin)**
-- Added support for translatable components in sign packs (including pack name, category names, etc.)
-  - Translations need to be provided in the `lang` folder of the resource pack (similar to how resourcepacks provide translations for items).
-  - Everywhere where previously only a string was used, you can now provide a translatable component in the following
-    way: `{ "translate": "translation.key.here" }`
-  - All built-in category names have been moved to use translation keys.
-- Extended the `pack.json` format to support the following:
-  - `description`: A short description of the pack
-  - `author`: The author of the pack
-  - `version`: The version of the pack
-  - `icon`: The identifier of the icon for the pack (e.g., `namespace:path/to/icon.png`), by default, it will fall back to the `pack.png` of the pack's namespace if no icon is provided.
-- **New:** Added a button in the template selection to view installed sign packs. This screen shows all installed packs and their metadata.
-- Fixed: Scroll state resets when selecting a template from the template selection screen.
-- Fixed: Scrolling makes "resource templates" and "local templates" buttons not clickable in template selection screen.
-- Packets are now validated on the server side to ensure that they are valid and not malicious. Interaction radius of 8 blocks is now enforced.
-- **Added "Open Directory" button to the local template selection screen.**
+- Fixed: Dedicated server crashes on launch.

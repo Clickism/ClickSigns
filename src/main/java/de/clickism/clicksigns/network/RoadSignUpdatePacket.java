@@ -70,7 +70,7 @@ public record RoadSignUpdatePacket(
                 var blockEntity = level.getBlockEntity(packet.pos());
                 if (!(blockEntity instanceof RoadSignBlockEntity roadSignBlockEntity)) return;
                 // Validate packet
-                if (!isValid(packet.pos(), packet.roadSign())) {
+                if (!isValid(player, packet.pos(), packet.roadSign())) {
                     ClickSigns.LOGGER.warn("Player {} sent an invalid RoadSignUpdatePacket for road sign at {}.", player.getName().getString(), packet.pos());
                     return;
                 }
@@ -107,9 +107,7 @@ public record RoadSignUpdatePacket(
      *
      * @return true if the packet is valid, false otherwise
      */
-    private static boolean isValid(BlockPos pos, RoadSign roadSign) {
-        var client = Minecraft.getInstance();
-        var player = client.player;
+    private static boolean isValid(@Nullable Player player, BlockPos pos, RoadSign roadSign) {
         if (player == null) return false;
         // Check distance
         if (player.distanceToSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5) > MAX_EDIT_DISTANCE * MAX_EDIT_DISTANCE) {
