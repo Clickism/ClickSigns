@@ -1,0 +1,19 @@
+[versions]
+fabric-loom = "1.18-SNAPSHOT"
+moddev = "2.0.147"
+configured = "0.3.2"
+clickui = "0.2.1"
+
+[libraries]
+stonecutter = "dev.kikugie:stonecutter:0.10-alpha.11"
+updatechecker = "de.clickism:modrinth-update-checker:1.1"
+configured-core = { module = "de.clickism:configured-core", version.ref = "configured" }
+configured-json = { module = "de.clickism:configured-json", version.ref = "configured" }
+iris = "maven.modrinth:YL57xq9U:s5eFLITc"
+
+[plugins]
+fabric-loom = { id = "net.fabricmc.fabric-loom", version.ref = "fabric-loom" }
+fabric-loom-remap = { id = "net.fabricmc.fabric-loom-remap", version.ref = "fabric-loom" }
+moddev = { id = "net.neoforged.moddev", version.ref = "moddev" }
+moddev-legacyforge = { id = "net.neoforged.moddev.legacyforge", version.ref = "moddev" }
+mod-publish = { id = "me.modmuss50.mod-publish-plugin", version = "2.2.0" }
