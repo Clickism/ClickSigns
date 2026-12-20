@@ -306,13 +306,9 @@ public record TextureSource(
     }
 
     /**
-     * A texture source is resizable if it contains exactly one resizable processor, and
-     * possibly other non-resizable processors.
-     * <p>
-     * This limitation is due to the fact that resizable processors can change the size of the image, and
-     * having multiple resizable processors would make it ambiguous which one should determine the final size.
+     * Checks if this texture source can be resized along either axis.
      *
-     * @return checks if the texture source is resizable
+     * @return true if the texture source has at least one resizable processor
      */
     public boolean isResizable() {
         return isHorizontallyResizable() || isVerticallyResizable();
@@ -340,19 +336,17 @@ public record TextureSource(
      * Checks if this texture source can be resized along the specified axis.
      *
      * @param horizontal true to check horizontal resizability, false for vertical
-     * @return true if the texture source has exactly one resizable processor that supports the axis
+     * @return true if the texture source has at least one resizable processor that supports the axis
      */
     public boolean isResizable(boolean horizontal) {
-        var resizables = processors.stream()
-            .filter(p -> p instanceof ResizableTextureProcessor)
-            .map(p -> (ResizableTextureProcessor) p)
-            .toList();
-        return resizables.size() == 1 && resizables.get(0).isResizable(horizontal);
+        return processors.stream()
+            .anyMatch(p -> p instanceof ResizableTextureProcessor r && r.isResizable(horizontal));
     }
 
     /**
      * Returns a new texture source with the given width and height, if this texture source is resizable.
      * <p>
+     * For each axis, only the last resizable processor that supports that axis is resized.
      * If this texture source is not resizable, returns the same texture source without any changes.
      *
      * @param width  the desired width of the new texture source
@@ -360,15 +354,36 @@ public record TextureSource(
      * @return a new texture source with the given width and height, or the same texture source if not resizable
      */
     public TextureSource resize(int width, int height) {
-        if (!isResizable()) {
+        int lastHorizontal = -1;
+        int lastVertical = -1;
+        for (int i = processors.size() - 1; i >= 0; i--) {
+            if (processors.get(i) instanceof ResizableTextureProcessor resizable) {
+                if (lastHorizontal == -1 && resizable.isHorizontallyResizable()) {
+                    lastHorizontal = i;
+                }
+                if (lastVertical == -1 && resizable.isVerticallyResizable()) {
+                    lastVertical = i;
+                }
+                if (lastHorizontal != -1 && lastVertical != -1) {
+                    break;
+                }
+            }
+        }
+        if (lastHorizontal == -1 && lastVertical == -1) {
             return this;
         }
-        var newProcessors = new ArrayList<TextureProcessor>();
-        for (var processor : processors) {
-            if (processor instanceof ResizableTextureProcessor resizable) {
-                newProcessors.add(resizable.resize(width, height));
-            } else {
-                newProcessors.add(processor);
+        var newProcessors = new ArrayList<>(processors);
+        if (lastHorizontal == lastVertical) {
+            var resizable = (ResizableTextureProcessor) newProcessors.get(lastHorizontal);
+            newProcessors.set(lastHorizontal, resizable.resize(width, height));
+        } else {
+            if (lastHorizontal != -1) {
+                var resizable = (ResizableTextureProcessor) newProcessors.get(lastHorizontal);
+                newProcessors.set(lastHorizontal, resizable.resize(width, resizable.outputHeight()));
+            }
+            if (lastVertical != -1) {
+                var resizable = (ResizableTextureProcessor) newProcessors.get(lastVertical);
+                newProcessors.set(lastVertical, resizable.resize(resizable.outputWidth(), height));
             }
         }
         return new TextureSource(base, newProcessors);
