@@ -23,6 +23,11 @@ repositories {
     }
 }
 
+dependencies {
+    // Add Minecraft development annotations
+    compileOnly("com.demonwav.mcdev:annotations:2.1.0")
+}
+
 sourceSets {
     main {
         // Include generated resources from Fabric Loom's data generation

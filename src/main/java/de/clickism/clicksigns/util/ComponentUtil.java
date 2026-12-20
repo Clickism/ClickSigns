@@ -1,5 +1,6 @@
 package de.clickism.clicksigns.util;
 
+import com.demonwav.mcdev.annotations.Translatable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 
@@ -8,13 +9,23 @@ import net.minecraft.network.chat.Component;
  */
 public class ComponentUtil {
     /**
+     * Creates a translatable component for the given translation key.
+     *
+     * @param key the translation key for the text
+     * @return a component with the translated text
+     */
+    public static Component t(@Translatable(foldMethod = true) String key) {
+        return Component.translatable(key);
+    }
+
+    /**
      * Creates a translatable component with an icon prefix.
      *
      * @param icon the icon to prefix the text with
      * @param key  the translation key for the text
      * @return a component with the icon and translated text
      */
-    public static Component t(String icon, String key, ChatFormatting... formatting) {
+    public static Component t(String icon, @Translatable(foldMethod = true) String key, ChatFormatting... formatting) {
         return Component.literal(icon + " ")
             .append(Component.translatable(key))
             .withStyle(formatting);
@@ -27,7 +38,7 @@ public class ComponentUtil {
      * @param formatting the formatting to apply to the text
      * @return a component with the translated text and specified formatting
      */
-    public static Component t(String key, ChatFormatting... formatting) {
+    public static Component t(@Translatable(foldMethod = true) String key, ChatFormatting... formatting) {
         return Component.translatable(key).withStyle(formatting);
     }
 
@@ -38,7 +49,7 @@ public class ComponentUtil {
      * @param args the arguments to format the translated text
      * @return a component with the translated text and formatted arguments
      */
-    public static Component t(String key, Object... args) {
+    public static Component t(@Translatable(foldMethod = true) String key, Object... args) {
         return Component.translatable(key, args);
     }
 
