@@ -234,23 +234,25 @@ public class TextureEditScreen extends UiScreen<TextureEditScreen> implements Co
                 .horizontal()
                 .alignCenter()
                 .growWidth()
-                .padding(4)
-                .childGap(4)
+                .padding(0, 0, 0, 0)
                 .children(
-                    // Preview
-                    new ImageWithPicker(partialSource, colorResolver, 45)
-                        .size(45),
                     // Processor controls
-                    controls,
+                    box()
+                        .growWidth()
+                        .children(
+                            controls
+                        ),
                     // Buttons
                     box()
                         .growHeight()
                         .alignCenter()
+                        .style(style()
+                            .backgroundColor(UiColor.WHITE_A10))
                         .children(
                             box()
                                 .alignCenter()
                                 .childGap(2)
-                                .padding(2)
+                                .padding(2, 3, 2, 2)
                                 .style(style()
                                     .backgroundColor(UiColor.WHITE_A10))
                                 .children(

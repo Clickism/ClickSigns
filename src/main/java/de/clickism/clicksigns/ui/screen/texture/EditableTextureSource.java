@@ -44,6 +44,40 @@ public class EditableTextureSource {
         notifyListeners();
     }
 
+    /**
+     * Returns a TextureSource that represents the state of the texture before the specified processor has been applied.
+     * (And all processors before it)
+     * @param processorId the UUID of the processor before which to build the TextureSource
+     * @return a TextureSource representing the state before the specified processor
+     */
+    public TextureSource beforeProcessor(UUID processorId) {
+        List<TextureProcessor> processors = new ArrayList<>();
+        for (var editable : this.processors) {
+            if (editable.id().equals(processorId)) {
+                break;
+            }
+            processors.add(editable.current());
+        }
+        return new TextureSource(base, processors);
+    }
+
+    /**
+     * Returns a TextureSource that represents the state of the texture after the specified processor has been applied.
+     * (And all processors before it)
+     * @param processorId the UUID of the processor after which to build the TextureSource
+     * @return a TextureSource representing the state after the specified processor
+     */
+    public TextureSource afterProcessor(UUID processorId) {
+        List<TextureProcessor> processors = new ArrayList<>();
+        for (var editable : this.processors) {
+            processors.add(editable.current());
+            if (editable.id().equals(processorId)) {
+                break;
+            }
+        }
+        return new TextureSource(base, processors);
+    }
+
     public List<Editable<TextureProcessor>> processors() {
         return Collections.unmodifiableList(processors);
     }

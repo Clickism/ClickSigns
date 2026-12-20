@@ -4,6 +4,7 @@ import de.clickism.clicksigns.sign.color.ColorResolver;
 import de.clickism.clicksigns.sign.RoadSign;
 import de.clickism.clicksigns.sign.texture.source.TextureProcessor;
 import de.clickism.clicksigns.sign.texture.source.processors.Tiler;
+import de.clickism.clicksigns.ui.components.ImageWithPicker;
 import de.clickism.clicksigns.ui.components.NumberControl;
 import de.clickism.clicksigns.ui.editable.Editable;
 import de.clickism.clicksigns.ui.screen.texture.EditableTextureSource;
@@ -98,11 +99,24 @@ public class TilerControls extends ProcessorControls<Tiler, TilerControls> {
                 ),
                 withHeader(
                     t("clicksigns.texture.processor.tiler.insets"),
-                    row(
-                        insetControl("clicksigns.texture.processor.tiler.left", insets.left(), horizontal, Insets::withLeft),
-                        insetControl("clicksigns.texture.processor.tiler.right", insets.right(), horizontal, Insets::withRight),
-                        insetControl("clicksigns.texture.processor.tiler.top", insets.top(), vertical, Insets::withTop),
-                        insetControl("clicksigns.texture.processor.tiler.bottom", insets.bottom(), vertical, Insets::withBottom)
+                    controls(
+                        box()
+                            .growWidth()
+                            .childGap(4)
+                            .children(
+                                row(
+                                    insetControl("clicksigns.texture.processor.tiler.left", insets.left(), horizontal, Insets::withLeft),
+                                    insetControl("clicksigns.texture.processor.tiler.right", insets.right(), horizontal, Insets::withRight)
+                                ),
+                                row(
+                                    insetControl("clicksigns.texture.processor.tiler.top", insets.top(), vertical, Insets::withTop),
+                                    insetControl("clicksigns.texture.processor.tiler.bottom", insets.bottom(), vertical, Insets::withBottom)
+                                )
+                            ),
+
+                        // Preview
+                        new ImageWithPicker(textureSource.beforeProcessor(processor.id()), colorResolver, PREVIEW_SIZE)
+                            .size(PREVIEW_SIZE)
                     )
                 )
             );

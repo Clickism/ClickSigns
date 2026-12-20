@@ -36,12 +36,12 @@ public class ImageWithPicker extends UiComponent<ImageWithPicker> implements Com
      *
      * @param source        the texture source to display
      * @param colorResolver the color resolver to apply to the texture
-     * @param size          the size of the image to display
+     * @param imageSize     the size of the image to display
      */
-    public ImageWithPicker(TextureSource source, ColorResolver colorResolver, int size) {
+    public ImageWithPicker(TextureSource source, ColorResolver colorResolver, int imageSize) {
         this.texture = source.resolve(colorResolver);
         this.image = source.resolveImage(colorResolver);
-        this.size = size;
+        this.size = imageSize;
         this.onClick(event -> {
             if (event.isLeftClick() && hoveredPixel != null) {
                 var colorHex = String.format("#%06x", (0xFFFFFF & hoveredPixel));

@@ -2,10 +2,13 @@ package de.clickism.clicksigns.ui.screen.texture.processor;
 
 import de.clickism.clicksigns.sign.color.ColorResolver;
 import de.clickism.clicksigns.sign.texture.source.TextureProcessor;
+import de.clickism.clicksigns.sign.texture.source.TextureSource;
 import de.clickism.clicksigns.sign.texture.source.processors.*;
 import de.clickism.clicksigns.ui.components.CommonComponents;
+import de.clickism.clicksigns.ui.components.ImageWithPicker;
 import de.clickism.clicksigns.ui.editable.Editable;
 import de.clickism.clicksigns.ui.screen.texture.EditableTextureSource;
+import de.clickism.clickui.UiColor;
 import de.clickism.clickui.UiComponent;
 import de.clickism.clickui.UiElement;
 import net.minecraft.ChatFormatting;
@@ -18,6 +21,8 @@ public abstract class ProcessorControls<P extends TextureProcessor, S extends Ui
     protected final ColorResolver colorResolver;
     protected final Editable<P> processor;
 
+    protected static final int PREVIEW_SIZE = 64;
+
     @SuppressWarnings("unchecked")
     public ProcessorControls(EditableTextureSource textureSource, ColorResolver colorResolver, Editable<TextureProcessor> processor) {
         this.textureSource = textureSource;
@@ -28,11 +33,29 @@ public abstract class ProcessorControls<P extends TextureProcessor, S extends Ui
     @Override
     protected void build() {
         grow();
+        horizontal();
         children(
-            withHeader(
-                nameComponent(),
-                controls()
-            )
+            // Preview
+            box()
+                .alignCenter()
+                .growHeight()
+                .padding(4)
+                .style(style()
+                    .backgroundColor(UiColor.WHITE_A10)
+                )
+                .children(
+                    preview()
+                ),
+            // Controls
+            box()
+                .padding(4)
+                .growWidth()
+                .children(
+                    withHeader(
+                        nameComponent(),
+                        controls()
+                    )
+                )
         );
     }
 
@@ -45,6 +68,11 @@ public abstract class ProcessorControls<P extends TextureProcessor, S extends Ui
     }
 
     protected abstract UiElement<?> controls();
+
+    protected UiElement<?> preview() {
+        return new ImageWithPicker(textureSource.afterProcessor(processor.id()), colorResolver, PREVIEW_SIZE)
+            .size(PREVIEW_SIZE);
+    }
 
     protected UiElement<?> controls(UiElement<?>... controls) {
         return box()
