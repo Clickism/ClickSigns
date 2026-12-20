@@ -206,19 +206,26 @@ public class SignView extends UiComponent<SignView> {
         var colorResolver = roadSign.colorResolver();
         var element = editableElement.current();
         if (element instanceof PlateElement plate) {
-            return new PlateView(plate, colorResolver);
+            return memo(editableElement.id(), () -> new PlateView(plate, colorResolver))
+                .plateElement(plate)
+                .colorResolver(colorResolver);
         } else if (element instanceof SymbolElement symbol) {
-            return new SymbolView(symbol, colorResolver);
+            return memo(editableElement.id(), () -> new SymbolView(symbol, colorResolver))
+                .symbolElement(symbol)
+                .colorResolver(colorResolver);
         } else if (element instanceof TextElement text) {
-            return memo(editableElement.id(), () -> new SignTextField(text, colorResolver))
-                .textElement(text)
-                .colorResolver(colorResolver)
-                .onValueChanged(value -> {
+            return memo(editableElement.id(), () -> {
+                var field = new SignTextField(text, colorResolver);
+                field.onValueChanged(value -> {
                     roadSign.updateElement(
                         editableElement.id(),
                         old -> ((TextElement) old).withText(value)
                     );
                 });
+                return field;
+            })
+                .textElement(text)
+                .colorResolver(colorResolver);
         } else {
             throw new IllegalArgumentException(
                 "Unknown SignElement type: " + element.getClass().getName()

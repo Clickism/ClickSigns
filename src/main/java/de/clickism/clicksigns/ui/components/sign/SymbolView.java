@@ -13,19 +13,40 @@ import de.clickism.clickui.UiComponent;
 import de.clickism.clickui.event.events.MouseClickEvent;
 
 import java.util.List;
+import java.util.Objects;
 
 import static de.clickism.clicksigns.ui.UiConstants.UI_SCALE;
 
 public class SymbolView extends UiComponent<SymbolView>
     implements ElementProvider {
 
-    private final SymbolElement element;
-    private final ColorResolver colorResolver;
+    private SymbolElement element;
+    private ColorResolver colorResolver;
 
     public SymbolView(SymbolElement element, ColorResolver colorResolver) {
         this.element = element;
         this.colorResolver = colorResolver;
         this.renderChildrenFirst(true);
+    }
+
+    public SymbolView symbolElement(SymbolElement element) {
+        if (!Objects.equals(this.element, element)) {
+            boolean visualChanged = !Objects.equals(this.element.textureSource(), element.textureSource())
+                || Float.compare(this.element.scale(), element.scale()) != 0;
+            this.element = element;
+            if (visualChanged) {
+                this.invalidateTree();
+            }
+        }
+        return this;
+    }
+
+    public SymbolView colorResolver(ColorResolver colorResolver) {
+        if (!Objects.equals(this.colorResolver, colorResolver)) {
+            this.colorResolver = colorResolver;
+            this.invalidateTree();
+        }
+        return this;
     }
 
     /**
