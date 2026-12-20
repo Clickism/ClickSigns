@@ -1,12 +1,11 @@
 plugins {
-    id("me.modmuss50.mod-publish-plugin") version "2.2.0"
+    id("me.modmuss50.mod-publish-plugin")
 }
+
 stonecutter active "26.3-fabric"
 
 stonecutter parameters {
-    val loader = current.project.substringAfterLast('-')
-    val loaders = listOf("fabric", "neoforge", "forge")
-    constants.match(loader, loaders)
+    constants.match(current.project.substringAfterLast('-'), Loader.ids)
 
     // String replacements
     replacements {
@@ -23,22 +22,21 @@ stonecutter parameters {
             replace("FabricTagsProvider", "FabricTagProvider")
             replace("BlockTagsProvider", "BlockTagProvider")
         }
-        string {  }
     }
 }
 
-val modVersion = property("mod.version").toString()
+val modVersion = prop("mod.version")
+version = modVersion
 
 publishMods {
-    version = project.version.toString()
-    displayName = property("mod.version").toString()
+    version = modVersion
+    displayName = modVersion
     type = STABLE
-    changelog = rootProject.file("CHANGELOG.md").readText()
+    changelog = changelogText
     github {
-        accessToken = System.getenv("GITHUB_TOKEN")
-
+        accessToken = providers.environmentVariable("GITHUB_TOKEN")
         repository = "Clickism/ClickSigns"
-        tagName = property("mod.version").toString()
+        tagName = modVersion
         commitish = "master"
         allowEmptyFiles = true
     }

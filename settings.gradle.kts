@@ -18,7 +18,7 @@ stonecutter {
     create(rootProject) {
         fun version(version: String, vararg loaders: String) {
             loaders.forEach {
-                var loader = it.substringBeforeLast('-')
+                val loader = it.substringBeforeLast('-')
                 this.version("$version-$loader", version)
                     .buildscript = "build.$it.gradle.kts"
             }
