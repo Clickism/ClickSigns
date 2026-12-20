@@ -179,10 +179,8 @@ public final class RenderContext {
             renderer::accept
         );
         //?} else {
-        /*withTranslation(0, 0, order * RenderConstants.ELEMENT_STEP, () -> {
-            var buffer = source.getBuffer(renderType);
-            renderer.accept(stack.last(), buffer);
-        });
+        /*var buffer = source.getBuffer(renderType);
+        renderer.accept(stack.last(), buffer);
         *///?}
     }
 
@@ -197,8 +195,8 @@ public final class RenderContext {
         int backgroundColor,
         int outlineColor
     ) {
-        //? if >=26.1 {
         withTranslation(0, 0, -RenderConstants.ELEMENT_STEP / 2, () -> {
+            //? if >=26.1 {
             source.order(order).submitText(
                 stack,
                 x, y,
@@ -210,10 +208,8 @@ public final class RenderContext {
                 backgroundColor,
                 outlineColor
             );
-        });
-        //?} else {
-        /*withTranslation(0, 0, -order * RenderConstants.ELEMENT_STEP, () -> {
-            var font = Util.font();
+            //?} else {
+            /*var font = Util.font();
             font.drawInBatch(
                 string,
                 x, y,
@@ -225,8 +221,8 @@ public final class RenderContext {
                 backgroundColor,
                 lightCoords
             );
+            *///?}
         });
-        *///?}
     }
 }
 //~}
