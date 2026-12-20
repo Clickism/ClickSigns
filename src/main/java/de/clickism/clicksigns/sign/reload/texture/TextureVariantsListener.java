@@ -1,13 +1,9 @@
 package de.clickism.clicksigns.sign.reload.texture;
 
 import com.google.gson.JsonObject;
-import de.clickism.clicksigns.ClickSigns;
 import de.clickism.clicksigns.registry.SignRegistries;
 import de.clickism.clicksigns.sign.reload.SignReloadListener;
 import net.minecraft.server.packs.resources.ResourceManager;
-
-import java.util.LinkedHashMap;
-import java.util.Map;
 
 import static de.clickism.clicksigns.sign.reload.SignReloadListener.stripExtension;
 
@@ -27,24 +23,15 @@ public class TextureVariantsListener implements SignReloadListener {
     @Override
     public void onReload(ResourceManager manager) {
         SignRegistries.TEXTURE_VARIANTS.clear();
-        // Don't limit variants to a set directory
         forEachResource(manager, "", EXTENSION, (location, resource) -> {
             var json = fromJsonOrThrow(resource, JsonObject.class);
             if (json == null) return;
 
-            Map<String, TextureDefinition> variants = new LinkedHashMap<>();
-            for (var entry : json.entrySet()) {
-                if (!entry.getValue().isJsonObject()) {
-                    ClickSigns.LOGGER.error("Variant \"{}\" in {} is not a JSON object; skipping.", entry.getKey(), location);
-                    continue;
-                }
-                var normalized = LegacyTextureCompat.normalizeDefinition(entry.getValue().getAsJsonObject(), false);
-                var definition = fromJsonOrThrow(normalized, TextureDefinition.class);
-                variants.put(entry.getKey(), definition != null ? definition : TextureDefinition.EMPTY);
-            }
+            var definition = fromJsonOrThrow(json, TextureDefinition.class);
+            if (definition == null) return;
 
             var id = stripExtension(location, EXTENSION);
-            SignRegistries.TEXTURE_VARIANTS.register(new TextureVariantSet(id, variants));
+            SignRegistries.TEXTURE_VARIANTS.register(new TextureVariantSet(id, definition));
         });
     }
 }

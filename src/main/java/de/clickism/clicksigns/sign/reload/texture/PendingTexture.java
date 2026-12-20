@@ -68,14 +68,33 @@ record PendingTexture(
         @Nullable Identifier categoryId,
         TextureDefinition baseDefinition
     ) {
-        var variants = collectVariantDefinitions(baseId, baseDefinition);
+        TextureDefinition externalDefinition = null;
+        if (baseDefinition.variantsFrom() != null) {
+            var lookupId = stripExtension(baseDefinition.variantsFrom(), TextureVariantsListener.EXTENSION);
+            var variantSet = SignRegistries.TEXTURE_VARIANTS.get(lookupId);
+            if (variantSet == null) {
+                ClickSigns.LOGGER.error("Unknown variants file \"{}\" referenced by {}", baseDefinition.variantsFrom(), baseId);
+            } else {
+                externalDefinition = variantSet.definition();
+            }
+        }
+
+        var variants = collectVariantDefinitions(baseId, baseDefinition, externalDefinition);
         if (variants.isEmpty()) {
             return;
         }
 
-        // Base image/extends can be null if every variant defines its own
-        var baseSource = findSource(baseId, baseDefinition, defaultImage);
-        var baseProcessors = baseDefinition.readProcessors();
+        // Merge shared fields from the external .variants.json underneath the base definition
+        var sharedDefinition = externalDefinition != null
+            ? baseDefinition.merge(externalDefinition)
+            : baseDefinition;
+        var baseSource = findSource(baseId, sharedDefinition, defaultImage);
+
+        List<TextureProcessor> baseProcessors = new ArrayList<>();
+        baseProcessors.addAll(baseDefinition.readProcessors());
+        if (externalDefinition != null) {
+            baseProcessors.addAll(externalDefinition.readProcessors());
+        }
 
         for (var entry : variants.entrySet()) {
             var variantName = entry.getKey();
@@ -87,7 +106,7 @@ record PendingTexture(
             }
             try {
                 pending.put(variantId, createVariant(
-                    variantId, type, categoryId, baseDefinition, baseSource, baseProcessors, variantDefinition
+                    variantId, type, categoryId, sharedDefinition, baseSource, baseProcessors, variantDefinition
                 ));
             } catch (Exception e) {
                 ClickSigns.LOGGER.error("Error occurred while processing variant {}: {}", variantId, e.getMessage(), e);
@@ -100,17 +119,12 @@ record PendingTexture(
      */
     private static Map<String, TextureDefinition> collectVariantDefinitions(
         Identifier baseId,
-        TextureDefinition baseDefinition
+        TextureDefinition baseDefinition,
+        @Nullable TextureDefinition externalDefinition
     ) {
         Map<String, TextureDefinition> combined = new LinkedHashMap<>();
-        if (baseDefinition.variantsFrom() != null) {
-            var lookupId = stripExtension(baseDefinition.variantsFrom(), TextureVariantsListener.EXTENSION);
-            var external = SignRegistries.TEXTURE_VARIANTS.get(lookupId);
-            if (external == null) {
-                ClickSigns.LOGGER.error("Unknown variants file \"{}\" referenced by {}", baseDefinition.variantsFrom(), baseId);
-            } else {
-                combined.putAll(external.variants());
-            }
+        if (externalDefinition != null && externalDefinition.variants() != null) {
+            combined.putAll(externalDefinition.variants());
         }
         if (baseDefinition.variants() != null) {
             combined.putAll(baseDefinition.variants());
