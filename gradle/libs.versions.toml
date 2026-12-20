@@ -1,8 +1,8 @@
 [versions]
-fabric-loom = "1.18-SNAPSHOT"
+fabric-loom = "1.19-SNAPSHOT"
 moddev = "2.0.147"
-configured = "0.3.2"
-clickui = "0.2.1"
+configured = "0.4"
+clickui = "0.3"
 
 [libraries]
 stonecutter = "dev.kikugie:stonecutter:0.10-alpha.11"
