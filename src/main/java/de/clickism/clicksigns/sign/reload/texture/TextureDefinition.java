@@ -21,6 +21,7 @@ import java.util.List;
  * @param colors       optional color definitions for sign textures
  * @param defaultScale optional default scale for symbols
  * @param variants     optional inline variants to expand from this definition
+ * @param variantsFrom optional identifier of an external {@code .variants.json} file to load variants from
  */
 public record TextureDefinition(
     @Nullable Identifier image,
@@ -29,20 +30,21 @@ public record TextureDefinition(
     @Nullable JsonArray processors,
     @Nullable ColorDefinition colors,
     @Nullable Float defaultScale,
-    @Nullable LinkedHashMap<String, TextureDefinition> variants
+    @Nullable LinkedHashMap<String, TextureDefinition> variants,
+    @Nullable Identifier variantsFrom
 ) {
     /**
      * Empty definition with all fields unset.
      */
     public static final TextureDefinition EMPTY = new TextureDefinition(
-        null, null, null, null, null, null
+        null, null, null, null, null, null, null
     );
 
     /**
-     * Returns whether this definition declares any inline variants.
+     * Returns whether this definition declares inline or external variants.
      */
     public boolean hasVariants() {
-        return variants != null && !variants.isEmpty();
+        return variantsFrom != null || (variants != null && !variants.isEmpty());
     }
 
     /**
@@ -89,7 +91,10 @@ public record TextureDefinition(
                 : other.defaultScale,
             variants != null
                 ? variants
-                : other.variants
+                : other.variants,
+            variantsFrom != null
+                ? variantsFrom
+                : other.variantsFrom
         );
     }
 

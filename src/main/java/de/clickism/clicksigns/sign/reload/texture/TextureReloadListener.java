@@ -96,7 +96,9 @@ public class TextureReloadListener implements SignReloadListener {
 
         manager.listResources(
             fromRoot(dir.subDirectory()),
-            id -> id.getPath().endsWith(JSON_EXTENSION) && !isCategoryPath(id.getPath())
+            id -> id.getPath().endsWith(JSON_EXTENSION)
+                && !isCategoryPath(id.getPath())
+                && !TextureVariantsListener.isVariantsPath(id.getPath())
         ).forEach((location, resource) -> {
             try {
                 // Check legacy suffix first since ".tileset.json" also ends with ".json"

@@ -1,15 +1,16 @@
 package de.clickism.clicksigns.sign.reload.texture;
 
 import de.clickism.clicksigns.ClickSigns;
+import de.clickism.clicksigns.registry.SignRegistries;
 import de.clickism.clicksigns.sign.reload.sign.ColorDefinition;
 import de.clickism.clicksigns.sign.texture.TextureType;
 import de.clickism.clicksigns.sign.texture.source.TextureProcessor;
 import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
+
+import static de.clickism.clicksigns.sign.reload.SignReloadListener.stripExtension;
 
 /**
  * A texture that has been loaded from JSON/PNG but hasn't had its {@code "extends"} parent resolved yet.
@@ -26,14 +27,8 @@ record PendingTexture(
 ) {
     /**
      * Adds this texture (or its expanded variants) to {@code pending}.
-     * If {@code def} has {@code "variants"}, only the variants are added, not the base texture itself.
-     *
-     * @param pending the map to add to
-     * @param baseId the identifier of the base texture (used for naming variants)
-     * @param defaultImage optional default image to use if neither {@code "image"} nor {@code "extends"} is specified in the definition
-     * @param type the texture type
-     * @param categoryId optional category identifier for this texture
-     * @param definition the texture definition to add
+     * If {@code definition} has {@code "variants"} or {@code "variantsFrom"}, only the variants are added,
+     * not the base texture itself.
      */
     static void addTo(
         Map<Identifier, PendingTexture> pending,
@@ -44,12 +39,10 @@ record PendingTexture(
         @Nullable Identifier categoryId,
         TextureDefinition definition
     ) {
-        // Variants declared, add only variants
         if (definition.hasVariants()) {
             addVariants(pending, baseId, defaultImage, type, categoryId, definition);
             return;
         }
-        // Add self
         var source = requireSource(id, definition, defaultImage);
         pending.put(id, new PendingTexture(
             id,
@@ -64,7 +57,8 @@ record PendingTexture(
     }
 
     /**
-     * Expands inline {@code "variants"} into separate entries named {@code <baseId>_<variantName>}.
+     * Expands {@code variantsFrom} and/or inline {@code variants} into separate entries
+     * named {@code <baseId>_<variantName>}.
      */
     private static void addVariants(
         Map<Identifier, PendingTexture> pending,
@@ -74,15 +68,18 @@ record PendingTexture(
         @Nullable Identifier categoryId,
         TextureDefinition baseDefinition
     ) {
+        var variants = collectVariantDefinitions(baseId, baseDefinition);
+        if (variants.isEmpty()) {
+            return;
+        }
+
         // Base image/extends can be null if every variant defines its own
         var baseSource = findSource(baseId, baseDefinition, defaultImage);
         var baseProcessors = baseDefinition.readProcessors();
 
-        for (var entry : baseDefinition.variants().entrySet()) {
+        for (var entry : variants.entrySet()) {
             var variantName = entry.getKey();
-            var variantDefinition = entry.getValue() != null
-                ? entry.getValue()
-                : TextureDefinition.EMPTY;
+            var variantDefinition = entry.getValue() != null ? entry.getValue() : TextureDefinition.EMPTY;
             var variantId = Identifier.tryBuild(baseId.getNamespace(), baseId.getPath() + "_" + variantName);
             if (variantId == null) {
                 ClickSigns.LOGGER.error("Invalid variant name \"{}\" for texture {}; skipping.", variantName, baseId);
@@ -99,6 +96,32 @@ record PendingTexture(
     }
 
     /**
+     * Combines external {@code variantsFrom} (if set) with inline {@code variants} (inline overrides external).
+     */
+    private static Map<String, TextureDefinition> collectVariantDefinitions(
+        Identifier baseId,
+        TextureDefinition baseDefinition
+    ) {
+        Map<String, TextureDefinition> combined = new LinkedHashMap<>();
+        if (baseDefinition.variantsFrom() != null) {
+            var lookupId = stripExtension(baseDefinition.variantsFrom(), TextureVariantsListener.EXTENSION);
+            var external = SignRegistries.TEXTURE_VARIANTS.get(lookupId);
+            if (external == null) {
+                ClickSigns.LOGGER.error("Unknown variants file \"{}\" referenced by {}", baseDefinition.variantsFrom(), baseId);
+            } else {
+                combined.putAll(external.variants());
+            }
+        }
+        if (baseDefinition.variants() != null) {
+            combined.putAll(baseDefinition.variants());
+        }
+        if (combined.isEmpty() && baseDefinition.variantsFrom() == null) {
+            ClickSigns.LOGGER.warn("Texture definition {} declares \"variants\" but no variants were found.", baseId);
+        }
+        return combined;
+    }
+
+    /**
      * Builds a single variant entry by merging it with its base definition.
      */
     private static PendingTexture createVariant(
@@ -111,7 +134,7 @@ record PendingTexture(
         TextureDefinition variantDefinition
     ) {
         if (variantDefinition.hasVariants()) {
-            throw new IllegalArgumentException("Nested \"variants\" are not supported.");
+            throw new IllegalArgumentException("Nested \"variants\" or \"variantsFrom\" are not supported.");
         }
         var ownSource = findSource(variantId, variantDefinition, null);
 
@@ -133,7 +156,6 @@ record PendingTexture(
             processors.addAll(variantDefinition.readProcessors());
         }
 
-        // Merge rest manually
         var colors = TextureDefinition.mergeColors(baseDefinition.colors(), variantDefinition.colors());
         var defaultScale = variantDefinition.defaultScale() != null
             ? variantDefinition.defaultScale()
@@ -154,8 +176,8 @@ record PendingTexture(
     /**
      * Gets the image/extends source for a definition, throwing if neither is present.
      */
-    private static Source requireSource(Identifier id, TextureDefinition def, @Nullable Identifier defaultImage) {
-        var source = findSource(id, def, defaultImage);
+    private static Source requireSource(Identifier id, TextureDefinition definition, @Nullable Identifier defaultImage) {
+        var source = findSource(id, definition, defaultImage);
         if (!source.isPresent()) {
             throw new IllegalArgumentException(
                 "Standalone texture definition " + id + " must specify either \"image\" or \"extends\"."
@@ -167,24 +189,19 @@ record PendingTexture(
     /**
      * Picks either {@code "image"} or {@code "extends"} (never both), falling back to {@code defaultImage}.
      */
-    private static Source findSource(Identifier id, TextureDefinition def, @Nullable Identifier defaultImage) {
-        if (def.image() != null && def.extendsId() != null) {
+    private static Source findSource(Identifier id, TextureDefinition definition, @Nullable Identifier defaultImage) {
+        if (definition.image() != null && definition.extendsId() != null) {
             throw new IllegalArgumentException(
                 "Texture definition " + id + " cannot specify both \"image\" and \"extends\"."
             );
         }
-        if (def.extendsId() != null) {
-            return new Source(null, def.extendsId());
+        if (definition.extendsId() != null) {
+            return new Source(null, definition.extendsId());
         }
-        var image = def.image() != null
-            ? def.image()
-            : defaultImage;
+        var image = definition.image() != null ? definition.image() : defaultImage;
         return new Source(image, null);
     }
 
-    /**
-     * Represents the source of a texture, either an image or an extends reference.
-     */
     private record Source(@Nullable Identifier image, @Nullable Identifier extendsId) {
         boolean isPresent() {
             return image != null || extendsId != null;
