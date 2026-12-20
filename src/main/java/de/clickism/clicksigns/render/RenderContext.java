@@ -11,16 +11,12 @@ import net.minecraft.util.FormattedCharSequence;
 
 import java.util.function.BiConsumer;
 
-//? if >=26.1 {
-import net.minecraft.client.renderer.rendertype.RenderType;
-//?}
-
 //~ if >=26.1 'MultiBufferSource' -> 'SubmitNodeCollector' {
 
 import net.minecraft.client.renderer.SubmitNodeCollector;
 
 /**
- * Rnder context for rendering road signs, providing access to the pose stack, buffer source, light level, and direction.
+ * Render context for rendering road signs, providing access to the pose stack, buffer source, light level, and direction.
  */
 public final class RenderContext {
     private final PoseStack stack;
