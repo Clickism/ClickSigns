@@ -57,7 +57,9 @@ public class SignEditorScreen extends UiScreen<SignEditorScreen>
         });
         // Add action handler
         this.actionHandler = new EditorActionHandler(this.context);
-        this.globalEvents().onKeyPress(this.actionHandler::handleKeyPress);
+        this.globalEvents()
+            .onKeyPress(this.actionHandler::handleKeyPress)
+            .onKeyHeld(this.actionHandler::handleKeyHeld);
     }
 
     /**

@@ -3,8 +3,12 @@ package de.clickism.clicksigns.ui.screen.editor;
 import de.clickism.clicksigns.sign.element.SignElement;
 import de.clickism.clicksigns.ui.editable.Editable;
 import de.clickism.clickui.UiElement;
+import de.clickism.clickui.elements.input.AbstractField;
+import de.clickism.clickui.event.Event;
 import de.clickism.clickui.event.events.DragEvent;
 import de.clickism.clickui.event.events.DragStartEvent;
+import de.clickism.clickui.event.events.KeyEvent;
+import de.clickism.clickui.event.events.KeyHeldEvent;
 import de.clickism.clickui.event.events.KeyPressEvent;
 import de.clickism.clickui.layout.Point;
 import de.clickism.clickui.util.versioning.KeyUtil;
@@ -40,6 +44,8 @@ public class EditorActionHandler {
      */
     private static final Set<Editable<SignElement>> CLIPBOARD = new HashSet<>();
     private static final int SPAWN_OFFSET = 4;
+    private static final int ARROW_MOVE_STEP = 1;
+    private static final int ARROW_MOVE_FAST_STEP = 4;
 
     private final Map<Editable<SignElement>, Point> dragStartPositions = new HashMap<>();
     private final Map<Editable<SignElement>, Point> dragCurrentPositions = new HashMap<>();
@@ -92,6 +98,58 @@ public class EditorActionHandler {
             });
             event.consume();
         }
+        // Move selected elements with arrow keys
+        handleArrowKeys(event);
+    }
+
+    /**
+     * Handles key held events in the editor.
+     *
+     * @param event the key held event to handle
+     */
+    public void handleKeyHeld(KeyHeldEvent event) {
+        handleArrowKeys(event);
+    }
+
+    private <E extends Event & KeyEvent> void handleArrowKeys(E event) {
+        if (context.selection().isEmpty()) {
+            return;
+        }
+        if (event.element() instanceof AbstractField<?> field && field.listening()) {
+            return;
+        }
+        int step = KeyUtil.hasShiftDown() ? ARROW_MOVE_FAST_STEP : ARROW_MOVE_STEP;
+        int deltaX = 0;
+        int deltaY = 0;
+        int code = event.code();
+        if (code == KeyUtil.KEY_LEFT) {
+            deltaX = -step;
+        } else if (code == KeyUtil.KEY_RIGHT) {
+            deltaX = step;
+        } else if (code == KeyUtil.KEY_UP) {
+            deltaY = step;
+        } else if (code == KeyUtil.KEY_DOWN) {
+            deltaY = -step;
+        } else {
+            return;
+        }
+
+        moveSelected(deltaX, deltaY);
+        event.consume();
+    }
+
+    private void moveSelected(int deltaX, int deltaY) {
+        forEachSelected(element -> {
+            var currentElement = element.current();
+            if (currentElement == null) return;
+            context.roadSign().updateElement(
+                element.id(),
+                updatedElement -> updatedElement.withPosition(
+                    currentElement.x() + deltaX,
+                    currentElement.y() + deltaY
+                )
+            );
+        });
     }
 
     public void handleDragStart(DragStartEvent event) {
