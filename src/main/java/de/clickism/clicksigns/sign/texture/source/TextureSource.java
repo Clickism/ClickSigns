@@ -45,14 +45,6 @@ public record TextureSource(
         ERROR_IMAGE.fill(0xFFFF00FF); // Fill with magenta color to indicate error
     }
 
-    private static final Map<String, Texture> TEXTURE_CACHE = new HashMap<>();
-    private static final Map<String, Image> IMAGE_CACHE = new HashMap<>();
-    private static final Map<String, Boolean> HORIZONTAL_ASYMMETRY_CACHE = new HashMap<>();
-    private static final Map<String, Identifier> RESOURCE_LOCATIONS = new HashMap<>();
-    private static final HashSet<String> ERROR_CACHE = new HashSet<>();
-
-    private static final Map<Identifier, ColorResolver> DYNAMIC_COLOR_RESOLVERS = new HashMap<>();
-
     public static final int MAX_PROCESSOR_COUNT = 20;
 
     public TextureSource {
@@ -62,36 +54,13 @@ public record TextureSource(
             );
         }
         processors = List.copyOf(processors);
+        if (base.equals(parentId)) {
+            parentId = null;
+        }
     }
 
     public TextureSource(Identifier base, List<TextureProcessor> processors) {
         this(base, processors, null);
-    }
-
-    /**
-     * Clears all caches used for texture sources, including texture cache, image cache, resource locations, error cache, and dynamic color resolvers.
-     * <p>
-     * This method is useful for freeing up memory or resetting the state of the texture source system.
-     */
-    public static void clearCaches() {
-        TEXTURE_CACHE.clear();
-        IMAGE_CACHE.clear();
-        HORIZONTAL_ASYMMETRY_CACHE.clear();
-        RESOURCE_LOCATIONS.clear();
-        ERROR_CACHE.clear();
-        DYNAMIC_COLOR_RESOLVERS.clear();
-    }
-
-    /**
-     * Returns a unique resource location for the given key, generating a new one if it doesn't exist.
-     *
-     * @param key the key to get or assign a resource location for
-     * @return the resource location associated with the key
-     */
-    private static Identifier getOrAssignIdentifier(String key) {
-        var prefix = "generated/";
-        var uuid = UUID.randomUUID();
-        return RESOURCE_LOCATIONS.computeIfAbsent(key, k -> ClickSigns.identifier(prefix + uuid));
     }
 
     /**
@@ -198,8 +167,9 @@ public record TextureSource(
             return signTexture.colorResolver();
         }
         // Check if a dynamic resolver is available
-        if (DYNAMIC_COLOR_RESOLVERS.containsKey(lookupId)) {
-            return DYNAMIC_COLOR_RESOLVERS.get(lookupId);
+        var cachedResolver = TextureCache.getDynamicColorResolver(lookupId);
+        if (cachedResolver != null) {
+            return cachedResolver;
         }
         // Create with default colors based on primary color
         var defaultResolver = ColorResolver.withDefault();
@@ -214,7 +184,7 @@ public record TextureSource(
             );
             var colorResolver = ColorResolver.withDefault()
                 .define("foreground", foregroundColor.color());
-            DYNAMIC_COLOR_RESOLVERS.put(lookupId, colorResolver);
+            TextureCache.putDynamicColorResolver(lookupId, colorResolver);
             return colorResolver;
         } catch (Exception e) {
             return defaultResolver;
@@ -231,8 +201,9 @@ public record TextureSource(
         var context = new TextureContext(colorResolver);
         var identity = identity(context);
         // Check cache
-        if (TEXTURE_CACHE.containsKey(identity)) {
-            return TEXTURE_CACHE.get(identity);
+        var cached = TextureCache.getTexture(identity);
+        if (cached != null) {
+            return cached;
         }
         // Generate texture
         Image image;
@@ -240,14 +211,14 @@ public record TextureSource(
             image = generateAndCache(context);
         } catch (Exception e) {
             // Only send error message once per unique texture source, to avoid spamming the log
-            sendErrorOnce(identity, "Failed to resolve texture source " + identity, e);
+            TextureCache.logErrorOnce(identity, "Failed to resolve texture source " + identity, e);
             return errorTexture();
         }
         // Upload texture to Minecraft and cache it
-        var location = getOrAssignIdentifier(identity);
+        var location = TextureCache.getOrAssignIdentifier(identity);
         MinecraftImages.upload(location, image);
         var texture = new Texture(location, image.width(), image.height());
-        TEXTURE_CACHE.put(identity, texture);
+        TextureCache.putTexture(identity, texture);
         return texture;
     }
 
@@ -265,20 +236,14 @@ public record TextureSource(
         } catch (Exception e) {
             // Only send error message once per unique texture source, to avoid spamming the log
             var identity = identity(context);
-            sendErrorOnce(identity, "Failed to resolve image for texture source " + identity, e);
+            TextureCache.logErrorOnce(identity, "Failed to resolve image for texture source " + identity, e);
             return ERROR_IMAGE;
         }
     }
 
     private Image generateAndCache(TextureContext context) throws Exception {
         var identity = identity(context);
-        if (IMAGE_CACHE.containsKey(identity)) {
-            return IMAGE_CACHE.get(identity);
-        }
-        // Generate image
-        var image = generate(context);
-        IMAGE_CACHE.put(identity, image);
-        return image;
+        return TextureCache.getOrComputeImage(identity, () -> generate(context));
     }
 
     /**
@@ -336,14 +301,6 @@ public record TextureSource(
             throw new IOException("Failed to open base image at location " + base);
         }
         return image;
-    }
-
-    private void sendErrorOnce(String identity, String message, Exception e) {
-        if (ERROR_CACHE.contains(identity)) {
-            return;
-        }
-        ERROR_CACHE.add(identity);
-        ClickSigns.LOGGER.error("{}: {}", message, e.getMessage());
     }
 
     /**
@@ -508,9 +465,9 @@ public record TextureSource(
     public boolean isHorizontallyAsymmetric(ColorResolver colorResolver) {
         var context = new TextureContext(colorResolver);
         var identity = identity(context);
-        return HORIZONTAL_ASYMMETRY_CACHE.computeIfAbsent(
+        return TextureCache.isHorizontallyAsymmetric(
             identity,
-            k -> !resolveImage(colorResolver).isHorizontallySymmetric()
+            () -> !resolveImage(colorResolver).isHorizontallySymmetric()
         );
     }
 

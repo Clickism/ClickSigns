@@ -23,6 +23,7 @@ public record Tiler(
     boolean tileVertical
 ) implements ResizableTextureProcessor {
     public static final String TYPE = "tiler";
+    public static final int DEFAULT_OUTPUT_SIZE = 16;
 
     /**
      * Creates a new Tiler that tiles along both axes.
@@ -71,8 +72,8 @@ public record Tiler(
                         );
                     return new Tiler(
                         insets,
-                        reader.getInt("outputWidth").orElseThrow(),
-                        reader.getInt("outputHeight").orElseThrow(),
+                        reader.getInt("outputWidth").orElse(DEFAULT_OUTPUT_SIZE),
+                        reader.getInt("outputHeight").orElse(DEFAULT_OUTPUT_SIZE),
                         reader.getBoolean("tileHorizontal").orElse(true),
                         reader.getBoolean("tileVertical").orElse(true)
                     );

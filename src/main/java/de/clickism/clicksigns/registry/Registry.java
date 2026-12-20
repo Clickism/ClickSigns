@@ -4,7 +4,7 @@ import net.minecraft.resources.Identifier;
 
 import java.util.Collection;
 import java.util.Collections;
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
@@ -16,7 +16,7 @@ public class Registry<T extends Identifiable> {
     /**
      * Map from identifier to registered entry
      */
-    protected final Map<Identifier, T> entries = new HashMap<>();
+    protected final Map<Identifier, T> entries = new LinkedHashMap<>();
     /**
      * The default entry when an identifier is not found
      */

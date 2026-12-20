@@ -16,6 +16,7 @@ import de.clickism.clickui.UiColor;
 import de.clickism.clickui.UiElement;
 import de.clickism.clickui.layout.Rect;
 import de.clickism.clickui.render.RenderContext;
+import net.minecraft.util.Mth;
 
 import java.util.function.BiFunction;
 
@@ -241,8 +242,8 @@ public class TilerControls extends ProcessorControls<Tiler, TilerControls> {
 
         if (tiler.tileHorizontal()) {
             int imgW = image.width();
-            int leftPx = Math.clamp(insets.left(), 0, imgW);
-            int rightPx = Math.clamp(insets.right(), 0, imgW);
+            int leftPx = Mth.clamp(insets.left(), 0, imgW);
+            int rightPx = Mth.clamp(insets.right(), 0, imgW);
             if (leftPx > 0) {
                 int x2 = Math.max(x + 1, x + Math.round(w * (leftPx / (float) imgW)));
                 graphics.fill(x, y, x2, y + h, LEFT_INSET_COLOR.alpha(0.3f).color());
@@ -257,8 +258,8 @@ public class TilerControls extends ProcessorControls<Tiler, TilerControls> {
 
         if (tiler.tileVertical()) {
             int imgH = image.height();
-            int topPx = Math.clamp(insets.top(), 0, imgH);
-            int bottomPx = Math.clamp(insets.bottom(), 0, imgH);
+            int topPx = Mth.clamp(insets.top(), 0, imgH);
+            int bottomPx = Mth.clamp(insets.bottom(), 0, imgH);
             if (topPx > 0) {
                 int y2 = Math.max(y + 1, y + Math.round(h * (topPx / (float) imgH)));
                 graphics.fill(x, y, x + w, y2, TOP_INSET_COLOR.alpha(0.3f).color());

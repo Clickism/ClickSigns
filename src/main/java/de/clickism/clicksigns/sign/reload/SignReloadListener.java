@@ -58,4 +58,38 @@ public interface SignReloadListener extends ReloadListener {
             }
         });
     }
+
+    /**
+     * Checks if the path is a {@code _category.json} file.
+     */
+    static boolean isCategoryPath(String path) {
+        return path.endsWith("_category.json");
+    }
+
+    /**
+     * Strips the file name from a path, returning its directory.
+     */
+    static String stripFileName(String path) {
+        int lastSlash = path.lastIndexOf('/');
+        return lastSlash == -1 ? path : path.substring(0, lastSlash);
+    }
+
+    /**
+     * Removes the last directory from a path, or returns {@code ""} if there is none.
+     */
+    static String popDirectory(String path) {
+        int lastSlash = path.lastIndexOf('/');
+        return lastSlash == -1 ? "" : path.substring(0, lastSlash);
+    }
+
+    /**
+     * Strips the given extension (e.g. {@code ".json"}) from an identifier's path.
+     */
+    static Identifier stripExtension(Identifier location, String extension) {
+        var path = location.getPath();
+        if (path.endsWith(extension)) {
+            path = path.substring(0, path.length() - extension.length());
+        }
+        return Identifier.tryBuild(location.getNamespace(), path);
+    }
 }
