@@ -2,7 +2,7 @@ package de.clickism.clicksigns.ui.screen.editor;
 
 import de.clickism.clicksigns.sign.Alignment;
 import de.clickism.clicksigns.sign.element.*;
-import de.clickism.clicksigns.sign.texture.TextureCategory;
+import de.clickism.clicksigns.sign.texture.TextureType;
 import de.clickism.clicksigns.ui.components.*;
 import de.clickism.clicksigns.util.Size;
 import de.clickism.clickui.UiColor;
@@ -310,7 +310,7 @@ class SignElementControls extends UiComponent<SignElementControls> implements Co
                 plate.frontSource(),
                 plate.backSource(),
                 roadSign.colorResolver(),
-                TextureCategory.SIGN_TEXTURES,
+                TextureType.SIGN_TEXTURES,
                 plate.size()
             )
                 .onFrontSelected(source -> {
@@ -372,7 +372,7 @@ class SignElementControls extends UiComponent<SignElementControls> implements Co
                     symbol.textureSource(),
                     roadSign.frontSource(),
                     colorResolver,
-                    List.of(TextureCategory.SYMBOL_TEXTURES)
+                    List.of(TextureType.SYMBOL)
                 ).onTextureSelected(texture -> {
                     roadSign.updateSymbolElement(
                         id,

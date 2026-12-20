@@ -4,7 +4,7 @@ import de.clickism.clicksigns.registry.SignRegistries;
 import de.clickism.clicksigns.sign.color.ColorResolver;
 import de.clickism.clicksigns.sign.element.SignElement;
 import de.clickism.clicksigns.sign.element.SymbolElement;
-import de.clickism.clicksigns.sign.texture.TextureCategory;
+import de.clickism.clicksigns.sign.texture.TextureType;
 import de.clickism.clicksigns.ui.UiUtil;
 import de.clickism.clicksigns.ui.editable.Editable;
 import de.clickism.clicksigns.ui.editable.EditableRoadSign;
@@ -85,7 +85,7 @@ public class SymbolView extends UiComponent<SymbolView>
             TextureSelectScreen.forTextureCategories(
                 sign.frontSource(),
                 sign.colorResolver(),
-                List.of(TextureCategory.SYMBOL_TEXTURES),
+                List.of(TextureType.SYMBOL),
                 textureSource -> sign.updateSymbolElement(
                     symbolElement.id(),
                     // Only change scale if scale wasn't changed from default

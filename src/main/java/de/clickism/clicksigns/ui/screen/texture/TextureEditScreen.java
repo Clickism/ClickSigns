@@ -1,15 +1,11 @@
 package de.clickism.clicksigns.ui.screen.texture;
 
 import de.clickism.clicksigns.sign.color.ColorResolver;
-import de.clickism.clicksigns.sign.texture.TextureCategory;
+import de.clickism.clicksigns.sign.texture.TextureType;
 import de.clickism.clicksigns.sign.texture.source.TextureProcessor;
 import de.clickism.clicksigns.sign.texture.source.TextureSource;
-import de.clickism.clicksigns.sign.texture.source.processors.AlphaMask;
-import de.clickism.clicksigns.sign.texture.source.processors.ReplaceColor;
-import de.clickism.clicksigns.sign.texture.source.processors.Tiler;
 import de.clickism.clicksigns.ui.components.CommonComponents;
 import de.clickism.clicksigns.ui.components.ImageWithPicker;
-import de.clickism.clicksigns.ui.editable.Editable;
 import de.clickism.clicksigns.ui.screen.texture.processor.*;
 import de.clickism.clicksigns.util.ComponentUtil;
 import de.clickism.clickui.UiColor;
@@ -34,7 +30,7 @@ public class TextureEditScreen extends UiScreen<TextureEditScreen> implements Co
     private final EditableTextureSource textureSource;
     private final @Nullable TextureSource background;
     private final ColorResolver colorResolver;
-    private final Collection<TextureCategory> categories;
+    private final Collection<TextureType> categories;
 
     private Consumer<TextureSource> onTextureEdited = source -> {};
 
@@ -49,7 +45,7 @@ public class TextureEditScreen extends UiScreen<TextureEditScreen> implements Co
         TextureSource textureSource,
         @Nullable TextureSource background,
         ColorResolver colorResolver,
-        Collection<TextureCategory> categories
+        Collection<TextureType> categories
     ) {
         this.textureSource = new EditableTextureSource(textureSource);
         this.textureSource.onTextureSourceChanged(this::invalidateTree);

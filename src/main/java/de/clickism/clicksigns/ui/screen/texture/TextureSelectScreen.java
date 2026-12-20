@@ -3,7 +3,7 @@ package de.clickism.clicksigns.ui.screen.texture;
 import de.clickism.clicksigns.registry.Category;
 import de.clickism.clicksigns.registry.SignRegistries;
 import de.clickism.clicksigns.sign.color.ColorResolver;
-import de.clickism.clicksigns.sign.texture.TextureCategory;
+import de.clickism.clicksigns.sign.texture.TextureType;
 import de.clickism.clicksigns.sign.texture.source.TextureSource;
 import de.clickism.clicksigns.ui.UiConstants;
 import de.clickism.clicksigns.ui.UiUtil;
@@ -98,7 +98,7 @@ public class TextureSelectScreen extends UiScreen<TextureSelectScreen> implement
      */
     public static TextureSelectScreen forTextureCategories(
         ColorResolver colorResolver,
-        Collection<TextureCategory> categoriesToShow,
+        Collection<TextureType> categoriesToShow,
         Consumer<TextureSource> onTextureSelected
     ) {
         return forTextureCategories((TextureSource) null, colorResolver, categoriesToShow, onTextureSelected);
@@ -116,7 +116,7 @@ public class TextureSelectScreen extends UiScreen<TextureSelectScreen> implement
     public static TextureSelectScreen forTextureCategories(
         @Nullable TextureSource background,
         ColorResolver colorResolver,
-        Collection<TextureCategory> categoriesToShow,
+        Collection<TextureType> categoriesToShow,
         Consumer<TextureSource> onTextureSelected
     ) {
         var backgroundColor = background != null
@@ -137,7 +137,7 @@ public class TextureSelectScreen extends UiScreen<TextureSelectScreen> implement
     public static TextureSelectScreen forTextureCategories(
         UiColor backgroundColor,
         ColorResolver colorResolver,
-        Collection<TextureCategory> categoriesToShow,
+        Collection<TextureType> categoriesToShow,
         Consumer<TextureSource> onTextureSelected
     ) {
         var categoryDescriptions = new HashMap<Category<?>, Component>();
@@ -154,7 +154,7 @@ public class TextureSelectScreen extends UiScreen<TextureSelectScreen> implement
             })
             .toList();
         return new TextureSelectScreen(t("clicksigns.ui.textureButton.textureMenu.header"), entries, backgroundColor)
-            .textureScale(categoriesToShow.contains(TextureCategory.SYMBOL_TEXTURES)
+            .textureScale(categoriesToShow.contains(TextureType.SYMBOL)
                 ? 3.0f
                 : 2.0f)
             .categoryDescriptions(categoryDescriptions)
@@ -187,9 +187,9 @@ public class TextureSelectScreen extends UiScreen<TextureSelectScreen> implement
      * @param colorResolver the color resolver to apply to the textures
      * @return a stream of TextureList.Entry objects for the specified category
      */
-    private static Stream<TextureList.Entry> entriesForCategory(TextureCategory category, ColorResolver colorResolver) {
+    private static Stream<TextureList.Entry> entriesForCategory(TextureType category, ColorResolver colorResolver) {
         switch (category) {
-            case TILE_SET_TEXTURES -> {
+            case TILESET -> {
                 return SignRegistries.TILE_SETS.all().stream()
                     .map(tileSet -> TextureList.entry(
                         tileSet.textureSource(TEXTURE_SIZE, TEXTURE_SIZE)
@@ -198,7 +198,7 @@ public class TextureSelectScreen extends UiScreen<TextureSelectScreen> implement
                         tileSet.resolveCategory()
                     ));
             }
-            case STATIC_TEXTURES -> {
+            case STATIC -> {
                 return SignRegistries.STATIC_TEXTURES.all().stream()
                     .map(staticTexture -> TextureList.entry(
                         staticTexture.textureSource().resolve(colorResolver),
@@ -206,7 +206,7 @@ public class TextureSelectScreen extends UiScreen<TextureSelectScreen> implement
                         staticTexture.resolveCategory()
                     ));
             }
-            case SYMBOL_TEXTURES -> {
+            case SYMBOL -> {
                 return SignRegistries.SYMBOLS.all().stream()
                     .map(symbol -> TextureList.entry(
                         symbol.textureSource().resolve(colorResolver),
@@ -221,11 +221,11 @@ public class TextureSelectScreen extends UiScreen<TextureSelectScreen> implement
         }
     }
 
-    private static @Nullable Component categoryDescriptionFor(TextureCategory category) {
+    private static @Nullable Component categoryDescriptionFor(TextureType category) {
         return switch (category) {
-            case TILE_SET_TEXTURES -> t("clicksigns.ui.textures.tileset").copy()
+            case TILESET -> t("clicksigns.ui.textures.tileset").copy()
                 .withStyle(ChatFormatting.DARK_GRAY);
-            case STATIC_TEXTURES -> t("clicksigns.ui.textures.static").copy()
+            case STATIC -> t("clicksigns.ui.textures.static").copy()
                 .withStyle(ChatFormatting.DARK_GRAY);
             default -> null;
         };

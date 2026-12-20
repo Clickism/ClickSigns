@@ -2,7 +2,7 @@ package de.clickism.clicksigns.ui.components;
 
 import de.clickism.clicksigns.registry.SignRegistries;
 import de.clickism.clicksigns.sign.color.ColorResolver;
-import de.clickism.clicksigns.sign.texture.TextureCategory;
+import de.clickism.clicksigns.sign.texture.TextureType;
 import de.clickism.clicksigns.sign.texture.source.TextureSource;
 import de.clickism.clicksigns.ui.UiUtil;
 import de.clickism.clicksigns.ui.screen.editor.SignEditorScreen;
@@ -28,7 +28,7 @@ public class TextureButton extends UiComponent<TextureButton> implements CommonC
     private final TextureSource source;
     private final @Nullable TextureSource background;
     private final ColorResolver colorResolver;
-    private final Collection<TextureCategory> categories;
+    private final Collection<TextureType> categories;
     private Consumer<TextureSource> onTextureSelected = source -> {};
     private @Nullable Consumer<TextureSource> onTextureEdited;
 
@@ -36,7 +36,7 @@ public class TextureButton extends UiComponent<TextureButton> implements CommonC
         TextureSource source,
         @Nullable TextureSource background,
         ColorResolver colorResolver,
-        Collection<TextureCategory> categories
+        Collection<TextureType> categories
     ) {
         this.source = source;
         this.background = background;

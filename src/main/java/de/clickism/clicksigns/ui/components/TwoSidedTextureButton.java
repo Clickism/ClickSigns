@@ -2,7 +2,7 @@ package de.clickism.clicksigns.ui.components;
 
 import de.clickism.clicksigns.sign.color.ColorResolver;
 import de.clickism.clicksigns.sign.RoadSign;
-import de.clickism.clicksigns.sign.texture.TextureCategory;
+import de.clickism.clicksigns.sign.texture.TextureType;
 import de.clickism.clicksigns.sign.texture.source.TextureSource;
 import de.clickism.clicksigns.util.Size;
 import de.clickism.clickui.UiComponent;
@@ -17,7 +17,7 @@ import static de.clickism.clicksigns.util.ComponentUtil.t;
  */
 public class TwoSidedTextureButton extends UiComponent<TwoSidedTextureButton> implements CommonComponents {
     private final ColorResolver colorResolver;
-    private final Collection<TextureCategory> categories;
+    private final Collection<TextureType> categories;
     private final TextureSource frontSource;
     private TextureSource backSource;
     private Consumer<TextureSource> onFrontSelected = source -> {};
@@ -28,7 +28,7 @@ public class TwoSidedTextureButton extends UiComponent<TwoSidedTextureButton> im
         TextureSource frontSource,
         TextureSource backSource,
         ColorResolver colorResolver,
-        Collection<TextureCategory> categories,
+        Collection<TextureType> categories,
         Size desiredSize
     ) {
         this.frontSource = frontSource;
