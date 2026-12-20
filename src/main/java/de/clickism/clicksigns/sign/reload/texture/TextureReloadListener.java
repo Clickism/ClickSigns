@@ -91,7 +91,7 @@ public class TextureReloadListener implements SignReloadListener {
         TextureDirectory dir,
         Map<Identifier, LoadedCategory> categories
     ) {
-        String legacyExtension = LegacyTextureCompat.legacyExtensionFor(dir.type());
+        var legacyExtension = LegacyTextureCompat.legacyExtensionFor(dir.type());
         Map<Identifier, DefinitionFile> definitions = new LinkedHashMap<>();
 
         manager.listResources(
@@ -100,13 +100,13 @@ public class TextureReloadListener implements SignReloadListener {
         ).forEach((location, resource) -> {
             try {
                 // Check legacy suffix first since ".tileset.json" also ends with ".json"
-                boolean isLegacy = location.getPath().endsWith(legacyExtension);
+                var isLegacy = location.getPath().endsWith(legacyExtension);
                 var baseId = stripExtension(location, isLegacy ? legacyExtension : JSON_EXTENSION);
                 var json = fromJsonOrThrow(resource, JsonObject.class);
                 var normalized = LegacyTextureCompat.normalizeDefinition(json != null ? json : new JsonObject(), isLegacy);
-                var def = fromJsonOrThrow(normalized, TextureDefinition.class);
-                if (def == null) {
-                    def = TextureDefinition.EMPTY;
+                var definition = fromJsonOrThrow(normalized, TextureDefinition.class);
+                if (definition == null) {
+                    definition = TextureDefinition.EMPTY;
                 }
 
                 // Prefer plain .json over legacy files if both exist
@@ -120,7 +120,7 @@ public class TextureReloadListener implements SignReloadListener {
                 }
 
                 var category = findCategory(categories, location);
-                definitions.put(baseId, new DefinitionFile(location, def, isLegacy, category));
+                definitions.put(baseId, new DefinitionFile(location, definition, isLegacy, category));
             } catch (Exception e) {
                 ClickSigns.LOGGER.error("Error occurred while loading texture definition {}: {}", location, e.getMessage(), e);
             }
@@ -194,6 +194,9 @@ public class TextureReloadListener implements SignReloadListener {
 
     private record LoadedCategory(Identifier id, @Nullable TextureDefinition defaultDefinition) {}
 
+    /**
+     * Represents a texture definition file along with its location and category.
+     */
     private record DefinitionFile(
         Identifier location,
         TextureDefinition definition,
@@ -201,6 +204,9 @@ public class TextureReloadListener implements SignReloadListener {
         @Nullable LoadedCategory category
     ) {}
 
+    /**
+     * Represents the JSON structure of a category file.
+     */
     protected record CategoryJson(
         Component name,
         int priority,

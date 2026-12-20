@@ -3,7 +3,14 @@
     "translate": "clicksigns.pack.tilesets.highway.rounded"
   },
   "default": {
-    "cornerSize": 6,
+    "processors": [
+      {
+        "type": "tiler",
+        "insets": {
+          "uniform": 6
+        }
+      }
+    ],
     "colors": {
       "foreground": "white"
     }

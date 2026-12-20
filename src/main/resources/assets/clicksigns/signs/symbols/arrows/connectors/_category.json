@@ -4,13 +4,11 @@
   },
   "priority": 6,
   "default": {
-    "texture": {
-      "processors": [
-        {
-          "type": "replaceColor",
-          "to": "foreground"
-        }
-      ]
-    }
+    "processors": [
+      {
+        "type": "replaceColor",
+        "to": "foreground"
+      }
+    ]
   }
 }

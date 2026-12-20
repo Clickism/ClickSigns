@@ -3,7 +3,14 @@
     "translate": "clicksigns.pack.tilesets.transit.light"
   },
   "default": {
-    "cornerSize": 3,
+    "processors": [
+      {
+        "type": "tiler",
+        "insets": {
+          "uniform": 3
+        }
+      }
+    ],
     "colors": {
       "foreground": "black"
     }

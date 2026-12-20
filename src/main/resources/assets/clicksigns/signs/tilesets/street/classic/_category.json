@@ -3,7 +3,14 @@
     "translate": "clicksigns.pack.tilesets.street.classic"
   },
   "default": {
-    "cornerSize": 4,
+    "processors": [
+      {
+        "type": "tiler",
+        "insets": {
+          "uniform": 4
+        }
+      }
+    ],
     "colors": {
       "foreground": "white"
     }
