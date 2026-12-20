@@ -43,7 +43,6 @@ public class ClickSigns {
 
         // Check for updates
         if (ClickSignsConfig.CHECK_UPDATES.get()) {
-            ClickSigns.LOGGER.info("Checking for updates...");
             checkUpdates();
         }
     }
@@ -55,6 +54,7 @@ public class ClickSigns {
         //~ if >=26.1 'getName' -> 'name'
         var minecraftVersion = DetectedVersion.BUILT_IN.name();
         var loader = Platform.get().name();
+        ClickSigns.LOGGER.info("Checking for updates... Loader: '{}', Minecraft: '{}'...", loader, minecraftVersion);
         ModrinthUpdateChecker.loader(MOD_ID, loader)
             .minecraftVersion(minecraftVersion)
             .includeChangelog(true)
