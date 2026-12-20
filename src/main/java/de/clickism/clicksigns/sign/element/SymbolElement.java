@@ -41,10 +41,11 @@ public record SymbolElement(
      */
     public static SymbolElement createDefault() {
         var symbolId = ClickSigns.signAsset("symbols/arrows/street/right_curvy.png");
+        var symbol = SignRegistries.TEXTURES.get(symbolId) instanceof Symbol s ? s : Symbol.ERROR_SYMBOL;
         return new SymbolElement(0, 0,
             Alignment.CENTER,
             symbolId,
-            SignRegistries.SYMBOLS.get(symbolId).textureSource(),
+            symbol.textureSource(),
             1.0f
         );
     }
@@ -60,7 +61,10 @@ public record SymbolElement(
      * @return the resolved symbol, or null if not found
      */
     public Symbol resolveSymbol() {
-        return SignRegistries.SYMBOLS.get(symbolId);
+        if (SignRegistries.TEXTURES.get(symbolId) instanceof Symbol symbol) {
+            return symbol;
+        }
+        return Symbol.ERROR_SYMBOL;
     }
 
     @Override
@@ -85,7 +89,7 @@ public record SymbolElement(
         // If base matches up, we keep the symbolId
         var base = textureSource.base();
         var symbolId = this.symbolId();
-        if (!base.equals(symbolId) && SignRegistries.SYMBOLS.has(base)) {
+        if (!base.equals(symbolId) && SignRegistries.TEXTURES.get(base) instanceof Symbol) {
             symbolId = base; // Switch to the new symbol if it exists in the registry
         }
         return new SymbolElement(x(), y(), alignment(), symbolId, textureSource, scale);

@@ -24,7 +24,7 @@ public class SymbolListener extends DefinedTextureListener<SymbolListener.Symbol
      * Creates a new symbol listener.
      */
     public SymbolListener() {
-        super(SignRegistries.SYMBOLS, SYMBOL_DIRECTORY, SYMBOL_EXTENSION, CategoryJson.class, SymbolDefinition.class);
+        super(SignRegistries.TEXTURES, SYMBOL_DIRECTORY, SYMBOL_EXTENSION, CategoryJson.class, SymbolDefinition.class);
     }
 
     @Override
@@ -59,7 +59,7 @@ public class SymbolListener extends DefinedTextureListener<SymbolListener.Symbol
             ? definition.defaultScale
             : 1f;
         var symbol = new Symbol(location, textureSource, defaultScale, categoryId);
-        SignRegistries.SYMBOLS.register(symbol);
+        SignRegistries.TEXTURES.register(symbol);
     }
 
     /**

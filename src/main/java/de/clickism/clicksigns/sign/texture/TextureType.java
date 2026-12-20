@@ -21,6 +21,15 @@ public enum TextureType {
     SYMBOL;
 
     /**
+     * Returns whether this texture type is allowed to be used on signs, as front and back textures.
+     *
+     * @return true if this texture type is a sign texture, false otherwise
+     */
+    public boolean isSignTexture() {
+        return this == TILESET || this == STATIC;
+    }
+
+    /**
      * Textures that are only allowed to be used on signs, as front and back textures.
      * Includes both {@link TILESET} and {@link STATIC}.
      */

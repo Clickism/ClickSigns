@@ -4,7 +4,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
 import java.util.Collections;
-import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
@@ -14,7 +14,7 @@ import java.util.Set;
 public class Category<T extends Categorized<T>> {
     private final Identifier identifier;
     private final Component name;
-    private final Set<Identifier> entries = new HashSet<>();
+    private final Set<Identifier> entries = new LinkedHashSet<>();
     private final CategorizedRegistry<T> registry;
     private final int priority;
 

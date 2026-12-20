@@ -1,6 +1,7 @@
 package de.clickism.clicksigns.ui.components;
 
 import de.clickism.clicksigns.registry.SignRegistries;
+import de.clickism.clicksigns.sign.Symbol;
 import de.clickism.clicksigns.sign.color.ColorResolver;
 import de.clickism.clicksigns.sign.texture.TextureType;
 import de.clickism.clicksigns.sign.texture.source.TextureSource;
@@ -102,9 +103,8 @@ public class TextureButton extends UiComponent<TextureButton> implements CommonC
                         var nextStaticTexture = staticTexture.nextInCategory();
                         var nextTexture = nextStaticTexture.textureSource();
                         onTextureSelected.accept(nextTexture);
-                    } else if (SignRegistries.SYMBOLS.has(source.base())) {
+                    } else if (SignRegistries.TEXTURES.get(source.base()) instanceof Symbol symbol) {
                         // Is symbol, cycle to next symbol in the same category
-                        var symbol = SignRegistries.SYMBOLS.get(source.base());
                         var nextSymbol = symbol.nextInCategory();
                         var nextTexture = nextSymbol.textureSource();
                         onTextureSelected.accept(nextTexture);

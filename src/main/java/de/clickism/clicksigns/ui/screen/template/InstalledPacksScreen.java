@@ -125,7 +125,7 @@ public class InstalledPacksScreen extends UiScreen<InstalledPacksScreen> impleme
         findPacksFrom(SignRegistries.RESOURCE_TEMPLATES, packs);
         findPacksFrom(SignRegistries.STATIC_TEXTURES, packs);
         findPacksFrom(SignRegistries.TILE_SETS, packs);
-        findPacksFrom(SignRegistries.SYMBOLS, packs);
+        findPacksFrom(SignRegistries.TEXTURES, packs);
         return packs.values().stream().toList();
     }
 

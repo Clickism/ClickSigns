@@ -1,9 +1,7 @@
 package de.clickism.clicksigns.sign;
 
 import de.clickism.clicksigns.ClickSigns;
-import de.clickism.clicksigns.registry.Categorized;
-import de.clickism.clicksigns.registry.CategorizedRegistry;
-import de.clickism.clicksigns.registry.SignRegistries;
+import de.clickism.clicksigns.sign.texture.TextureType;
 import de.clickism.clicksigns.sign.texture.source.TextureSource;
 import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.Nullable;
@@ -21,7 +19,7 @@ public record Symbol(
     TextureSource textureSource,
     float defaultScale,
     @Nullable Identifier categoryId
-) implements Categorized<Symbol> {
+) implements DefinedTexture {
     /**
      * Error symbol to be used as fallback
      */
@@ -33,7 +31,7 @@ public record Symbol(
     );
 
     @Override
-    public CategorizedRegistry<Symbol> registry() {
-        return SignRegistries.SYMBOLS;
+    public TextureType type() {
+        return TextureType.SYMBOL;
     }
 }

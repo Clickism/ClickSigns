@@ -1,12 +1,11 @@
 package de.clickism.clicksigns.registry;
 
+import de.clickism.clicksigns.sign.DefinedTexture;
 import de.clickism.clicksigns.sign.StaticTexture;
-import de.clickism.clicksigns.sign.Symbol;
 import de.clickism.clicksigns.sign.TileSet;
 import de.clickism.clicksigns.sign.color.ColorResolver;
 import de.clickism.clicksigns.sign.template.Pack;
 import de.clickism.clicksigns.sign.template.Template;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
 import java.util.HashMap;
@@ -17,6 +16,11 @@ import java.util.Map;
  */
 public class SignRegistries {
     /**
+     * Registry for all defined textures (sign textures and symbols).
+     */
+    public static final CategorizedRegistry<DefinedTexture> TEXTURES = new CategorizedRegistry<>();
+
+    /**
      * Registry for tile sets.
      */
     public static final CategorizedRegistry<TileSet> TILE_SETS = new CategorizedRegistry<>();
@@ -24,10 +28,6 @@ public class SignRegistries {
      * Registry for static textures.
      */
     public static final CategorizedRegistry<StaticTexture> STATIC_TEXTURES = new CategorizedRegistry<>();
-    /**
-     * Registry for symbols.
-     */
-    public static final CategorizedRegistry<Symbol> SYMBOLS = new CategorizedRegistry<>(Symbol.ERROR_SYMBOL);
     /**
      * Registry for templates.
      */

@@ -1,6 +1,7 @@
 package de.clickism.clicksigns.ui.components.sign;
 
 import de.clickism.clicksigns.registry.SignRegistries;
+import de.clickism.clicksigns.sign.Symbol;
 import de.clickism.clicksigns.sign.color.ColorResolver;
 import de.clickism.clicksigns.sign.element.SignElement;
 import de.clickism.clicksigns.sign.element.SymbolElement;
@@ -70,7 +71,7 @@ public class SymbolView extends UiComponent<SymbolView>
         if (!(current instanceof SymbolElement symbol)) return;
         if (event.isLeftClick()) {
             // Cycle to next symbol in the same category
-            var nextSymbol = symbol.resolveSymbol().nextInCategory();
+            if (!(symbol.resolveSymbol().nextInCategory() instanceof Symbol nextSymbol)) return;
             sign.updateSymbolElement(
                 symbolElement.id(),
                 element -> element.withTextureSource(nextSymbol.textureSource())
@@ -86,14 +87,19 @@ public class SymbolView extends UiComponent<SymbolView>
                 sign.frontSource(),
                 sign.colorResolver(),
                 List.of(TextureType.SYMBOL),
-                textureSource -> sign.updateSymbolElement(
-                    symbolElement.id(),
-                    // Only change scale if scale wasn't changed from default
-                    element -> element.withTextureSource(textureSource)
-                        .withScale(element.scale() == element.resolveSymbol().defaultScale()
-                            ? SignRegistries.SYMBOLS.get(textureSource.base()).defaultScale()
-                            : element.scale())
-                )
+                textureSource -> {
+                    var selectedDefaultScale = SignRegistries.TEXTURES.get(textureSource.base()) instanceof Symbol s
+                        ? s.defaultScale()
+                        : 1f;
+                    sign.updateSymbolElement(
+                        symbolElement.id(),
+                        // Only change scale if scale wasn't changed from default
+                        element -> element.withTextureSource(textureSource)
+                            .withScale(element.scale() == element.resolveSymbol().defaultScale()
+                                ? selectedDefaultScale
+                                : element.scale())
+                    );
+                }
             ).open();
         }
     }

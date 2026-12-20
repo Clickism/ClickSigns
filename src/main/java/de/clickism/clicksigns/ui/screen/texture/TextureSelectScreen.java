@@ -2,6 +2,7 @@ package de.clickism.clicksigns.ui.screen.texture;
 
 import de.clickism.clicksigns.registry.Category;
 import de.clickism.clicksigns.registry.SignRegistries;
+import de.clickism.clicksigns.sign.Symbol;
 import de.clickism.clicksigns.sign.color.ColorResolver;
 import de.clickism.clicksigns.sign.texture.TextureType;
 import de.clickism.clicksigns.sign.texture.source.TextureSource;
@@ -172,8 +173,7 @@ public class TextureSelectScreen extends UiScreen<TextureSelectScreen> implement
                     onTextureSelected.accept(staticTexture.textureSource());
                     return;
                 }
-                if (SignRegistries.SYMBOLS.has(identifier)) {
-                    var symbol = SignRegistries.SYMBOLS.get(identifier);
+                if (SignRegistries.TEXTURES.get(identifier) instanceof Symbol symbol) {
                     onTextureSelected.accept(symbol.textureSource());
                     return;
                 }
@@ -207,7 +207,9 @@ public class TextureSelectScreen extends UiScreen<TextureSelectScreen> implement
                     ));
             }
             case SYMBOL -> {
-                return SignRegistries.SYMBOLS.all().stream()
+                return SignRegistries.TEXTURES.all().stream()
+                    .filter(Symbol.class::isInstance)
+                    .map(Symbol.class::cast)
                     .map(symbol -> TextureList.entry(
                         symbol.textureSource().resolve(colorResolver),
                         symbol.identifier(),
