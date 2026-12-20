@@ -9,7 +9,6 @@ import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Recipe;
 import org.jetbrains.annotations.NotNull;
-import org.jspecify.annotations.NonNull;
 import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput;
 
 import net.minecraft.data.recipes.ShapedRecipeBuilder;
@@ -48,14 +47,14 @@ class ModRecipeProvider extends FabricRecipeProvider {
     //? if >= 26.1 {
 
     @Override
-    protected @NonNull RecipeProvider createRecipeProvider(
+    protected @NotNull RecipeProvider createRecipeProvider(
         //? if >=26.3 {
-        HolderLookup.@NonNull Provider registries,
-        @NonNull BootstrapContext<Recipe<?>> arg0,
-        @NonNull BootstrapContext<Advancement> arg1
+        HolderLookup.@NotNull Provider registries,
+        @NotNull BootstrapContext<Recipe<?>> arg0,
+        @NotNull BootstrapContext<Advancement> arg1
         //?} else {
-        /*HolderLookup.@NonNull Provider arg0,
-        @NonNull RecipeOutput arg1
+        /*HolderLookup.@NotNull Provider arg0,
+        @NotNull RecipeOutput arg1
         *///?}
     ) {
         return new RecipeProvider(arg0, arg1) {

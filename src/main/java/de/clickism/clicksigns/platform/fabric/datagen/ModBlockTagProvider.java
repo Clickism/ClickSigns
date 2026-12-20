@@ -6,7 +6,7 @@ import net.fabricmc.fabric.api.datagen.v1.provider.FabricTagsProvider;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.tags.BlockTags;
-import org.jspecify.annotations.NonNull;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.concurrent.CompletableFuture;
 
@@ -23,7 +23,7 @@ class ModBlockTagsProvider extends FabricTagsProvider.BlockTagsProvider {
     }
 
     @Override
-    protected void addTags(HolderLookup.@NonNull Provider lookup) {
+    protected void addTags(HolderLookup.@NotNull Provider lookup) {
         //~ if >=26.1 'getOrCreateTagBuilder' -> 'getOrCreateRawBuilder'
         getOrCreateRawBuilder(BlockTags.MINEABLE_WITH_PICKAXE)
             //? if >=26.1 {
