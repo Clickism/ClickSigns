@@ -6,6 +6,7 @@ import de.clickism.clicksigns.platform.network.PacketRegistry;
 import de.clickism.clicksigns.sign.reload.SignReloadListener;
 import de.clickism.modrinthupdatechecker.ModrinthUpdateChecker;
 import net.minecraft.DetectedVersion;
+import net.minecraft.SharedConstants;
 import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -52,7 +53,7 @@ public class ClickSigns {
      */
     private static void checkUpdates() {
         //~ if >=26.1 'getName' -> 'name'
-        var minecraftVersion = DetectedVersion.BUILT_IN.name();
+        var minecraftVersion = SharedConstants.getCurrentVersion().name();
         var loader = Platform.get().name();
         ClickSigns.LOGGER.info("Checking for updates... Loader: '{}', Minecraft: '{}'...", loader, minecraftVersion);
         ModrinthUpdateChecker.loader(MOD_ID, loader)
