@@ -39,7 +39,6 @@ dependencies {
     }
 
     // Compat
-    compileOnly(libs.jspecify)
     compileOnly(libs.iris)
 }
 

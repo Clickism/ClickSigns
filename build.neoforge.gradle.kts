@@ -41,9 +41,6 @@ dependencies {
     }
 
     // Compat
-    if (stonecutter.current.parsed < "26.1") {
-        compileOnly(libs.jspecify)
-    }
     compileOnly(libs.iris)
 }
 

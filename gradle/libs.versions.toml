@@ -9,7 +9,6 @@ stonecutter = "dev.kikugie:stonecutter:0.10-alpha.11"
 updatechecker = "de.clickism:modrinth-update-checker:1.1"
 configured-core = { module = "de.clickism:configured-core", version.ref = "configured" }
 configured-json = { module = "de.clickism:configured-json", version.ref = "configured" }
-jspecify = "org.jspecify:jspecify:1.0.0"
 iris = "maven.modrinth:YL57xq9U:s5eFLITc"
 
 [plugins]
