@@ -8,6 +8,7 @@ import de.clickism.clicksigns.ui.UiUtil;
 import de.clickism.clickui.UiColor;
 import de.clickism.clickui.UiComponent;
 import de.clickism.clickui.UiElement;
+import de.clickism.clickui.layout.Rect;
 import de.clickism.clickui.render.RenderContext;
 import de.clickism.clickui.style.Border;
 import net.minecraft.util.Mth;
@@ -30,6 +31,7 @@ public class ImageWithPicker extends UiComponent<ImageWithPicker> implements Com
     private @Nullable Integer hoveredPixel = null;
 
     private @Nullable UiElement<?> extraTooltip = null;
+    private @Nullable Overlay overlay = null;
 
     /**
      * Constructs an ImageWithPicker component.
@@ -59,6 +61,12 @@ public class ImageWithPicker extends UiComponent<ImageWithPicker> implements Com
         return this;
     }
 
+    public ImageWithPicker overlay(@Nullable Overlay overlay) {
+        this.overlay = overlay;
+        this.invalidateTree();
+        return this;
+    }
+
     @Override
     protected void build() {
         this.hoveredPixel = null;
@@ -68,6 +76,16 @@ public class ImageWithPicker extends UiComponent<ImageWithPicker> implements Com
             .maxWidth(size)
             .maxHeight(size)
             .keepAspectRatio(true);
+        if (overlay != null && image != null) {
+            var currentOverlay = overlay;
+            var currentImageElement = imageElement;
+            this.imageElement.style(style().addPostRenderHook((context, el) -> {
+                var bounds = currentImageElement.imageBounds();
+                if (!bounds.isEmpty()) {
+                    currentOverlay.render(context, bounds, image);
+                }
+            }));
+        }
         this
             .alignCenter()
             .padding(2)
@@ -126,5 +144,10 @@ public class ImageWithPicker extends UiComponent<ImageWithPicker> implements Com
                 describeLeftClick(l("Copy Color")),
                 extraTooltip
             );
+    }
+
+    @FunctionalInterface
+    public interface Overlay {
+        void render(RenderContext context, Rect imageBounds, Image image);
     }
 }

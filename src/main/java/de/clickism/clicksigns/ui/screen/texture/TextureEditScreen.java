@@ -230,7 +230,7 @@ public class TextureEditScreen extends UiScreen<TextureEditScreen> implements Co
             list.add(darkBoxOutlined()
                 .style(style()
                     .borderPosition(Border.Position.INSIDE)
-                    .backgroundColor(UiColor.BLACK_A80))
+                    .backgroundColor(UiColor.BLACK_A20))
                 .horizontal()
                 .alignCenter()
                 .growWidth()
@@ -239,6 +239,8 @@ public class TextureEditScreen extends UiScreen<TextureEditScreen> implements Co
                     // Processor controls
                     box()
                         .growWidth()
+                        .style(style()
+                            .backgroundColor(UiColor.WHITE.alpha(0.0125f)))
                         .children(
                             controls
                         ),
