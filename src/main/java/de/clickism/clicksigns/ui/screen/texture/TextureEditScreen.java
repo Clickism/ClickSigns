@@ -102,7 +102,7 @@ public class TextureEditScreen extends UiScreen<TextureEditScreen> implements Co
                                                     background,
                                                     colorResolver,
                                                     categories,
-                                                    newTexture -> textureSource.base(newTexture.base())
+                                                    newTexture -> textureSource.base(newTexture.base(), newTexture.effectiveParentId())
                                                 ).open();
                                             }),
 

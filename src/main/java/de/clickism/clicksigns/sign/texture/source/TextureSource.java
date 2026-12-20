@@ -5,6 +5,7 @@ import de.clickism.clicksigns.registry.SignRegistries;
 import de.clickism.clicksigns.serialization.codec.CommonCodec;
 import de.clickism.clicksigns.serialization.codec.PacketCodec;
 import de.clickism.clicksigns.serialization.codec.TagCodec;
+import de.clickism.clicksigns.sign.SignTexture;
 import de.clickism.clicksigns.sign.color.ColorResolver;
 import de.clickism.clicksigns.sign.texture.Texture;
 import de.clickism.clicksigns.sign.texture.source.processors.Flip;
@@ -13,6 +14,7 @@ import de.clickism.clicksigns.ui.UiUtil;
 import de.clickism.clicksigns.util.PixelSized;
 import de.clickism.clicksigns.util.Size;
 import de.clickism.clickui.UiColor;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -21,14 +23,17 @@ import java.io.IOException;
 import java.util.*;
 
 /**
- * Represents a source for a texture, consisting of a base resource location and a list of texture processors to apply.
+ * Represents a source for a texture, consisting of a base resource location, a list of texture processors to apply,
+ * and an optional parent identifier referencing the {@link de.clickism.clicksigns.sign.DefinedTexture} it originated from.
  *
  * @param base       the base resource location for the texture source
  * @param processors the list of texture processors to apply to the base image
+ * @param parentId   optional identifier of the defined texture this source originated from
  */
 public record TextureSource(
     Identifier base,
-    List<TextureProcessor> processors
+    List<TextureProcessor> processors,
+    @Nullable Identifier parentId
 ) {
     /**
      * The error texture to use when loading or generating a texture fails.
@@ -57,6 +62,10 @@ public record TextureSource(
             );
         }
         processors = List.copyOf(processors);
+    }
+
+    public TextureSource(Identifier base, List<TextureProcessor> processors) {
+        this(base, processors, null);
     }
 
     /**
@@ -106,28 +115,70 @@ public record TextureSource(
         return new TextureSource(base, processors);
     }
 
+    /**
+     * Creates a new texture source with the given base resource location, processors, and parent identifier.
+     *
+     * @param base       the base resource location for the texture source
+     * @param processors the list of processors to apply to the base image
+     * @param parentId   optional identifier of the defined texture this source originated from
+     * @return a new texture source
+     */
+    public static TextureSource of(
+        Identifier base,
+        List<TextureProcessor> processors,
+        @Nullable Identifier parentId
+    ) {
+        return new TextureSource(base, processors, parentId);
+    }
+
+    /**
+     * Returns the identifier of the defined texture this source originates from,
+     * falling back to {@link #base()} if no explicit {@link #parentId()} is set.
+     *
+     * @return the effective parent identifier
+     */
+    public Identifier effectiveParentId() {
+        return parentId != null ? parentId : base;
+    }
+
+    /**
+     * Returns a new texture source with the given parent identifier, keeping the base and processors the same.
+     *
+     * @param parentId the new parent identifier, or {@code null} to clear it
+     * @return a new texture source with the updated parent identifier
+     */
+    public TextureSource withParentId(@Nullable Identifier parentId) {
+        return new TextureSource(base, processors, parentId);
+    }
+
     public static CommonCodec<TextureSource> codec() {
         return CommonCodec.of(
             TagCodec.of(
                 (writer, value) -> {
                     writer.putIdentifier("base", value.base());
                     writer.putCollection("processors", value.processors, TextureProcessor.codec()::writeTag);
+                    if (value.parentId() != null && !value.parentId().equals(value.base())) {
+                        writer.putIdentifier("parent", value.parentId());
+                    }
                 },
                 reader -> new TextureSource(
                     reader.getIdentifier("base").orElseThrow(),
                     reader.getCollection("processors", TextureProcessor.codec()::readTag).orElseThrow().stream()
-                        .toList()
+                        .toList(),
+                    reader.getIdentifier("parent").orElse(null)
                 )
             ),
             PacketCodec.of(
                 (buf, value) -> {
                     buf.writeIdentifier(value.base());
                     PacketCodec.writeCollection(buf, value.processors(), TextureProcessor.codec()::writePacket);
+                    buf.writeNullable(value.parentId(), FriendlyByteBuf::writeIdentifier);
                 },
                 buf -> {
                     return new TextureSource(
                         buf.readIdentifier(),
-                        PacketCodec.readList(buf, TextureProcessor.codec()::readPacket)
+                        PacketCodec.readList(buf, TextureProcessor.codec()::readPacket),
+                        buf.readNullable(FriendlyByteBuf::readIdentifier)
                     );
                 }
             )
@@ -135,33 +186,42 @@ public record TextureSource(
     }
 
     /**
-     * Returns the color resolver associated with the base resource location of this texture source.
+     * Returns the color resolver associated with this texture source's parent or base identifier.
      *
-     * @return the color resolver for the base resource location, or a default resolver if none is registered
+     * @return the color resolver for this texture source, or a default resolver if none is registered
      */
     public ColorResolver colorResolver() {
-        // Check if registered
-        if (SignRegistries.TILE_SET_COLOR_RESOLVERS.containsKey(base)) {
-            return SignRegistries.TILE_SET_COLOR_RESOLVERS.getOrDefault(base, ColorResolver.withDefault());
+        var lookupId = effectiveParentId();
+        // Check unified texture registry first
+        if (SignRegistries.TEXTURES.get(lookupId) instanceof SignTexture signTexture
+            && signTexture.colorResolver() != null) {
+            return signTexture.colorResolver();
         }
-        if (SignRegistries.STATIC_TEXTURE_COLOR_RESOLVERS.containsKey(base)) {
-            return SignRegistries.STATIC_TEXTURE_COLOR_RESOLVERS.getOrDefault(base, ColorResolver.withDefault());
+        // Check legacy registries
+        if (SignRegistries.TILE_SET_COLOR_RESOLVERS.containsKey(lookupId)) {
+            return SignRegistries.TILE_SET_COLOR_RESOLVERS.getOrDefault(lookupId, ColorResolver.withDefault());
+        }
+        if (SignRegistries.STATIC_TEXTURE_COLOR_RESOLVERS.containsKey(lookupId)) {
+            return SignRegistries.STATIC_TEXTURE_COLOR_RESOLVERS.getOrDefault(lookupId, ColorResolver.withDefault());
         }
         // Check if a dynamic resolver is available
-        if (DYNAMIC_COLOR_RESOLVERS.containsKey(base)) {
-            return DYNAMIC_COLOR_RESOLVERS.get(base);
+        if (DYNAMIC_COLOR_RESOLVERS.containsKey(lookupId)) {
+            return DYNAMIC_COLOR_RESOLVERS.get(lookupId);
         }
         // Create with default colors based on primary color
         var defaultResolver = ColorResolver.withDefault();
         try {
-            var primaryColor = UiUtil.primaryColorOf(baseImage());
+            var image = processors.isEmpty()
+                ? baseImage()
+                : generateAndCache(new TextureContext(defaultResolver));
+            var primaryColor = UiUtil.primaryColorOf(image);
             var foregroundColor = primaryColor.pickBetterContrasting(
                 UiColor.rgba(defaultResolver.resolve("black")),
                 UiColor.rgba(defaultResolver.resolve("white"))
             );
             var colorResolver = ColorResolver.withDefault()
                 .define("foreground", foregroundColor.color());
-            DYNAMIC_COLOR_RESOLVERS.put(base, colorResolver);
+            DYNAMIC_COLOR_RESOLVERS.put(lookupId, colorResolver);
             return colorResolver;
         } catch (Exception e) {
             return defaultResolver;
@@ -371,7 +431,7 @@ public record TextureSource(
             var resizable = (ResizableTextureProcessor) newProcessors.get(vertical.index());
             newProcessors.set(vertical.index(), resizable.resize(vertical.axis(), height));
         }
-        return new TextureSource(base, newProcessors);
+        return new TextureSource(base, newProcessors, parentId);
     }
 
     /**
@@ -430,7 +490,7 @@ public record TextureSource(
      * @return a new texture source with the given processors
      */
     public TextureSource withProcessors(List<TextureProcessor> newProcessors) {
-        return new TextureSource(base, newProcessors);
+        return new TextureSource(base, newProcessors, parentId);
     }
 
     /**
@@ -442,7 +502,7 @@ public record TextureSource(
     public TextureSource addProcessor(TextureProcessor processor) {
         var newProcessors = new ArrayList<>(processors);
         newProcessors.add(processor);
-        return new TextureSource(base, newProcessors);
+        return new TextureSource(base, newProcessors, parentId);
     }
 
     /**
@@ -485,6 +545,6 @@ public record TextureSource(
             }
             newProcessors.add(new Flip(true, false));
         }
-        return new TextureSource(base, newProcessors);
+        return new TextureSource(base, newProcessors, parentId);
     }
 }

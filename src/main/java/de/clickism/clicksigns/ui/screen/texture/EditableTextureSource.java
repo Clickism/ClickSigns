@@ -4,6 +4,7 @@ import de.clickism.clicksigns.sign.texture.source.TextureProcessor;
 import de.clickism.clicksigns.sign.texture.source.TextureSource;
 import de.clickism.clicksigns.ui.editable.Editable;
 import net.minecraft.resources.Identifier;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
 import java.util.function.UnaryOperator;
@@ -14,9 +15,11 @@ public class EditableTextureSource {
     private final List<Editable<TextureProcessor>> processors;
     private final List<Runnable> onChangeListeners = new ArrayList<>();
     private Identifier base;
+    private @Nullable Identifier parentId;
 
     public EditableTextureSource(TextureSource textureSource) {
         this.base = textureSource.base();
+        this.parentId = textureSource.parentId();
         this.processors = textureSource.processors().stream()
             .map(Editable::createRandom)
             .collect(Collectors.toCollection(ArrayList::new));
@@ -39,8 +42,17 @@ public class EditableTextureSource {
         return base;
     }
 
+    public @Nullable Identifier parentId() {
+        return parentId;
+    }
+
     public void base(Identifier base) {
+        base(base, null);
+    }
+
+    public void base(Identifier base, @Nullable Identifier parentId) {
         this.base = base;
+        this.parentId = parentId;
         notifyListeners();
     }
 
@@ -58,7 +70,7 @@ public class EditableTextureSource {
             }
             processors.add(editable.current());
         }
-        return new TextureSource(base, processors);
+        return new TextureSource(base, processors, parentId);
     }
 
     /**
@@ -75,7 +87,7 @@ public class EditableTextureSource {
                 break;
             }
         }
-        return new TextureSource(base, processors);
+        return new TextureSource(base, processors, parentId);
     }
 
     public List<Editable<TextureProcessor>> processors() {
@@ -119,6 +131,6 @@ public class EditableTextureSource {
     public TextureSource build() {
         return new TextureSource(base, processors.stream()
             .map(Editable::current)
-            .toList());
+            .toList(), parentId);
     }
 }

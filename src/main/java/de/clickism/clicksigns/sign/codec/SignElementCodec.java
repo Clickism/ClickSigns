@@ -57,7 +57,6 @@ public interface SignElementCodec {
                             }
                         });
                     } else if (element instanceof SymbolElement symbol) {
-                        tag.putIdentifier("symbol", symbol.symbolId());
                         tag.putTag("texture", textureTag -> {
                             TextureSource.codec().writeTag(textureTag, symbol.textureSource());
                         });
@@ -120,11 +119,16 @@ public interface SignElementCodec {
                             yield new TextElement(localX, localY, alignment, text, scale, style);
                         }
                         case SymbolElement.TYPE -> {
-                            var symbolId = tag.getIdentifier("symbol").orElseThrow();
                             var textureTag = tag.getTag("texture").orElseThrow();
                             var texture = TextureSource.codec().readTag(textureTag);
+                            if (texture.parentId() == null) {
+                                var legacySymbolId = tag.getIdentifier("symbol").orElse(null);
+                                if (legacySymbolId != null && !legacySymbolId.equals(texture.base())) {
+                                    texture = texture.withParentId(legacySymbolId);
+                                }
+                            }
                             var scale = tag.getFloat("scale").orElse(1.0f);
-                            yield new SymbolElement(localX, localY, alignment, symbolId, texture, scale);
+                            yield new SymbolElement(localX, localY, alignment, texture, scale);
                         }
                         case PlateElement.TYPE -> {
                             var frontTag = tag.getTag("front").orElseThrow();
@@ -163,7 +167,6 @@ public interface SignElementCodec {
                         buf.writeBoolean(style.isUnderline());
                         buf.writeBoolean(style.isStrikethrough());
                     } else if (element instanceof SymbolElement symbol) {
-                        buf.writeIdentifier(symbol.symbolId());
                         TextureSource.codec().writePacket(buf, symbol.textureSource());
                         buf.writeFloat(symbol.scale());
                     } else if (element instanceof PlateElement plate) {
@@ -217,10 +220,9 @@ public interface SignElementCodec {
                             yield new TextElement(localX, localY, alignment, text, scale, style);
                         }
                         case SymbolElement.TYPE -> {
-                            var symbolId = buf.readIdentifier();
                             var source = TextureSource.codec().readPacket(buf);
                             var scale = buf.readFloat();
-                            yield new SymbolElement(localX, localY, alignment, symbolId, source, scale);
+                            yield new SymbolElement(localX, localY, alignment, source, scale);
                         }
                         case PlateElement.TYPE -> {
                             var front = TextureSource.codec().readPacket(buf);

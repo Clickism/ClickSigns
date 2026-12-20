@@ -1,7 +1,7 @@
 package de.clickism.clicksigns.ui.components;
 
 import de.clickism.clicksigns.registry.SignRegistries;
-import de.clickism.clicksigns.sign.Symbol;
+import de.clickism.clicksigns.sign.DefinedTexture;
 import de.clickism.clicksigns.sign.color.ColorResolver;
 import de.clickism.clicksigns.sign.texture.TextureType;
 import de.clickism.clicksigns.sign.texture.source.TextureSource;
@@ -91,22 +91,22 @@ public class TextureButton extends UiComponent<TextureButton> implements CommonC
             .onClick(event -> {
                 event.playSound();
                 if (event.isLeftClick()) {
-                    if (SignRegistries.TILE_SETS.has(source.base())) {
+                    var lookupId = source.effectiveParentId();
+                    if (SignRegistries.TILE_SETS.has(lookupId)) {
                         // Is tileset, cycle to next tileset in the same category
-                        var tileSet = SignRegistries.TILE_SETS.get(source.base());
+                        var tileSet = SignRegistries.TILE_SETS.get(lookupId);
                         var nextTileSet = tileSet.nextInCategory();
                         var nextTexture = nextTileSet.textureSource(TEXTURE_SIZE, TEXTURE_SIZE);
                         onTextureSelected.accept(nextTexture);
-                    } else if (SignRegistries.STATIC_TEXTURES.has(source.base())) {
+                    } else if (SignRegistries.STATIC_TEXTURES.has(lookupId)) {
                         // Is static texture, cycle to next static texture in the same category
-                        var staticTexture = SignRegistries.STATIC_TEXTURES.get(source.base());
+                        var staticTexture = SignRegistries.STATIC_TEXTURES.get(lookupId);
                         var nextStaticTexture = staticTexture.nextInCategory();
                         var nextTexture = nextStaticTexture.textureSource();
                         onTextureSelected.accept(nextTexture);
-                    } else if (SignRegistries.TEXTURES.get(source.base()) instanceof Symbol symbol) {
-                        // Is symbol, cycle to next symbol in the same category
-                        var nextSymbol = symbol.nextInCategory();
-                        var nextTexture = nextSymbol.textureSource();
+                    } else if (SignRegistries.TEXTURES.get(lookupId) instanceof DefinedTexture definedTexture) {
+                        // Cycle to next defined texture in the same category
+                        var nextTexture = definedTexture.nextInCategory().textureSource();
                         onTextureSelected.accept(nextTexture);
                     }
                 } else {

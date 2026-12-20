@@ -88,7 +88,7 @@ public class SymbolView extends UiComponent<SymbolView>
                 sign.colorResolver(),
                 List.of(TextureType.SYMBOL),
                 textureSource -> {
-                    var selectedDefaultScale = SignRegistries.TEXTURES.get(textureSource.base()) instanceof Symbol s
+                    var selectedDefaultScale = SignRegistries.TEXTURES.get(textureSource.effectiveParentId()) instanceof Symbol s
                         ? s.defaultScale()
                         : 1f;
                     sign.updateSymbolElement(
