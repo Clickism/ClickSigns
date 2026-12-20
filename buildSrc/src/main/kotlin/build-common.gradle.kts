@@ -58,6 +58,15 @@ tasks.withType<JavaCompile>().configureEach {
 // Stonecutter must preprocess sources/resources before processResources expands mod metadata
 tasks.processResources {
     dependsOn(tasks.named("stonecutterGenerate"))
+
+    val props = mutableMapOf<String, String>()
+    props["mod_version"] = mod.version
+    props["minecraft_version"] = mod.minecraftRange
+
+    inputs.properties(props)
+    filesMatching(listOf("fabric.mod.json", "META-INF/neoforge.mods.toml", "META-INF/mods.toml")) {
+        expand(props)
+    }
 }
 
 // Always re-resolve changing dependencies (e.g. local/snapshot ClickUI builds) instead of caching for 24h
@@ -65,14 +74,4 @@ configurations.all {
     resolutionStrategy {
         cacheChangingModulesFor(0, "seconds")
     }
-}
-
-dependencies {
-    if (sc.current.parsed < "26.1") {
-        // MC 26.1+ provides JSpecify nullness annotations transitively; older versions need them explicitly
-        compileOnly(libs.jspecify)
-    }
-
-    // Iris Compat
-    compileOnly(libs.iris)
 }

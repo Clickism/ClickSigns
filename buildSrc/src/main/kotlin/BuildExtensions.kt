@@ -1,10 +1,9 @@
 import dev.kikugie.stonecutter.build.StonecutterBuildExtension
-import net.neoforged.moddevgradle.dsl.ModDevExtension
 import org.gradle.accessors.dm.LibrariesForLibs
+import org.gradle.api.Action
 import org.gradle.api.Project
 import org.gradle.api.artifacts.ExternalModuleDependency
 import org.gradle.api.provider.Provider
-import org.gradle.kotlin.dsl.getByType
 import org.gradle.kotlin.dsl.the
 
 enum class Loader(val id: String, val displayName: String) {
@@ -34,10 +33,10 @@ class ModData(private val project: Project) {
             .filter { it.isNotEmpty() }
 }
 
-val Project.sc: StonecutterBuildExtension
+internal val Project.sc: StonecutterBuildExtension
     get() = the<StonecutterBuildExtension>()
 
-val Project.libs: LibrariesForLibs
+internal val Project.libs: LibrariesForLibs
     get() = the<LibrariesForLibs>()
 
 val Project.mod: ModData
@@ -45,22 +44,6 @@ val Project.mod: ModData
 
 val Project.loader: Loader
     get() = Loader.of(sc.current.project.substringAfterLast('-'))
-
-val Project.isRemap: Boolean
-    get() = plugins.hasPlugin("net.fabricmc.fabric-loom-remap")
-
-val Project.isLegacyForge: Boolean
-    get() = plugins.hasPlugin("net.neoforged.moddev.legacyforge")
-
-val Project.modImpl: String
-    get() = if (isRemap || isLegacyForge) "modImplementation" else "implementation"
-
-val Project.includeConfig: String
-    get() = if (loader == Loader.FABRIC) "include" else "jarJar"
-
-val Project.needsAdditionalRuntimeClasspath: Boolean
-    get() = loader != Loader.FABRIC && (isLegacyForge
-            || extensions.getByType<ModDevExtension>().versionCapabilities.legacyClasspath())
 
 val Project.changelogText: Provider<String>
     get() = providers.fileContents(rootProject.layout.projectDirectory.file("CHANGELOG.md")).asText
@@ -70,18 +53,31 @@ fun Project.prop(name: String): String = property(name).toString()
 fun Project.clickUiDep(): String =
     "de.clickism:clickui:${libs.versions.clickui.get()}+${mod.minecraftVersion}-${loader.id}"
 
+/**
+ * Adds a dependency to [configuration] and bundles it inside the mod jar (`include` on Fabric, `jarJar` on Forge/NeoForge).
+ *
+ * Set [addToRuntime] for plain Java libraries on LegacyForge and older NeoForge versions that need `additionalRuntimeClasspath`.
+ */
 fun Project.included(
-    configuration: String,
     notation: Any,
-    isNonMod: Boolean = false,
+    configuration: String = "implementation",
+    addToRuntime: Boolean = false,
     configure: ExternalModuleDependency.() -> Unit = {},
-): ExternalModuleDependency =
-    (dependencies.add(configuration, notation) as ExternalModuleDependency).apply {
-        configure()
-        dependencies.add(includeConfig, this)
-        if (isNonMod && needsAdditionalRuntimeClasspath) {
-            // We need this because LegacyForge and older NeoForge versions don't
-            // automatically add plain Java libraries to the runtime classpath in dev runs
-            dependencies.add("additionalRuntimeClasspath", this)
+) {
+    val includeConfig = if (loader == Loader.FABRIC) "include" else "jarJar"
+
+    fun addTo(config: String) {
+        when (notation) {
+            is Provider<*> -> dependencies.addProvider(config, notation, Action<ExternalModuleDependency> { configure() })
+            else -> (dependencies.add(config, notation) as ExternalModuleDependency).apply(configure)
         }
     }
+
+    addTo(configuration)
+    addTo(includeConfig)
+    if (addToRuntime) {
+        // We need this because LegacyForge and older NeoForge versions don't
+        // automatically add plain Java libraries to the runtime classpath in dev runs
+        addTo("additionalRuntimeClasspath")
+    }
+}

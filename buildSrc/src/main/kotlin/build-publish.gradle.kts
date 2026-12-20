@@ -1,5 +1,3 @@
-import org.gradle.api.tasks.bundling.AbstractArchiveTask
-
 plugins {
     id("me.modmuss50.mod-publish-plugin")
 }
@@ -10,17 +8,6 @@ publishMods {
     changelog = changelogText
     type = STABLE
     modLoaders.add(loader.id)
-
-    // Remapped loaders produce their distributable archive via remapJar (Fabric) or reobfJar (LegacyForge).
-    // Deferred via afterEvaluate because LegacyForge only registers reobfJar after its version is configured.
-    afterEvaluate {
-        val archiveTaskName = when {
-            isRemap -> "remapJar"
-            isLegacyForge -> "reobfJar"
-            else -> "jar"
-        }
-        file = tasks.named<AbstractArchiveTask>(archiveTaskName).flatMap { it.archiveFile }
-    }
 
     val mcVersions = mod.publishingTargetVersions
 
