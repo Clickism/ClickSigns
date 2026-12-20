@@ -135,6 +135,9 @@
   "clicksigns.category.uncategorized": "Uncategorized",
 
   "clicksigns.texture.processor.tiler": "Tiler",
+  "clicksigns.texture.processor.tiler.horizontal": "Horizontal",
+  "clicksigns.texture.processor.tiler.vertical": "Vertical",
+  "clicksigns.texture.processor.tiler.insets": "Insets",
   "clicksigns.texture.processor.tiler.top": "Top",
   "clicksigns.texture.processor.tiler.right": "Right",
   "clicksigns.texture.processor.tiler.bottom": "Bottom",

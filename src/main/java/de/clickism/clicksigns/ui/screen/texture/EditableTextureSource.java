@@ -48,6 +48,10 @@ public class EditableTextureSource {
         return Collections.unmodifiableList(processors);
     }
 
+    public Editable<TextureProcessor> processor(UUID id) {
+        return this.processorMap.get(id);
+    }
+
     public void addProcessor(TextureProcessor processor) {
         var editable = Editable.createRandom(processor);
         this.processors.add(editable);

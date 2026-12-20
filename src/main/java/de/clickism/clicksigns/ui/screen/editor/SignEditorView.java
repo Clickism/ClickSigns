@@ -44,7 +44,9 @@ class SignEditorView extends UiComponent<SignEditorView> {
     @Override
     protected void build() {
         childGap(8);
-        boolean canResize = context.roadSign().frontSource().isResizable();
+        var frontSource = context.roadSign().frontSource();
+        boolean canResizeWidth = frontSource.isHorizontallyResizable();
+        boolean canResizeHeight = frontSource.isVerticallyResizable();
         children(box().childGap(8).grow().alignCenter().children(
             // Sign view
             box()
@@ -122,7 +124,7 @@ class SignEditorView extends UiComponent<SignEditorView> {
                                 .changeAmount(8)
                                 .fineChangeAmount(1)
                                 .unit(l("px"))
-                                .allowInput(canResize)
+                                .allowInput(canResizeWidth, canResizeHeight)
                                 .onSizeChanged(newSize -> {
                                     context.roadSign().resize(newSize.width(), newSize.height());
                                 }),

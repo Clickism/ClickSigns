@@ -9,10 +9,11 @@ import de.clickism.clickui.UiColor;
 import de.clickism.clickui.UiComponent;
 import de.clickism.clickui.UiElement;
 import de.clickism.clickui.render.RenderContext;
-import de.clickism.clickui.render.TooltipRenderer;
 import de.clickism.clickui.style.Border;
 import net.minecraft.util.Mth;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.Objects;
 
 import static de.clickism.clicksigns.util.ComponentUtil.l;
 
@@ -25,9 +26,10 @@ public class ImageWithPicker extends UiComponent<ImageWithPicker> implements Com
     private final Texture texture;
     private final Image image;
     private final int size;
+    private @Nullable de.clickism.clickui.elements.Image imageElement;
     private @Nullable Integer hoveredPixel = null;
 
-    private UiElement<?> extraTooltip = null;
+    private @Nullable UiElement<?> extraTooltip = null;
 
     /**
      * Constructs an ImageWithPicker component.
@@ -41,7 +43,7 @@ public class ImageWithPicker extends UiComponent<ImageWithPicker> implements Com
         this.image = source.resolveImage(colorResolver);
         this.size = size;
         this.onClick(event -> {
-            if (hoveredPixel != null) {
+            if (event.isLeftClick() && hoveredPixel != null) {
                 var colorHex = String.format("#%06x", (0xFFFFFF & hoveredPixel));
                 UiUtil.copyToClipboard(colorHex);
                 event.playSound();
@@ -49,14 +51,25 @@ public class ImageWithPicker extends UiComponent<ImageWithPicker> implements Com
         });
     }
 
-    public ImageWithPicker extraTooltip(UiElement<?> extraTooltip) {
+    public ImageWithPicker extraTooltip(@Nullable UiElement<?> extraTooltip) {
         this.extraTooltip = extraTooltip;
+        if (hoveredPixel != null) {
+            tooltip(tooltipToShow());
+        }
         return this;
     }
 
     @Override
     protected void build() {
+        this.hoveredPixel = null;
+        this.tooltip((UiElement<?>) null);
+        this.imageElement = UiUtil.imageOf(texture)
+            .grow()
+            .maxWidth(size)
+            .maxHeight(size)
+            .keepAspectRatio(true);
         this
+            .alignCenter()
             .padding(2)
             .style(style()
                 .borderPosition(Border.Position.INSIDE)
@@ -64,39 +77,30 @@ public class ImageWithPicker extends UiComponent<ImageWithPicker> implements Com
                 .backgroundColor(UiColor.BLACK)
                 .whenHovered(style()
                     .borderColor(UiColor.LIGHT_GRAY.alpha(1f))))
-            .children(
-                UiUtil.imageOf(texture)
-                    .grow()
-                    .maxWidth(size)
-                    .maxHeight(size)
-                    .keepAspectRatio(true)
-            );
+            .children(imageElement);
     }
 
     @Override
     public void render(RenderContext context) {
-        // Update color
-        var bounds = renderBounds();
-        var imageX = context.mouseX() - bounds.x() - padding().left();
-        var imageY = context.mouseY() - bounds.y() - padding().top();
-        float renderedWidth = bounds.width() - padding().horizontal();
-        float renderedHeight = bounds.height() - padding().vertical();
-        if (renderedWidth <= 0 || renderedHeight <= 0) {
+        var previousPixel = hoveredPixel;
+        if (!state().hovered() || imageElement == null) {
             hoveredPixel = null;
-            return;
-        }
-        imageX = Mth.floor(imageX * (image.width() / renderedWidth));
-        imageY = Mth.floor(imageY * (image.height() / renderedHeight));
-        if (imageX >= 0 && imageX < image.width() && imageY >= 0 && imageY < image.height()) {
-            hoveredPixel = image.pixelAt(imageX, imageY);
         } else {
-            hoveredPixel = null;
+            var bounds = imageElement.imageRenderBounds();
+            if (bounds.isEmpty()) {
+                hoveredPixel = null;
+            } else {
+                int imageX = Mth.floor((context.mouseX() - bounds.x()) * (image.width() / (float) bounds.width()));
+                int imageY = Mth.floor((context.mouseY() - bounds.y()) * (image.height() / (float) bounds.height()));
+                if (imageX >= 0 && imageX < image.width() && imageY >= 0 && imageY < image.height()) {
+                    hoveredPixel = image.pixelAt(imageX, imageY);
+                } else {
+                    hoveredPixel = null;
+                }
+            }
         }
-        // Render tooltip
-        var tooltip = tooltipToShow();
-        if (tooltip != null) {
-            tooltip.invalidateLayout();
-            new TooltipRenderer(tooltip, context).render();
+        if (!Objects.equals(previousPixel, hoveredPixel)) {
+            tooltip(tooltipToShow());
         }
     }
 

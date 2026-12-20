@@ -315,10 +315,39 @@ public record TextureSource(
      * @return checks if the texture source is resizable
      */
     public boolean isResizable() {
-        var count = processors.stream()
+        return isHorizontallyResizable() || isVerticallyResizable();
+    }
+
+    /**
+     * Checks if this texture source can be resized horizontally.
+     *
+     * @return true if the texture source can be resized horizontally
+     */
+    public boolean isHorizontallyResizable() {
+        return isResizable(true);
+    }
+
+    /**
+     * Checks if this texture source can be resized vertically.
+     *
+     * @return true if the texture source can be resized vertically
+     */
+    public boolean isVerticallyResizable() {
+        return isResizable(false);
+    }
+
+    /**
+     * Checks if this texture source can be resized along the specified axis.
+     *
+     * @param horizontal true to check horizontal resizability, false for vertical
+     * @return true if the texture source has exactly one resizable processor that supports the axis
+     */
+    public boolean isResizable(boolean horizontal) {
+        var resizables = processors.stream()
             .filter(p -> p instanceof ResizableTextureProcessor)
-            .count();
-        return count == 1;
+            .map(p -> (ResizableTextureProcessor) p)
+            .toList();
+        return resizables.size() == 1 && resizables.get(0).isResizable(horizontal);
     }
 
     /**

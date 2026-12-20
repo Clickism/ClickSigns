@@ -181,7 +181,9 @@ public record RoadSign(
             return this;
         }
         var front = frontSource.resize(width, height);
-        var back = backSource.resize(width, height);
+        // Resize back based on front's final size
+        var frontTexture = front.resolve(colorResolver());
+        var back = backSource.resize(frontTexture.width(), frontTexture.height());
         return this.withFront(front).withBack(back);
     }
 

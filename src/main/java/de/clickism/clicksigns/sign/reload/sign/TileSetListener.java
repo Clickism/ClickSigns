@@ -65,20 +65,26 @@ public class TileSetListener extends DefinedTextureListener<TileSetListener.Tile
     /**
      * Tile set json format for tile set definitions.
      *
-     * @param insets     edge inset sizes in pixels ({@code {"uniform": n}} or {@code {"top", "right", "bottom", "left"}})
-     * @param cornerSize deprecated uniform corner size in pixels (kept for backwards compatibility)
-     * @param colors     optional color definitions for the tile set
+     * @param insets         edge inset sizes in pixels ({@code {"uniform": n}} or {@code {"top", "right", "bottom", "left"}})
+     * @param cornerSize     deprecated uniform corner size in pixels (kept for backwards compatibility)
+     * @param tileHorizontal whether the tileset can be tiled horizontally (defaults to {@code true})
+     * @param tileVertical   whether the tileset can be tiled vertically (defaults to {@code true})
+     * @param colors         optional color definitions for the tile set
      */
     public record TileSetDefinition(
         @Nullable JsonObject insets,
         @Nullable Integer cornerSize,
+        @Nullable Boolean tileHorizontal,
+        @Nullable Boolean tileVertical,
         @Nullable ColorDefinition colors
     ) {
         TileSet toTileSet(Identifier location, @Nullable Identifier categoryId) {
             return new TileSet(
                 location,
                 categoryId,
-                readInsets()
+                readInsets(),
+                tileHorizontal == null || tileHorizontal,
+                tileVertical == null || tileVertical
             );
         }
 

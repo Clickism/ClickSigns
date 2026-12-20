@@ -325,17 +325,20 @@ class SignElementControls extends UiComponent<SignElementControls> implements Co
         }
 
         add(smallHeader(t("clicksigns.editor.element.plate.size")));
-        add(memo(id + "-plate-size", () -> new SizeControls(plate.size())
+        boolean canResizeWidth = plate.frontSource().isHorizontallyResizable();
+        boolean canResizeHeight = plate.frontSource().isVerticallyResizable();
+        add(memo(id + "-plate-size-" + canResizeWidth + "-" + canResizeHeight, () -> new SizeControls(plate.size())
             .minSize(PlateElement.MIN_PLATE_SIZE)
             .maxSize(PlateElement.MAX_PLATE_SIZE)
             .changeAmount(8)
             .fineChangeAmount(1)
-            .allowInput(plate.frontSource().isResizable())
+            .allowInput(canResizeWidth, canResizeHeight)
             .onSizeChanged(newSize -> {
                 context.roadSign().updatePlateElement(id,
                     element -> {
                         var newFront = element.frontSource().resize(newSize);
-                        var newBack = element.backSource().resize(newSize);
+                        var frontTexture = newFront.resolve(roadSign.colorResolver());
+                        var newBack = element.backSource().resize(frontTexture.width(), frontTexture.height());
                         return element.withFrontSource(newFront).withBackSource(newBack);
                     });
             })

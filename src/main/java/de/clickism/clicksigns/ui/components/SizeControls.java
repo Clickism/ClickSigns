@@ -28,7 +28,8 @@ public class SizeControls extends UiComponent<SizeControls> implements CommonCom
 
     private int changeAmount = 1;
     private int fineChangeAmount = 0;
-    private boolean allowInput = true;
+    private boolean allowWidthInput = true;
+    private boolean allowHeightInput = true;
 
     public SizeControls(Size size) {
         this.size = state(size);
@@ -77,7 +78,24 @@ public class SizeControls extends UiComponent<SizeControls> implements CommonCom
     }
 
     public SizeControls allowInput(boolean allowInput) {
-        this.allowInput = allowInput;
+        return allowInput(allowInput, allowInput);
+    }
+
+    public SizeControls allowInput(boolean allowWidthInput, boolean allowHeightInput) {
+        this.allowWidthInput = allowWidthInput;
+        this.allowHeightInput = allowHeightInput;
+        this.invalidateTree();
+        return this;
+    }
+
+    public SizeControls allowWidthInput(boolean allowWidthInput) {
+        this.allowWidthInput = allowWidthInput;
+        this.invalidateTree();
+        return this;
+    }
+
+    public SizeControls allowHeightInput(boolean allowHeightInput) {
+        this.allowHeightInput = allowHeightInput;
         this.invalidateTree();
         return this;
     }
@@ -116,7 +134,7 @@ public class SizeControls extends UiComponent<SizeControls> implements CommonCom
                     .changeAmount(changeAmount)
                     .fineChangeAmount(fineChangeAmount)
                     .unit(unit)
-                    .allowInput(allowInput)
+                    .allowInput(isWidth ? allowWidthInput : allowHeightInput)
                     .onValueChanged(value -> {
                         updateSize(size -> isWidth
                             ? size.withWidth(value)

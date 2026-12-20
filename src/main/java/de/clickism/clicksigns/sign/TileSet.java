@@ -14,15 +14,23 @@ import java.util.List;
 /**
  * Represents a tileset
  *
- * @param identifier the identifier and resource location of the tileset texture
- * @param categoryId optional category id for this tileset, used for grouping tilesets in the sign editor
- * @param insets     inset sizes for each edge in pixels
+ * @param identifier     the identifier and resource location of the tileset texture
+ * @param categoryId     optional category id for this tileset, used for grouping tilesets in the sign editor
+ * @param insets         inset sizes for each edge in pixels
+ * @param tileHorizontal whether this tileset can be tiled horizontally
+ * @param tileVertical   whether this tileset can be tiled vertically
  */
 public record TileSet(
     Identifier identifier,
     @Nullable Identifier categoryId,
-    Insets insets
+    Insets insets,
+    boolean tileHorizontal,
+    boolean tileVertical
 ) implements Categorized<TileSet> {
+    public TileSet(Identifier identifier, @Nullable Identifier categoryId, Insets insets) {
+        this(identifier, categoryId, insets, true, true);
+    }
+
     @Override
     public CategorizedRegistry<TileSet> registry() {
         return SignRegistries.TILE_SETS;
@@ -37,7 +45,7 @@ public record TileSet(
      */
     public TextureSource textureSource(int width, int height) {
         return new TextureSource(identifier, List.of(
-            new Tiler(insets, width, height)
+            new Tiler(insets, width, height, tileHorizontal, tileVertical)
         ));
     }
 }
