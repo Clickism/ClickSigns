@@ -27,22 +27,25 @@ public final class RenderContext {
     private final SubmitNodeCollector source;
     private final int light;
     private final Direction direction;
+    private final float elementStep;
 
     private final TextureRenderer textureRenderer;
 
     /**
-     * Creates a new render context with the given pose stack, buffer source, light level, and direction.
+     * Creates a new render context with the given pose stack, buffer source, light level, direction, and camera distance.
      *
-     * @param stack     the pose stack to use for rendering
-     * @param source    the buffer source to use for rendering
-     * @param light     the light level to use for rendering
-     * @param direction the direction to render in
+     * @param stack          the pose stack to use for rendering
+     * @param source         the buffer source to use for rendering
+     * @param light          the light level to use for rendering
+     * @param direction      the direction to render in
+     * @param cameraDistance distance from the camera to the sign, in blocks
      */
-    public RenderContext(PoseStack stack, SubmitNodeCollector source, int light, Direction direction) {
+    public RenderContext(PoseStack stack, SubmitNodeCollector source, int light, Direction direction, float cameraDistance) {
         this.stack = stack;
         this.source = source;
         this.light = light;
         this.direction = direction;
+        this.elementStep = RenderConstants.elementStep(cameraDistance);
         this.textureRenderer = new TextureRenderer(this);
     }
 
@@ -80,6 +83,15 @@ public final class RenderContext {
      */
     public Direction direction() {
         return direction;
+    }
+
+    /**
+     * Returns the distance-adaptive per-layer Z separation in blocks.
+     *
+     * @return the per-layer Z separation in blocks
+     */
+    public float elementStep() {
+        return elementStep;
     }
 
     /**
@@ -195,7 +207,7 @@ public final class RenderContext {
         int backgroundColor,
         int outlineColor
     ) {
-        withTranslation(0, 0, -RenderConstants.ELEMENT_STEP / 2, () -> {
+        withTranslation(0, 0, -elementStep / 2, () -> {
             //? if >=26.1 {
             source.order(order).submitText(
                 stack,

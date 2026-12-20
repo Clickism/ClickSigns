@@ -6,6 +6,7 @@ import de.clickism.clicksigns.render.RoadSignRenderer;
 import de.clickism.clicksigns.sign.RoadSign;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.world.phys.Vec3;
 
 import static net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING;
 
@@ -14,11 +15,11 @@ import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.core.Direction;
-import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 //?} else {
+//import net.minecraft.client.Minecraft;
 //import net.minecraft.client.renderer.MultiBufferSource;
 //?}
 
@@ -53,7 +54,7 @@ public class RoadSignBlockEntityRenderer
         var roadSign = state.roadSign;
         var direction = state.direction;
         var renderer = new RoadSignRenderer(
-            new RenderContext(poseStack, submitNodeCollector, state.lightCoords, direction),
+            new RenderContext(poseStack, submitNodeCollector, state.lightCoords, direction, state.cameraDistance),
             roadSign
         );
         renderer.render();
@@ -70,6 +71,7 @@ public class RoadSignBlockEntityRenderer
         BlockEntityRenderer.super.extractRenderState(blockEntity, state, partialTicks, cameraPosition, breakProgress);
         state.roadSign = roadSignToRender(blockEntity);
         state.direction = blockEntity.getBlockState().getValue(HORIZONTAL_FACING);
+        state.cameraDistance = cameraDistance(blockEntity, cameraPosition);
     }
 
     @Override
@@ -80,6 +82,7 @@ public class RoadSignBlockEntityRenderer
     public static class RenderState extends BlockEntityRenderState {
         private RoadSign roadSign;
         private Direction direction;
+        private float cameraDistance;
     }
 
     //?} else {
@@ -96,14 +99,23 @@ public class RoadSignBlockEntityRenderer
         // Use road sign renderer
         var roadSign = roadSignToRender(entity);
         var direction = entity.getBlockState().getValue(HORIZONTAL_FACING);
+        var cameraPosition = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
         var renderer = new RoadSignRenderer(
-            new RenderContext(stack, source, light, direction),
+            new RenderContext(stack, source, light, direction, cameraDistance(entity, cameraPosition)),
             roadSign
         );
         renderer.render();
     }
 
     *///?}
+
+    private static float cameraDistance(RoadSignBlockEntity blockEntity, Vec3 cameraPosition) {
+        var pos = blockEntity.getBlockPos();
+        double dx = (pos.getX() + 0.5) - cameraPosition.x;
+        double dy = (pos.getY() + 0.5) - cameraPosition.y;
+        double dz = (pos.getZ() + 0.5) - cameraPosition.z;
+        return (float) Math.sqrt(dx * dx + dy * dy + dz * dz);
+    }
 
     /**
      * Returns the road sign to render for the given block entity.

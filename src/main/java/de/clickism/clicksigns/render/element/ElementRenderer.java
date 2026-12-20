@@ -1,6 +1,5 @@
 package de.clickism.clicksigns.render.element;
 
-import de.clickism.clicksigns.render.RenderConstants;
 import de.clickism.clicksigns.render.RenderContext;
 import de.clickism.clicksigns.sign.RoadSign;
 import de.clickism.clicksigns.sign.element.SignElement;
@@ -17,15 +16,7 @@ public interface ElementRenderer<T extends SignElement> {
      * @param element  the element to render
      * @param context  the render context to use for rendering
      * @param roadSign the road sign that this element belongs to
+     * @param order    the render order for this element
      */
-    void render(T element, RenderContext context, RoadSign roadSign);
-
-    default int orderOf(T element, RoadSign roadSign) {
-        return 1 + 2 * roadSign.elements().indexOf(element); // 0 is reserved for the base plane
-    }
-
-    default float zOf(T element, RoadSign roadSign) {
-        return RenderConstants.ELEMENT_OFFSET
-               + roadSign.elements().indexOf(element) * RenderConstants.ELEMENT_STEP;
-    }
+    void render(T element, RenderContext context, RoadSign roadSign, int order);
 }

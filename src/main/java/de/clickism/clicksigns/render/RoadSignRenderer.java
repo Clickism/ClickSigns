@@ -19,6 +19,12 @@ import static de.clickism.clicksigns.util.Constants.BLOCK_PIXELS;
  */
 public final class RoadSignRenderer {
 
+    private static final int BASE_LAYER = -1;
+
+    private static final TextRenderer TEXT_RENDERER = new TextRenderer();
+    private static final SymbolRenderer SYMBOL_RENDERER = new SymbolRenderer();
+    private static final PlateRenderer PLATE_RENDERER = new PlateRenderer();
+
     private final RoadSign roadSign;
 
     private final RenderContext context;
@@ -68,10 +74,71 @@ public final class RoadSignRenderer {
     }
 
     /**
-     * Renders all elements of the road sign.
+     * Renders all elements of the road sign using overlap-graph layering,
+     * so elements are only pushed forward in Z when they overlap an earlier element.
      */
     private void renderElements() {
-        roadSign.elements().forEach(this::renderElement);
+        var elements = roadSign.elements();
+        int count = elements.size();
+        if (count == 0) return;
+
+        float[] minX = new float[count];
+        float[] minY = new float[count];
+        float[] maxX = new float[count];
+        float[] maxY = new float[count];
+        boolean[] visible = new boolean[count];
+        int[] layers = new int[count];
+
+        int signWidth = roadSign.width();
+        int signHeight = roadSign.height();
+
+        for (int i = 0; i < count; i++) {
+            var element = elements.get(i);
+            if (element instanceof TextElement text && text.text().isEmpty()) {
+                continue;
+            }
+            visible[i] = true;
+
+            float x = element.alignedX();
+            float y = element.alignedY();
+            minX[i] = x;
+            minY[i] = y;
+            maxX[i] = x + element.width();
+            maxY[i] = y + element.height();
+
+            boolean intersectsSign = minX[i] < signWidth && maxX[i] > 0
+                                     && minY[i] < signHeight && maxY[i] > 0;
+            // Plates hanging off the sign sit on the base plane unless they overlap an earlier element
+            int layer = (element instanceof PlateElement && !intersectsSign)
+                ? BASE_LAYER
+                : 0;
+
+            for (int j = 0; j < i; j++) {
+                if (!visible[j]) continue;
+                if (minX[i] < maxX[j] && maxX[i] > minX[j]
+                    && minY[i] < maxY[j] && maxY[i] > minY[j]) {
+                    layer = Math.max(layer, layers[j] + 1);
+                }
+            }
+            layers[i] = layer;
+        }
+
+        for (int i = 0; i < count; i++) {
+            if (!visible[i]) continue;
+            renderElement(elements.get(i), minX[i], minY[i], layers[i]);
+        }
+    }
+
+    private float zOfLayer(int layer) {
+        return layer == BASE_LAYER
+            ? RenderConstants.SURFACE_OFFSET
+            : RenderConstants.SURFACE_OFFSET + (layer + 1) * context.elementStep();
+    }
+
+    private static int orderOfLayer(int layer) {
+        return layer == BASE_LAYER
+            ? RenderConstants.BASE_ORDER
+            : 1 + 2 * layer;
     }
 
     /**
@@ -119,16 +186,20 @@ public final class RoadSignRenderer {
     /**
      * Renders a sign element using its corresponding renderer.
      *
-     * @param element the sign element to render
-     * @param <T>     the type of the sign element, which must extend SignElement
+     * @param element  the sign element to render
+     * @param alignedX the precomputed aligned X position in sign space
+     * @param alignedY the precomputed aligned Y position in sign space
+     * @param layer    the computed overlap layer for this element
+     * @param <T>      the type of the sign element, which must extend SignElement
      */
-    private <T extends SignElement> void renderElement(T element) {
+    private <T extends SignElement> void renderElement(T element, float alignedX, float alignedY, int layer) {
         var renderer = rendererForElement(element);
-        var x = element.alignedX() / BLOCK_PIXELS;
-        var y = element.alignedY() / BLOCK_PIXELS;
-        var z = renderer.zOf(element, roadSign);
+        var x = alignedX / BLOCK_PIXELS;
+        var y = alignedY / BLOCK_PIXELS;
+        var z = zOfLayer(layer);
+        var order = orderOfLayer(layer);
         context.withTranslation(x, y, z, () -> {
-            renderer.render(element, context, roadSign);
+            renderer.render(element, context, roadSign, order);
         });
     }
 
@@ -142,9 +213,9 @@ public final class RoadSignRenderer {
     @SuppressWarnings("unchecked")
     private <T extends SignElement> ElementRenderer<T> rendererForElement(T element) {
         return (ElementRenderer<T>) switch (element.typeKey()) {
-            case TextElement.TYPE -> new TextRenderer();
-            case SymbolElement.TYPE -> new SymbolRenderer();
-            case PlateElement.TYPE -> new PlateRenderer();
+            case TextElement.TYPE -> TEXT_RENDERER;
+            case SymbolElement.TYPE -> SYMBOL_RENDERER;
+            case PlateElement.TYPE -> PLATE_RENDERER;
             default -> throw new IllegalArgumentException("No renderer found for element type: " + element.typeKey());
         };
     }

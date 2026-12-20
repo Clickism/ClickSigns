@@ -9,8 +9,7 @@ import de.clickism.clicksigns.sign.element.SymbolElement;
  */
 public class SymbolRenderer implements ElementRenderer<SymbolElement> {
     @Override
-    public void render(SymbolElement element, RenderContext context, RoadSign roadSign) {
-        int order = orderOf(element, roadSign);
+    public void render(SymbolElement element, RenderContext context, RoadSign roadSign, int order) {
         var texture = element.textureSource().resolve(roadSign.colorResolver());
         context.textureRenderer().renderElementTexture(order, texture, element.scale());
     }

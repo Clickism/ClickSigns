@@ -38,9 +38,8 @@ public class TextRenderer implements ElementRenderer<TextElement> {
     }
 
     @Override
-    public void render(TextElement element, RenderContext context, RoadSign roadSign) {
+    public void render(TextElement element, RenderContext context, RoadSign roadSign, int order) {
         if (element.text().isEmpty()) return;
-        int order = orderOf(element, roadSign);
         var scale = TEXT_RENDER_SCALE * element.scale();
         // Apply scale
         context.withScale(scale, () -> {
