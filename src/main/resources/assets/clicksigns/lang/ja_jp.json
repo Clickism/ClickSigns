@@ -135,6 +135,10 @@
   "clicksigns.category.uncategorized": "未分類",
 
   "clicksigns.texture.processor.tiler": "敷き詰め",
+  "clicksigns.texture.processor.tiler.top": "上",
+  "clicksigns.texture.processor.tiler.right": "右",
+  "clicksigns.texture.processor.tiler.bottom": "下",
+  "clicksigns.texture.processor.tiler.left": "左",
   "clicksigns.texture.processor.cornerSize": "角の大きさ",
   "clicksigns.texture.processor.width": "幅",
   "clicksigns.texture.processor.height": "高さ",

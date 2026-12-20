@@ -2,6 +2,7 @@ package de.clickism.clicksigns.serialization;
 
 import java.util.Optional;
 import java.util.function.Function;
+import java.util.function.Supplier;
 
 public class Result<T> {
     private final T value;
@@ -56,8 +57,23 @@ public class Result<T> {
         return value;
     }
 
+    public T orElseThrow(String message) {
+        if (isFailure()) {
+            throw new RuntimeException(message, exception);
+        }
+        return value;
+    }
+
     public T orElse(T other) {
         return isSuccess() ? value : other;
+    }
+
+    public T orElseGet(Supplier<? extends T> supplier) {
+        return isSuccess() ? value : supplier.get();
+    }
+
+    public Result<T> or(Supplier<? extends Result<T>> supplier) {
+        return isSuccess() ? this : supplier.get();
     }
 
     public <R> Result<R> map(Function<? super T, ? extends R> mapper) {

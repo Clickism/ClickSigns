@@ -7,43 +7,64 @@ import de.clickism.clicksigns.sign.texture.source.Image;
 import de.clickism.clicksigns.sign.texture.source.ResizableTextureProcessor;
 import de.clickism.clicksigns.sign.texture.source.TextureContext;
 import de.clickism.clicksigns.sign.texture.source.TextureProcessor;
+import de.clickism.clicksigns.util.Insets;
 
 /**
- * Tiles a given image based on the specified tile set and dimensions.
+ * Tiles a given image based on the specified edge insets and output dimensions.
  *
- * @param cornerSize   the size of the corner part in pixels
+ * @param insets       the inset sizes for each edge in pixels
  * @param outputWidth  the width of the tiled image in pixels
  * @param outputHeight the height of the tiled image in pixels
  */
 public record Tiler(
-    int cornerSize,
+    Insets insets,
     int outputWidth,
     int outputHeight
 ) implements ResizableTextureProcessor {
     public static final String TYPE = "tiler";
 
+    /**
+     * Creates a new Tiler with uniform corner size on all four edges.
+     *
+     * @param cornerSize   the size of each edge inset in pixels
+     * @param outputWidth  the width of the tiled image in pixels
+     * @param outputHeight the height of the tiled image in pixels
+     */
+    public Tiler(int cornerSize, int outputWidth, int outputHeight) {
+        this(Insets.uniform(cornerSize), outputWidth, outputHeight);
+    }
+
     public static CommonCodec<Tiler> codec() {
         return CommonCodec.of(
             TagCodec.of(
                 (writer, value) -> {
-                    writer.putInt("cornerSize", value.cornerSize);
+                    writer.putTag("insets", tag -> Insets.codec().writeTag(tag, value.insets));
                     writer.putInt("outputWidth", value.outputWidth);
                     writer.putInt("outputHeight", value.outputHeight);
                 },
-                reader -> new Tiler(
-                    reader.getInt("cornerSize").orElseThrow(),
-                    reader.getInt("outputWidth").orElseThrow(),
-                    reader.getInt("outputHeight").orElseThrow()
-                )
+                reader -> {
+                    var insets = reader.getTag("insets")
+                        .map(tag -> Insets.codec().readTagOrThrow(tag))
+                        .orElseGet(() -> Insets.uniform(
+                            reader.getInt("cornerSize").orElseThrow(
+                                "Tiler must have either uniform or non-uniform insets defined."
+                            ))
+                        );
+                    return new Tiler(
+                        insets,
+                        reader.getInt("outputWidth").orElseThrow(),
+                        reader.getInt("outputHeight").orElseThrow()
+                    );
+                }
             ),
             PacketCodec.of(
                 (buffer, tiler) -> {
-                    buffer.writeInt(tiler.cornerSize);
+                    Insets.codec().writePacket(buffer, tiler.insets);
                     buffer.writeInt(tiler.outputWidth);
                     buffer.writeInt(tiler.outputHeight);
                 },
                 buffer -> new Tiler(
-                    buffer.readInt(),
+                    Insets.codec().readPacket(buffer),
                     buffer.readInt(),
                     buffer.readInt()
                 )
@@ -57,8 +78,8 @@ public record Tiler(
         int inputWidth = input.width();
         int inputHeight = input.height();
         output.forEachPixel((x, y, empty) -> {
-            int tiledX = tileCoordinate(x, inputWidth, outputWidth);
-            int tiledY = tileCoordinate(y, inputHeight, outputHeight);
+            int tiledX = tileCoordinate(x, inputWidth, outputWidth, insets.left(), insets.right());
+            int tiledY = tileCoordinate(y, inputHeight, outputHeight, insets.top(), insets.bottom());
             int color = input.pixelAt(tiledX, tiledY);
             output.setPixelAt(x, y, color);
         });
@@ -67,7 +88,7 @@ public record Tiler(
 
     @Override
     public TextureProcessor resize(int width, int height) {
-        return new Tiler(cornerSize, width, height);
+        return new Tiler(insets, width, height);
     }
 
     @Override
@@ -76,32 +97,49 @@ public record Tiler(
     }
 
     /**
-     * Calculates the tiled coordinate for a given pixel coordinate based on the corner size and total size.
+     * Maps an output pixel coordinate to its source coordinate in the input image along one axis
+     * using 9-slice tiling: the start and end edges are kept at 1:1 scale, while the center
+     * region between them is repeated to fill the remaining space.
      *
-     * @param coord      the original pixel coordinate (x or y)
-     * @param inputSize  the size of the input image (width or height)
-     * @param outputSize the total size of the output image (width or height)
-     * @return the tiled coordinate corresponding to the original coordinate
+     * @param coord      the output pixel coordinate (x or y)
+     * @param inputSize  the size of the input image along this axis
+     * @param outputSize the size of the output image along this axis
+     * @param startSize  the inset size at the start edge (left or top)
+     * @param endSize    the inset size at the end edge (right or bottom)
+     * @return the source coordinate in the input image
      */
-    private int tileCoordinate(int coord, int inputSize, int outputSize) {
-        // Calculate center size based on input size and corner size
-        int centerSize = inputSize - 2 * cornerSize;
-        // Calculate bounds
-        int centerStart = cornerSize;
-        int centerEnd = outputSize - cornerSize;
-        if (centerSize <= 0) {
-            throw new IllegalArgumentException("Input size must be greater than twice the corner size.");
+    private int tileCoordinate(int coord, int inputSize, int outputSize, int startSize, int endSize) {
+        int insetSum = startSize + endSize;
+        int centerSize = inputSize - insetSum;
+        if (centerSize < 0) {
+            throw new IllegalArgumentException("Input size must be at least the sum of opposite edge insets.");
         }
-        if (coord >= centerStart && coord < centerEnd) {
-            // Inside center
-            int local = (coord - centerStart) % centerSize;
-            return local + centerStart;
-        } else if (coord >= centerEnd) {
-            // Inside right/bottom edge
-            int local = coord - centerEnd;
-            return local + centerStart + centerSize;
+
+        // Output is too small to fit both edges: crop them proportionally so they meet at `split`.
+        if (outputSize < insetSum) {
+            int split = (outputSize * startSize) / insetSum;
+            return coord < split
+                ? coord
+                : inputSize - (outputSize - coord);
         }
-        return coord;
+
+        // Start edge: copy from the start of the input.
+        if (coord < startSize) {
+            return coord;
+        }
+
+        // End edge: copy keeping the same distance from the end of the image.
+        if (coord >= outputSize - endSize) {
+            return inputSize - (outputSize - coord);
+        }
+
+        // Center region: tile the input's center strip.
+        // If the input has no center pixels left, repeat the seam pixel instead.
+        if (centerSize == 0) {
+            return Math.min(startSize, inputSize - 1);
+        }
+        int offsetInCenter = (coord - startSize) % centerSize;
+        return startSize + offsetInCenter;
     }
 
     @Override
@@ -110,23 +148,23 @@ public record Tiler(
     }
 
     /**
-     * Creates a new Tiler instance with the specified output size, keeping the corner size the same.
+     * Creates a new Tiler instance with the specified output size, keeping the insets the same.
      *
      * @param width  the new output width in pixels
      * @param height the new output height in pixels
      * @return a new Tiler instance with the specified output size
      */
     public Tiler withOutputSize(int width, int height) {
-        return new Tiler(cornerSize, width, height);
+        return new Tiler(insets, width, height);
     }
 
     /**
-     * Creates a new Tiler instance with the specified corner size, keeping the output size the same.
+     * Creates a new Tiler instance with the specified edge insets, keeping the output size the same.
      *
-     * @param cornerSize the new corner size in pixels
-     * @return a new Tiler instance with the specified corner size
+     * @param insets the new edge insets in pixels
+     * @return a new Tiler instance with the specified insets
      */
-    public Tiler withCornerSize(int cornerSize) {
-        return new Tiler(cornerSize, outputWidth, outputHeight);
+    public Tiler withInsets(Insets insets) {
+        return new Tiler(insets, outputWidth, outputHeight);
     }
 }

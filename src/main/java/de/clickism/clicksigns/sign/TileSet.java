@@ -5,6 +5,7 @@ import de.clickism.clicksigns.registry.CategorizedRegistry;
 import de.clickism.clicksigns.registry.SignRegistries;
 import de.clickism.clicksigns.sign.texture.source.TextureSource;
 import de.clickism.clicksigns.sign.texture.source.processors.Tiler;
+import de.clickism.clicksigns.util.Insets;
 import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.Nullable;
 
@@ -15,12 +16,12 @@ import java.util.List;
  *
  * @param identifier the identifier and resource location of the tileset texture
  * @param categoryId optional category id for this tileset, used for grouping tilesets in the sign editor
- * @param cornerSize size of the corners in pixels
+ * @param insets     inset sizes for each edge in pixels
  */
 public record TileSet(
     Identifier identifier,
     @Nullable Identifier categoryId,
-    int cornerSize
+    Insets insets
 ) implements Categorized<TileSet> {
     @Override
     public CategorizedRegistry<TileSet> registry() {
@@ -36,7 +37,7 @@ public record TileSet(
      */
     public TextureSource textureSource(int width, int height) {
         return new TextureSource(identifier, List.of(
-            new Tiler(cornerSize, width, height)
+            new Tiler(insets, width, height)
         ));
     }
 }

@@ -135,6 +135,10 @@
   "clicksigns.category.uncategorized": "Uncategorized",
 
   "clicksigns.texture.processor.tiler": "Tiler",
+  "clicksigns.texture.processor.tiler.top": "Top",
+  "clicksigns.texture.processor.tiler.right": "Right",
+  "clicksigns.texture.processor.tiler.bottom": "Bottom",
+  "clicksigns.texture.processor.tiler.left": "Left",
   "clicksigns.texture.processor.cornerSize": "Corner Size",
   "clicksigns.texture.processor.width": "Width",
   "clicksigns.texture.processor.height": "Height",

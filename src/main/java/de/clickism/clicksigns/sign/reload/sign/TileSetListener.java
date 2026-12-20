@@ -1,9 +1,12 @@
 package de.clickism.clicksigns.sign.reload.sign;
 
+import com.google.gson.JsonObject;
 import com.google.gson.annotations.SerializedName;
 import de.clickism.clicksigns.registry.SignRegistries;
+import de.clickism.clicksigns.serialization.JsonTagImpl;
 import de.clickism.clicksigns.sign.TileSet;
 import de.clickism.clicksigns.sign.reload.DefinedTextureListener;
+import de.clickism.clicksigns.util.Insets;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
@@ -62,18 +65,31 @@ public class TileSetListener extends DefinedTextureListener<TileSetListener.Tile
     /**
      * Tile set json format for tile set definitions.
      *
-     * @param cornerSize size of the corner tiles in pixels
+     * @param insets     edge inset sizes in pixels ({@code {"uniform": n}} or {@code {"top", "right", "bottom", "left"}})
+     * @param cornerSize deprecated uniform corner size in pixels (kept for backwards compatibility)
+     * @param colors     optional color definitions for the tile set
      */
     public record TileSetDefinition(
-        int cornerSize,
+        @Nullable JsonObject insets,
+        @Nullable Integer cornerSize,
         @Nullable ColorDefinition colors
     ) {
         TileSet toTileSet(Identifier location, @Nullable Identifier categoryId) {
             return new TileSet(
                 location,
                 categoryId,
-                cornerSize
+                readInsets()
             );
+        }
+
+        private Insets readInsets() {
+            if (insets != null) {
+                return Insets.codec().readTagOrThrow(new JsonTagImpl(insets));
+            }
+            if (cornerSize != null) {
+                return Insets.uniform(cornerSize);
+            }
+            throw new IllegalArgumentException("TileSetDefinition must have insets or cornerSize defined.");
         }
     }
 

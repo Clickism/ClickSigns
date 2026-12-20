@@ -1,12 +1,7 @@
 package de.clickism.clicksigns.serialization.codec;
 
-import de.clickism.clicksigns.serialization.PacketReader;
-import de.clickism.clicksigns.serialization.PacketWriter;
-import de.clickism.clicksigns.serialization.TagReader;
-import de.clickism.clicksigns.serialization.TagWriter;
+import de.clickism.clicksigns.serialization.*;
 import net.minecraft.network.FriendlyByteBuf;
-
-import java.util.Optional;
 
 public interface CommonCodec<T> extends TagCodec<T>, PacketCodec<T> {
     static <T> CommonCodec<T> of(
@@ -42,6 +37,14 @@ public interface CommonCodec<T> extends TagCodec<T>, PacketCodec<T> {
 
     default T readTag(TagReader reader) throws Exception {
         return tagReader().read(reader);
+    }
+
+    default T readTagOrThrow(TagReader reader) {
+        try {
+            return tagReader().read(reader);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
     }
 
     default void writePacket(FriendlyByteBuf buf, T value) {

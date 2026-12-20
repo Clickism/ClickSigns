@@ -113,13 +113,14 @@ public class TextureEditScreen extends UiScreen<TextureEditScreen> implements Co
                                         textureInfo(inputSource, false)
                                     )
                             ),
+
                         // Center - Texture Processors
                         darkBoxOutlined()
                             .scrollable(false)
                             .grow()
                             .minHeight(300)
                             .maxHeight(400)
-                            .maxWidth(300)
+                            .minWidth(310)
                             .childGap(8)
                             .children(
                                 fancyHeader(t("clicksigns.texture.editor.processors.headers")),
@@ -230,12 +231,11 @@ public class TextureEditScreen extends UiScreen<TextureEditScreen> implements Co
                 .style(style()
                     .borderPosition(Border.Position.INSIDE)
                     .backgroundColor(UiColor.BLACK_A80))
-                .growWidth()
                 .horizontal()
                 .alignCenter()
-                .childGap(4)
-                .height(53)
+                .growWidth()
                 .padding(4)
+                .childGap(4)
                 .children(
                     // Preview
                     new ImageWithPicker(partialSource, colorResolver, 45)
@@ -246,29 +246,36 @@ public class TextureEditScreen extends UiScreen<TextureEditScreen> implements Co
                     box()
                         .growHeight()
                         .alignCenter()
-                        .childGap(2)
                         .children(
-                            button("⬆")
-                                .size(12)
-                                .buttonColor(UiColor.LIGHT_GRAY)
-                                .onClick(event -> {
-                                    textureSource.moveProcessor(processor.id(), -1);
-                                }),
-                            box().grow(),
-                            // Remove button
-                            button("🗑")
-                                .size(12)
-                                .buttonColor(UiColor.RED)
-                                .onClick(event -> {
-                                    textureSource.removeProcessor(processor);
-                                }),
-                            box().grow(),
-                            button("⬇")
-                                .size(12)
-                                .buttonColor(UiColor.LIGHT_GRAY)
-                                .onClick(event -> {
-                                    textureSource.moveProcessor(processor.id(), 1);
-                                })
+                            box()
+                                .alignCenter()
+                                .childGap(2)
+                                .padding(2)
+                                .style(style()
+                                    .backgroundColor(UiColor.WHITE_A10))
+                                .children(
+                                    button("⬆")
+                                        .size(12)
+                                        .buttonColor(UiColor.LIGHT_GRAY)
+                                        .onClick(event -> {
+                                            textureSource.moveProcessor(processor.id(), -1);
+                                        }),
+                                    box().grow(),
+                                    // Remove button
+                                    button("🗑")
+                                        .size(12)
+                                        .buttonColor(UiColor.RED)
+                                        .onClick(event -> {
+                                            textureSource.removeProcessor(processor);
+                                        }),
+                                    box().grow(),
+                                    button("⬇")
+                                        .size(12)
+                                        .buttonColor(UiColor.LIGHT_GRAY)
+                                        .onClick(event -> {
+                                            textureSource.moveProcessor(processor.id(), 1);
+                                        })
+                                )
                         )
                 ));
         }
