@@ -8,6 +8,7 @@ import de.clickism.clicksigns.serialization.codec.TagCodec;
 import de.clickism.clicksigns.sign.color.ColorResolver;
 import de.clickism.clicksigns.sign.texture.source.processors.*;
 import net.minecraft.network.chat.Component;
+import org.jetbrains.annotations.Nullable;
 
 import static de.clickism.clicksigns.util.ComponentUtil.t;
 
@@ -70,6 +71,18 @@ public interface TextureProcessor extends TypeKeyed {
      * @return a unique identity string for this texture processor
      */
     String identity(TextureContext context);
+
+    /**
+     * Maps an output axis back to the corresponding input axis for this processor,
+     * or returns {@code null} if this processor couples or obscures the axes
+     * (e.g. a non-90° rotation) so resizing along that axis cannot propagate earlier.
+     *
+     * @param axis the output axis
+     * @return the corresponding input axis, or {@code null} if it cannot be mapped
+     */
+    default @Nullable Axis mapAxis(Axis axis) {
+        return axis;
+    }
 
     /**
      * Returns the translation key for this texture processor, used for localization.

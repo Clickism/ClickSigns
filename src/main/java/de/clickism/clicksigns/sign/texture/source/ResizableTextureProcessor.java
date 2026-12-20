@@ -16,28 +16,25 @@ public interface ResizableTextureProcessor extends TextureProcessor {
     ResizableTextureProcessor resize(int width, int height);
 
     /**
-     * Checks if this texture processor can be resized horizontally.
-     * @return true if the processor can be resized horizontally, false otherwise
+     * Resizes this texture processor along a single axis, keeping the other dimension unchanged.
+     *
+     * @param axis the axis to resize
+     * @param size the desired size along that axis
+     * @return a new ResizableTextureProcessor instance resized along the specified axis
      */
-    default boolean isHorizontallyResizable() {
-        return isResizable(true);
-    }
-
-    /**
-     * Checks if this texture processor can be resized vertically.
-     * @return true if the processor can be resized vertically, false otherwise
-     */
-    default boolean isVerticallyResizable() {
-        return isResizable(false);
+    default ResizableTextureProcessor resize(Axis axis, int size) {
+        return axis == Axis.HORIZONTAL
+            ? resize(size, outputHeight())
+            : resize(outputWidth(), size);
     }
 
     /**
      * Checks if this texture processor can be resized in the specified direction.
      *
-     * @param horizontal true to check for horizontal resizing, false for vertical resizing
+     * @param axis the axis along which to check for resizability (horizontal or vertical)
      * @return true if the processor can be resized in the specified direction, false otherwise
      */
-    boolean isResizable(boolean horizontal);
+    boolean isResizable(Axis axis);
 
     /**
      * Returns the width of the output image produced by this texture processor.

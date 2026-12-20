@@ -3,9 +3,11 @@ package de.clickism.clicksigns.sign.texture.source.processors;
 import de.clickism.clicksigns.serialization.codec.CommonCodec;
 import de.clickism.clicksigns.serialization.codec.PacketCodec;
 import de.clickism.clicksigns.serialization.codec.TagCodec;
+import de.clickism.clicksigns.sign.texture.source.Axis;
 import de.clickism.clicksigns.sign.texture.source.Image;
 import de.clickism.clicksigns.sign.texture.source.TextureContext;
 import de.clickism.clicksigns.sign.texture.source.TextureProcessor;
+import org.jetbrains.annotations.Nullable;
 
 public record Rotate(
     int degrees
@@ -86,6 +88,18 @@ public record Rotate(
         });
 
         return output;
+    }
+
+    @Override
+    public @Nullable Axis mapAxis(Axis axis) {
+        int angle = Math.floorMod(degrees, 360);
+        if (angle == 0 || angle == 180) {
+            return axis;
+        }
+        if (angle == 90 || angle == 270) {
+            return axis.opposite();
+        }
+        return null;
     }
 
     @Override

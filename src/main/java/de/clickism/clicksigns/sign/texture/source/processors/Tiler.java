@@ -3,10 +3,7 @@ package de.clickism.clicksigns.sign.texture.source.processors;
 import de.clickism.clicksigns.serialization.codec.CommonCodec;
 import de.clickism.clicksigns.serialization.codec.PacketCodec;
 import de.clickism.clicksigns.serialization.codec.TagCodec;
-import de.clickism.clicksigns.sign.texture.source.Image;
-import de.clickism.clicksigns.sign.texture.source.ResizableTextureProcessor;
-import de.clickism.clicksigns.sign.texture.source.TextureContext;
-import de.clickism.clicksigns.sign.texture.source.TextureProcessor;
+import de.clickism.clicksigns.sign.texture.source.*;
 import de.clickism.clicksigns.util.Insets;
 
 /**
@@ -50,8 +47,8 @@ public record Tiler(
     }
 
     @Override
-    public boolean isResizable(boolean horizontal) {
-        return horizontal ? tileHorizontal : tileVertical;
+    public boolean isResizable(Axis axis) {
+        return axis == Axis.HORIZONTAL ? tileHorizontal : tileVertical;
     }
 
     public static CommonCodec<Tiler> codec() {

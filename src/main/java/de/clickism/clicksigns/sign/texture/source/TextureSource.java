@@ -320,7 +320,7 @@ public record TextureSource(
      * @return true if the texture source can be resized horizontally
      */
     public boolean isHorizontallyResizable() {
-        return isResizable(true);
+        return isResizable(Axis.HORIZONTAL);
     }
 
     /**
@@ -329,24 +329,24 @@ public record TextureSource(
      * @return true if the texture source can be resized vertically
      */
     public boolean isVerticallyResizable() {
-        return isResizable(false);
+        return isResizable(Axis.VERTICAL);
     }
 
     /**
      * Checks if this texture source can be resized along the specified axis.
      *
-     * @param horizontal true to check horizontal resizability, false for vertical
+     * @param axis the axis to check
      * @return true if the texture source has at least one resizable processor that supports the axis
      */
-    public boolean isResizable(boolean horizontal) {
-        return processors.stream()
-            .anyMatch(p -> p instanceof ResizableTextureProcessor r && r.isResizable(horizontal));
+    public boolean isResizable(Axis axis) {
+        return findResizeTarget(axis) != null;
     }
 
     /**
      * Returns a new texture source with the given width and height, if this texture source is resizable.
      * <p>
-     * For each axis, only the last resizable processor that supports that axis is resized.
+     * For each axis, only the last resizable processor that supports that axis is resized,
+     * accounting for any axis transformations performed by subsequent processors.
      * If this texture source is not resizable, returns the same texture source without any changes.
      *
      * @param width  the desired width of the new texture source
@@ -354,39 +354,40 @@ public record TextureSource(
      * @return a new texture source with the given width and height, or the same texture source if not resizable
      */
     public TextureSource resize(int width, int height) {
-        int lastHorizontal = -1;
-        int lastVertical = -1;
-        for (int i = processors.size() - 1; i >= 0; i--) {
-            if (processors.get(i) instanceof ResizableTextureProcessor resizable) {
-                if (lastHorizontal == -1 && resizable.isHorizontallyResizable()) {
-                    lastHorizontal = i;
-                }
-                if (lastVertical == -1 && resizable.isVerticallyResizable()) {
-                    lastVertical = i;
-                }
-                if (lastHorizontal != -1 && lastVertical != -1) {
-                    break;
-                }
-            }
-        }
-        if (lastHorizontal == -1 && lastVertical == -1) {
+        var horizontal = findResizeTarget(Axis.HORIZONTAL);
+        var vertical = findResizeTarget(Axis.VERTICAL);
+        if (horizontal == null && vertical == null) {
             return this;
         }
         var newProcessors = new ArrayList<>(processors);
-        if (lastHorizontal == lastVertical) {
-            var resizable = (ResizableTextureProcessor) newProcessors.get(lastHorizontal);
-            newProcessors.set(lastHorizontal, resizable.resize(width, height));
-        } else {
-            if (lastHorizontal != -1) {
-                var resizable = (ResizableTextureProcessor) newProcessors.get(lastHorizontal);
-                newProcessors.set(lastHorizontal, resizable.resize(width, resizable.outputHeight()));
-            }
-            if (lastVertical != -1) {
-                var resizable = (ResizableTextureProcessor) newProcessors.get(lastVertical);
-                newProcessors.set(lastVertical, resizable.resize(resizable.outputWidth(), height));
-            }
+        if (horizontal != null) {
+            var resizable = (ResizableTextureProcessor) newProcessors.get(horizontal.index());
+            newProcessors.set(horizontal.index(), resizable.resize(horizontal.axis(), width));
+        }
+        if (vertical != null) {
+            var resizable = (ResizableTextureProcessor) newProcessors.get(vertical.index());
+            newProcessors.set(vertical.index(), resizable.resize(vertical.axis(), height));
         }
         return new TextureSource(base, newProcessors);
+    }
+
+    /**
+     * A record representing a target for resizing.
+     */
+    private record ResizeTarget(int index, Axis axis) {}
+
+    private @Nullable ResizeTarget findResizeTarget(Axis axis) {
+        for (int i = processors.size() - 1; i >= 0; i--) {
+            var processor = processors.get(i);
+            if (processor instanceof ResizableTextureProcessor resizable && resizable.isResizable(axis)) {
+                return new ResizeTarget(i, axis);
+            }
+            axis = processor.mapAxis(axis);
+            if (axis == null) {
+                return null;
+            }
+        }
+        return null;
     }
 
     /**
