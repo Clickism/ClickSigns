@@ -42,6 +42,7 @@
   "clicksigns.ui.textures.front": "前面",
   "clicksigns.ui.textures.back": "背面",
   "clicksigns.ui.textures.edit": "編集",
+  "clicksigns.ui.textures.flip": "反転",
   "clicksigns.ui.textures.static": "（静的）",
   "clicksigns.ui.textures.tileset": "（タイルセット）",
 

@@ -7,6 +7,7 @@ import de.clickism.clicksigns.serialization.codec.PacketCodec;
 import de.clickism.clicksigns.serialization.codec.TagCodec;
 import de.clickism.clicksigns.sign.color.ColorResolver;
 import de.clickism.clicksigns.sign.texture.Texture;
+import de.clickism.clicksigns.sign.texture.source.processors.Flip;
 import de.clickism.clicksigns.sign.texture.source.processors.Tiler;
 import de.clickism.clicksigns.ui.UiUtil;
 import de.clickism.clicksigns.util.PixelSized;
@@ -41,6 +42,7 @@ public record TextureSource(
 
     private static final Map<String, Texture> TEXTURE_CACHE = new HashMap<>();
     private static final Map<String, Image> IMAGE_CACHE = new HashMap<>();
+    private static final Map<String, Boolean> HORIZONTAL_ASYMMETRY_CACHE = new HashMap<>();
     private static final Map<String, Identifier> RESOURCE_LOCATIONS = new HashMap<>();
     private static final HashSet<String> ERROR_CACHE = new HashSet<>();
 
@@ -65,6 +67,7 @@ public record TextureSource(
     public static void clearCaches() {
         TEXTURE_CACHE.clear();
         IMAGE_CACHE.clear();
+        HORIZONTAL_ASYMMETRY_CACHE.clear();
         RESOURCE_LOCATIONS.clear();
         ERROR_CACHE.clear();
         DYNAMIC_COLOR_RESOLVERS.clear();
@@ -439,6 +442,49 @@ public record TextureSource(
     public TextureSource addProcessor(TextureProcessor processor) {
         var newProcessors = new ArrayList<>(processors);
         newProcessors.add(processor);
+        return new TextureSource(base, newProcessors);
+    }
+
+    /**
+     * Checks whether the resolved image of this texture source is horizontally asymmetric,
+     * meaning flipping it horizontally produces a visually different texture.
+     *
+     * @param colorResolver the color resolver to use when resolving the image
+     * @return true if the resolved image is not horizontally symmetric
+     */
+    public boolean isHorizontallyAsymmetric(ColorResolver colorResolver) {
+        var context = new TextureContext(colorResolver);
+        var identity = identity(context);
+        return HORIZONTAL_ASYMMETRY_CACHE.computeIfAbsent(
+            identity,
+            k -> !resolveImage(colorResolver).isHorizontallySymmetric()
+        );
+    }
+
+    /**
+     * Returns a new texture source flipped horizontally.
+     * <p>
+     * If the last processor is already a {@link Flip}, its horizontal flip flag is toggled
+     * (and the processor is removed if both axes become unflipped). Otherwise, a new horizontal
+     * {@link Flip} processor is appended.
+     *
+     * @return a new texture source flipped horizontally
+     */
+    public TextureSource flippedHorizontally() {
+        var newProcessors = new ArrayList<>(processors);
+        if (!newProcessors.isEmpty() && newProcessors.get(newProcessors.size() - 1) instanceof Flip lastFlip) {
+            var toggled = lastFlip.withFlipX(!lastFlip.flipX());
+            if (!toggled.flipX() && !toggled.flipY()) {
+                newProcessors.remove(newProcessors.size() - 1);
+            } else {
+                newProcessors.set(newProcessors.size() - 1, toggled);
+            }
+        } else {
+            if (newProcessors.size() >= MAX_PROCESSOR_COUNT) {
+                return this;
+            }
+            newProcessors.add(new Flip(true, false));
+        }
         return new TextureSource(base, newProcessors);
     }
 }

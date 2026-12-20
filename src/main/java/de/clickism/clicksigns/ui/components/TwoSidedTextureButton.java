@@ -53,7 +53,8 @@ public class TwoSidedTextureButton extends UiComponent<TwoSidedTextureButton> im
     public TwoSidedTextureButton maskBack() {
         this.backSource = RoadSign.maskedBackOf(
             frontSource.resize(TextureButton.TEXTURE_SIZE, TextureButton.TEXTURE_SIZE),
-            backSource
+            backSource,
+            false
         );
         return this;
     }

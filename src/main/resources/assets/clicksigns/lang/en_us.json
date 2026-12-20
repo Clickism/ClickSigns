@@ -42,6 +42,7 @@
   "clicksigns.ui.textures.front": "Front",
   "clicksigns.ui.textures.back": "Back",
   "clicksigns.ui.textures.edit": "Edit",
+  "clicksigns.ui.textures.flip": "Flip",
   "clicksigns.ui.textures.static": "(Static)",
   "clicksigns.ui.textures.tileset": "(Tileset)",
 

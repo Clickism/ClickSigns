@@ -93,6 +93,30 @@ public record Image(
     }
 
     /**
+     * Checks whether this image is horizontally symmetric (left-to-right).
+     * Fully transparent pixels (alpha == 0) are treated as equal regardless of RGB values.
+     *
+     * @return true if every pixel matches its horizontally mirrored counterpart
+     */
+    public boolean isHorizontallySymmetric() {
+        int halfWidth = width / 2;
+        for (int y = 0; y < height; y++) {
+            int rowOffset = y * width;
+            for (int x = 0; x < halfWidth; x++) {
+                int left = pixels[rowOffset + x];
+                int right = pixels[rowOffset + width - 1 - x];
+                if ((left >>> 24) == 0 && (right >>> 24) == 0) {
+                    continue;
+                }
+                if (left != right) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    /**
      * Creates a copy of this Image, including its pixel data.
      *
      * @return a new Image instance with the same dimensions and pixel data

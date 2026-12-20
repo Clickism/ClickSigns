@@ -343,6 +343,19 @@ class SignElementControls extends UiComponent<SignElementControls> implements Co
                     });
             })
         ));
+
+        if (!plate.matchSignTextures() && plate.frontSource().isHorizontallyAsymmetric(roadSign.colorResolver())) {
+            add(button(t("⇄", "clicksigns.ui.textures.flip"))
+                .buttonColor(UiColor.TEAL)
+                .growWidth()
+                .height(14)
+                .style(style()
+                    .fontScale(0.8f))
+                .onClick(event -> {
+                    roadSign.updatePlateElement(id, element ->
+                        element.withFrontSource(element.frontSource().flippedHorizontally()));
+                }));
+        }
     }
 
     private void addSymbolControls(SymbolElement symbol, UUID id) {
@@ -351,7 +364,7 @@ class SignElementControls extends UiComponent<SignElementControls> implements Co
 
         // Texture selection
         add(smallHeader(t("clicksigns.editor.element.symbol.symbol")));
-        add(box()
+        var symbolBox = box()
             .childGap(4)
             .alignCenter()
             .children(
@@ -366,7 +379,22 @@ class SignElementControls extends UiComponent<SignElementControls> implements Co
                         element -> element.withTextureSourceAndDefaultScale(texture)
                     );
                 })
-            ));
+            );
+        if (symbol.textureSource().isHorizontallyAsymmetric(colorResolver)) {
+            symbolBox.add(button(t("⇄", "clicksigns.ui.textures.flip"))
+                .buttonColor(UiColor.TEAL)
+                .growWidth()
+                .height(14)
+                .style(style()
+                    .fontScale(0.8f))
+                .onClick(event -> {
+                    roadSign.updateSymbolElement(
+                        id,
+                        element -> element.withTextureSource(element.textureSource().flippedHorizontally())
+                    );
+                }));
+        }
+        add(symbolBox);
 
         // Scale
         add(smallHeader(t("clicksigns.editor.element.symbol.scale")));

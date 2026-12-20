@@ -10,6 +10,7 @@ import de.clickism.clicksigns.util.Size;
 import de.clickism.clickui.Ref;
 import de.clickism.clickui.UiColor;
 import de.clickism.clickui.UiComponent;
+import de.clickism.clickui.elements.Box;
 import de.clickism.clickui.event.events.MouseClickEvent;
 import de.clickism.clickui.layout.Point;
 
@@ -17,6 +18,7 @@ import java.util.function.Consumer;
 
 import static de.clickism.clicksigns.ui.UiConstants.UI_SCALE;
 import static de.clickism.clicksigns.util.ComponentUtil.l;
+import static de.clickism.clicksigns.util.ComponentUtil.t;
 
 class SignEditorView extends UiComponent<SignEditorView> {
     private final Ref<SignView> signViewRef = ref();
@@ -44,9 +46,6 @@ class SignEditorView extends UiComponent<SignEditorView> {
     @Override
     protected void build() {
         childGap(8);
-        var frontSource = context.roadSign().frontSource();
-        boolean canResizeWidth = frontSource.isHorizontallyResizable();
-        boolean canResizeHeight = frontSource.isVerticallyResizable();
         children(box().childGap(8).grow().alignCenter().children(
             // Sign view
             box()
@@ -107,38 +106,59 @@ class SignEditorView extends UiComponent<SignEditorView> {
             box()
                 // Use panel height from overview screen to keep alignment consistent
                 .height(SignOverviewScreen.PANEL_HEIGHT)
-                .children(
-                    box()
-                        .alignCenter()
-                        .padding(4)
-                        .childGap(8)
-                        // Make width equivalent to 2 block signs
-                        .width(32 * UI_SCALE)
-                        .style(style()
-                            .backgroundColor(UiColor.BLACK_A50))
-                        .children(
-                            // Sign controls
-                            new SizeControls(new Size(context.roadSign().width(), context.roadSign().height()))
-                                .minSize(RoadSign.MIN_SIGN_SIZE)
-                                .maxSize(RoadSign.MAX_SIGN_SIZE)
-                                .changeAmount(8)
-                                .fineChangeAmount(1)
-                                .unit(l("px"))
-                                .allowInput(canResizeWidth, canResizeHeight)
-                                .onSizeChanged(newSize -> {
-                                    context.roadSign().resize(newSize.width(), newSize.height());
-                                }),
-                            // Confirm button
-                            button(ComponentUtil.confirmWithIcon())
-                                .buttonColor(UiColor.LIME)
-                                .growWidth()
-                                .onClick(event -> {
-                                    // Callback and close
-                                    onConfirm.accept(event);
-                                })
-                        )
-                )
+                .children(controlsBox())
         ));
+    }
+
+    private Box controlsBox() {
+        var frontSource = context.roadSign().frontSource();
+        boolean canResizeWidth = frontSource.isHorizontallyResizable();
+        boolean canResizeHeight = frontSource.isVerticallyResizable();
+        var controls = box()
+            .alignCenter()
+            .padding(4)
+            .childGap(4)
+            // Make width equivalent to 2 block signs
+            .width(32 * UI_SCALE)
+            .style(style()
+                .backgroundColor(UiColor.BLACK_A50))
+            .children(
+                // Sign controls
+                new SizeControls(new Size(context.roadSign().width(), context.roadSign().height()))
+                    .minSize(RoadSign.MIN_SIGN_SIZE)
+                    .maxSize(RoadSign.MAX_SIGN_SIZE)
+                    .changeAmount(8)
+                    .fineChangeAmount(1)
+                    .unit(l("px"))
+                    .allowInput(canResizeWidth, canResizeHeight)
+                    .onSizeChanged(newSize -> {
+                        context.roadSign().resize(newSize.width(), newSize.height());
+                    })
+            );
+        if (frontSource.isHorizontallyAsymmetric(context.roadSign().colorResolver())) {
+            controls.add(
+                button(t("⇄", "clicksigns.ui.textures.flip"))
+                    .buttonColor(UiColor.TEAL)
+                    .growWidth()
+                    .height(16)
+                    .style(style()
+                        .fontScale(0.85f))
+                    .onClick(event -> {
+                        context.roadSign().frontSource(frontSource.flippedHorizontally());
+                    })
+            );
+        }
+        controls.add(
+            // Confirm button
+            button(ComponentUtil.confirmWithIcon())
+                .buttonColor(UiColor.LIME)
+                .growWidth()
+                .onClick(event -> {
+                    // Callback and close
+                    onConfirm.accept(event);
+                })
+        );
+        return controls;
     }
 
 

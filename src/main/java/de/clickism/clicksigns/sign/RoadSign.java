@@ -118,6 +118,19 @@ public record RoadSign(
      * @return a new texture source with the back texture masked by the front texture
      */
     public static TextureSource maskedBackOf(TextureSource frontSource, TextureSource backSource) {
+        return maskedBackOf(frontSource, backSource, true);
+    }
+
+    /**
+     * Masks the back texture with the front texture, so that the back texture always
+     * matches up with the front texture.
+     *
+     * @param frontSource the front texture source
+     * @param backSource  the back texture source
+     * @param mirrorX     whether to horizontally mirror the mask (true for 3D back-face rendering, false for 2D UI preview)
+     * @return a new texture source with the back texture masked by the front texture
+     */
+    public static TextureSource maskedBackOf(TextureSource frontSource, TextureSource backSource, boolean mirrorX) {
         // Resize back to make sure it covers the front texture
         backSource = backSource.resize(frontSource.resolve(ColorResolver.empty()));
         // Remove all previous alpha masks
@@ -127,7 +140,7 @@ public record RoadSign(
         // Reapply the processors to the back texture source
         backSource = backSource.withProcessors(processors);
         // Add a new alpha mask processor to the back texture source
-        return backSource.addProcessor(new AlphaMask(frontSource, true));
+        return backSource.addProcessor(new AlphaMask(frontSource, mirrorX));
     }
 
     /**
