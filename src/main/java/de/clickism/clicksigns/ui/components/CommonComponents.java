@@ -10,6 +10,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 
 import java.util.function.Consumer;
+import java.util.function.Function;
 
 import static de.clickism.clicksigns.util.ComponentUtil.t;
 
@@ -91,6 +92,38 @@ public interface CommonComponents extends BaseComponents {
             .childGap(4)
             .children(smallHeader(header).padding(0))
             .children(content);
+    }
+
+    /**
+     * Creates a box with a header and content, allowing the header to be customized with a builder function.
+     *
+     * @param header        the header component
+     * @param headerBuilder a function that takes the header component and returns a customized UiElement
+     * @param content       the content elements to be placed below the header
+     * @return a Box containing the customized header and content
+     */
+    default Box withHeader(Component header, Function<UiElement<?>, UiElement<?>> headerBuilder, UiElement<?>... content) {
+        return box()
+            .growWidth()
+            .childGap(4)
+            .children(headerBuilder.apply(smallHeader(header).padding(0)))
+            .children(content);
+    }
+
+    default UiElement<?> column(UiElement<?>... elements) {
+        return box()
+            .growWidth()
+            .vertical()
+            .childGap(4)
+            .children(elements);
+    }
+
+    default UiElement<?> row(UiElement<?>... elements) {
+        return box()
+            .growWidth()
+            .horizontal()
+            .childGap(4)
+            .children(elements);
     }
 
     default Text smallParagraph(Component text) {

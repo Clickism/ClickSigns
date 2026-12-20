@@ -18,7 +18,7 @@ public class ReplaceColorControls extends ProcessorControls<ReplaceColor, Replac
     @Override
     protected UiElement<?> controls() {
         var replaceColor = processor.current();
-        return controls(
+        return row(
             withHeader(
                 t("clicksigns.texture.processor.replaceColor.from"),
                 new ColorField(colorResolver)

@@ -144,9 +144,10 @@ public class NumberControl extends UiComponent<NumberControl> implements CommonC
 
     private int updateAmount(int currentValue, int delta) {
         int newValue = currentValue + delta;
-        if (newValue < minValue) {
+        if (delta < 0 && newValue < minValue) {
             return currentValue;
-        } else if (newValue > maxValue) {
+        }
+        if (delta > 0 && newValue > maxValue) {
             return currentValue;
         }
         return newValue;

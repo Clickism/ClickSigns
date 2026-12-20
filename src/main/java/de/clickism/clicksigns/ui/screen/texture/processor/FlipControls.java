@@ -16,7 +16,7 @@ public class FlipControls extends ProcessorControls<Flip, FlipControls> {
 
     @Override
     protected UiElement<?> controls() {
-        return controls(
+        return row(
             checkboxWithText(
                 t("clicksigns.texture.processor.flip.horizontal"),
                 processor.current().flipX(),

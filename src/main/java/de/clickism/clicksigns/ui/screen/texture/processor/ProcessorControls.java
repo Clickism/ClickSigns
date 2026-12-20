@@ -2,7 +2,6 @@ package de.clickism.clicksigns.ui.screen.texture.processor;
 
 import de.clickism.clicksigns.sign.color.ColorResolver;
 import de.clickism.clicksigns.sign.texture.source.TextureProcessor;
-import de.clickism.clicksigns.sign.texture.source.TextureSource;
 import de.clickism.clicksigns.sign.texture.source.processors.*;
 import de.clickism.clicksigns.ui.components.CommonComponents;
 import de.clickism.clicksigns.ui.components.ImageWithPicker;
@@ -53,10 +52,15 @@ public abstract class ProcessorControls<P extends TextureProcessor, S extends Ui
                 .children(
                     withHeader(
                         nameComponent(),
+                        this::customizeHeader,
                         controls()
                     )
                 )
         );
+    }
+
+    protected UiElement<?> customizeHeader(UiElement<?> header) {
+        return header;
     }
 
     protected Component name() {
@@ -72,14 +76,6 @@ public abstract class ProcessorControls<P extends TextureProcessor, S extends Ui
     protected UiElement<?> preview() {
         return new ImageWithPicker(textureSource.afterProcessor(processor.id()), colorResolver, PREVIEW_SIZE)
             .size(PREVIEW_SIZE);
-    }
-
-    protected UiElement<?> controls(UiElement<?>... controls) {
-        return box()
-            .grow()
-            .childGap(4)
-            .horizontal()
-            .children(controls);
     }
 
     /**

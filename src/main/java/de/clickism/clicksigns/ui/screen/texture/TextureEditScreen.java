@@ -207,11 +207,12 @@ public class TextureEditScreen extends UiScreen<TextureEditScreen> implements Co
      * @return the UI element containing the list of processors
      */
     private UiElement<?> processorList() {
-        var list = box()
+        var list = memo("processor-list", () -> box()
             .grow()
             .padding(0, 6)
             .childGap(4)
-            .scrollable(true);
+            .scrollable(true));
+        list.clear();
         // Keep track of processors until the current one
         var partialProcessors = new ArrayList<TextureProcessor>();
         for (var processor : textureSource.processors()) {

@@ -17,7 +17,7 @@ public class RotateControls extends ProcessorControls<Rotate, RotateControls> {
 
     @Override
     protected UiElement<?> controls() {
-        return controls(
+        return column(
             withHeader(
                 t("clicksigns.texture.processor.rotate.degrees"),
                 new NumberControl()
