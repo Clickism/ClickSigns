@@ -197,13 +197,6 @@ public record TextureSource(
             && signTexture.colorResolver() != null) {
             return signTexture.colorResolver();
         }
-        // Check legacy registries
-        if (SignRegistries.TILE_SET_COLOR_RESOLVERS.containsKey(lookupId)) {
-            return SignRegistries.TILE_SET_COLOR_RESOLVERS.getOrDefault(lookupId, ColorResolver.withDefault());
-        }
-        if (SignRegistries.STATIC_TEXTURE_COLOR_RESOLVERS.containsKey(lookupId)) {
-            return SignRegistries.STATIC_TEXTURE_COLOR_RESOLVERS.getOrDefault(lookupId, ColorResolver.withDefault());
-        }
         // Check if a dynamic resolver is available
         if (DYNAMIC_COLOR_RESOLVERS.containsKey(lookupId)) {
             return DYNAMIC_COLOR_RESOLVERS.get(lookupId);

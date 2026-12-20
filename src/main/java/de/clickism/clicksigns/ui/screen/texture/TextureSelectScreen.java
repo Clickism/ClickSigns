@@ -161,66 +161,34 @@ public class TextureSelectScreen extends UiScreen<TextureSelectScreen> implement
             .categoryDescriptions(categoryDescriptions)
             .onTextureSelected(entry -> {
                 if (entry == null) return;
-                var identifier = entry.identifier();
-                // Handle different categories
-                if (SignRegistries.TILE_SETS.has(identifier)) {
-                    var tileSet = SignRegistries.TILE_SETS.get(identifier);
-                    onTextureSelected.accept(tileSet.textureSource(TEXTURE_SIZE, TEXTURE_SIZE));
-                    return;
-                }
-                if (SignRegistries.STATIC_TEXTURES.has(identifier)) {
-                    var staticTexture = SignRegistries.STATIC_TEXTURES.get(identifier);
-                    onTextureSelected.accept(staticTexture.textureSource());
-                    return;
-                }
-                if (SignRegistries.TEXTURES.get(identifier) instanceof Symbol symbol) {
-                    onTextureSelected.accept(symbol.textureSource());
-                    return;
-                }
+                var texture = SignRegistries.TEXTURES.get(entry.identifier());
+                if (texture == null) return;
+                onTextureSelected.accept(texture.textureSource().resize(TEXTURE_SIZE, TEXTURE_SIZE));
             });
     }
 
     /**
-     * Returns a stream of TextureList.Entry objects for the given texture category.
+     * Returns a stream of TextureList.Entry objects for the given texture type.
      *
-     * @param category      the texture category to retrieve entries for
+     * @param type          the texture type to retrieve entries for
      * @param colorResolver the color resolver to apply to the textures
-     * @return a stream of TextureList.Entry objects for the specified category
+     * @return a stream of TextureList.Entry objects for the specified type
      */
-    private static Stream<TextureList.Entry> entriesForCategory(TextureType category, ColorResolver colorResolver) {
-        switch (category) {
-            case TILESET -> {
-                return SignRegistries.TILE_SETS.all().stream()
-                    .map(tileSet -> TextureList.entry(
-                        tileSet.textureSource(TEXTURE_SIZE, TEXTURE_SIZE)
-                            .resolve(colorResolver),
-                        tileSet.identifier(),
-                        tileSet.resolveCategory()
-                    ));
-            }
-            case STATIC -> {
-                return SignRegistries.STATIC_TEXTURES.all().stream()
-                    .map(staticTexture -> TextureList.entry(
-                        staticTexture.textureSource().resolve(colorResolver),
-                        staticTexture.identifier(),
-                        staticTexture.resolveCategory()
-                    ));
-            }
-            case SYMBOL -> {
-                return SignRegistries.TEXTURES.all().stream()
-                    .filter(Symbol.class::isInstance)
-                    .map(Symbol.class::cast)
-                    .map(symbol -> TextureList.entry(
-                        symbol.textureSource().resolve(colorResolver),
-                        symbol.identifier(),
-                        symbol.resolveCategory(),
-                        symbol.defaultScale()
-                    ));
-            }
-            default -> {
-                return Stream.empty();
-            }
-        }
+    private static Stream<TextureList.Entry> entriesForCategory(TextureType type, ColorResolver colorResolver) {
+        return SignRegistries.TEXTURES.all().stream()
+            .filter(texture -> texture.type() == type)
+            .map(texture -> {
+                var resolved = texture.textureSource()
+                    .resize(TEXTURE_SIZE, TEXTURE_SIZE)
+                    .resolve(colorResolver);
+                float displayScale = texture instanceof Symbol symbol ? symbol.defaultScale() : 1.0f;
+                return TextureList.entry(
+                    resolved,
+                    texture.identifier(),
+                    texture.resolveCategory(),
+                    displayScale
+                );
+            });
     }
 
     private static @Nullable Component categoryDescriptionFor(TextureType category) {
