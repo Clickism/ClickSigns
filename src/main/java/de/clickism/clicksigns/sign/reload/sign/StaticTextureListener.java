@@ -7,7 +7,6 @@ import de.clickism.clicksigns.sign.reload.DefinedTextureListener;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
-import net.minecraft.server.packs.resources.ResourceManager;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -22,12 +21,6 @@ public class StaticTextureListener extends DefinedTextureListener<StaticTextureL
      */
     public StaticTextureListener() {
         super(SignRegistries.STATIC_TEXTURES, STATIC_DIRECTORY, STATIC_EXTENSION, CategoryJson.class, StaticDefinition.class);
-    }
-
-    @Override
-    public void onReload(ResourceManager manager) {
-        SignRegistries.STATIC_TEXTURE_COLOR_RESOLVERS.clear();
-        super.onReload(manager);
     }
 
     @Override
@@ -48,10 +41,6 @@ public class StaticTextureListener extends DefinedTextureListener<StaticTextureL
         @Nullable Identifier categoryId,
         @Nullable StaticTextureListener.CategoryJson category
     ) {
-        if (definition != null) {
-            var resolver = definition.colors.toColorResolver();
-            SignRegistries.STATIC_TEXTURE_COLOR_RESOLVERS.put(location, resolver);
-        }
         SignRegistries.STATIC_TEXTURES.register(new StaticTexture(location, categoryId));
     }
 

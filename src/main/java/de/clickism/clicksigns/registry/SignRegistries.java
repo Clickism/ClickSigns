@@ -3,10 +3,8 @@ package de.clickism.clicksigns.registry;
 import de.clickism.clicksigns.sign.DefinedTexture;
 import de.clickism.clicksigns.sign.StaticTexture;
 import de.clickism.clicksigns.sign.TileSet;
-import de.clickism.clicksigns.sign.color.ColorResolver;
 import de.clickism.clicksigns.sign.template.Pack;
 import de.clickism.clicksigns.sign.template.Template;
-import net.minecraft.resources.Identifier;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -32,14 +30,6 @@ public class SignRegistries {
      * Registry for templates.
      */
     public static final CategorizedRegistry<Template> RESOURCE_TEMPLATES = new CategorizedRegistry<>();
-    /**
-     * Registry for color resolvers.
-     */
-    public static final Map<Identifier, ColorResolver> TILE_SET_COLOR_RESOLVERS = new HashMap<>();
-    /**
-     * Registry for static texture color resolvers.
-     */
-    public static final Map<Identifier, ColorResolver> STATIC_TEXTURE_COLOR_RESOLVERS = new HashMap<>();
     /**
      * Registry for sign packs.
      */

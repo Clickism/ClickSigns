@@ -10,7 +10,6 @@ import de.clickism.clicksigns.util.Insets;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
-import net.minecraft.server.packs.resources.ResourceManager;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -26,12 +25,6 @@ public class TileSetListener extends DefinedTextureListener<TileSetListener.Tile
      */
     public TileSetListener() {
         super(SignRegistries.TILE_SETS, TILESET_DIRECTORY, TILESET_EXTENSION, CategoryJson.class, TileSetDefinition.class);
-    }
-
-    @Override
-    public void onReload(ResourceManager manager) {
-        SignRegistries.TILE_SET_COLOR_RESOLVERS.clear();
-        super.onReload(manager);
     }
 
     @Override
@@ -54,10 +47,6 @@ public class TileSetListener extends DefinedTextureListener<TileSetListener.Tile
     ) {
         if (definition == null) {
             throw new IllegalArgumentException("No " + TILESET_EXTENSION + " or category definition found for tile set: " + location);
-        }
-        if (definition.colors != null) {
-            var resolver = definition.colors.toColorResolver();
-            SignRegistries.TILE_SET_COLOR_RESOLVERS.put(location, resolver);
         }
         SignRegistries.TILE_SETS.register(definition.toTileSet(location, categoryId));
     }
