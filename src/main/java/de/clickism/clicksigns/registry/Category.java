@@ -2,6 +2,7 @@ package de.clickism.clicksigns.registry;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Collections;
 import java.util.LinkedHashSet;
@@ -66,6 +67,29 @@ public class Category<T extends Categorized<T>> {
      */
     public int priority() {
         return priority;
+    }
+
+    /**
+     * Resolves the nearest registered ancestor category by walking up directory segments
+     * of this category's identifier path within the same namespace.
+     *
+     * @return the parent category, or null if this is a top-level category
+     */
+    public @Nullable Category<T> parent() {
+        var path = identifier.getPath();
+        var lastSlash = path.lastIndexOf('/');
+        while (lastSlash != -1) {
+            path = path.substring(0, lastSlash);
+            var parentId = Identifier.tryBuild(identifier.getNamespace(), path);
+            if (parentId != null) {
+                var parent = registry.getCategoryOrNull(parentId);
+                if (parent != null) {
+                    return parent;
+                }
+            }
+            lastSlash = path.lastIndexOf('/');
+        }
+        return null;
     }
 
     /**

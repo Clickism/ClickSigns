@@ -7,6 +7,7 @@ import de.clickism.clicksigns.sign.reload.texture.TextureReloadListener;
 import de.clickism.clicksigns.sign.reload.texture.TextureVariantsListener;
 import de.clickism.clicksigns.sign.template.LocalTemplateManager;
 import de.clickism.clicksigns.sign.texture.source.TextureCache;
+import de.clickism.configured.LoadPolicy;
 
 /**
  * Client mod class.
@@ -22,6 +23,8 @@ public class ClickSignsClient {
      */
     public static void initialize() {
         Platform.network().registerClient(); // Register network
+        // Load persisted UI state
+        ClickSignsUiConfig.CONFIG.load(LoadPolicy.IGNORE_MISSING_FILE);
         // Local template manager
         LOCAL_TEMPLATE_MANAGER.initialize();
         // Add reload listeners

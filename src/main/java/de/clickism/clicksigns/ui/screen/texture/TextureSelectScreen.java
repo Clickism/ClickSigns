@@ -75,6 +75,7 @@ public class TextureSelectScreen extends UiScreen<TextureSelectScreen> implement
                     .maxHeight(400)
                     .crossAlign(Align.CENTER)
                     .maxWidth(300)
+                    .padding(0)
                     .style(style()
                         .backgroundColor(backgroundColor))
                     .children(
@@ -148,7 +149,9 @@ public class TextureSelectScreen extends UiScreen<TextureSelectScreen> implement
                 var description = categoryDescriptionFor(category);
                 if (description != null) {
                     categoryEntries.forEach(entry -> {
-                        categoryDescriptions.put(entry.category(), description);
+                        for (var c = entry.category(); c != null; c = c.parent()) {
+                            categoryDescriptions.putIfAbsent(c, description);
+                        }
                     });
                 }
                 return categoryEntries.stream();
