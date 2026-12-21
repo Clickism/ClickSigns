@@ -176,10 +176,9 @@ public record TextureSource(
         // Create with default colors based on primary color
         var defaultResolver = ColorResolver.withDefault();
         try {
-            var defaultContext = new TextureContext(defaultResolver);
             var image = processors.isEmpty()
-                ? baseImage(defaultContext)
-                : generateAndCache(defaultContext);
+                ? baseImage()
+                : generateAndCache(new TextureContext(defaultResolver));
             var primaryColor = UiUtil.primaryColorOf(image);
             var foregroundColor = primaryColor.pickBetterContrasting(
                 UiColor.rgba(defaultResolver.resolve("black")),
@@ -278,7 +277,7 @@ public record TextureSource(
      * @return the resolved image, or null if loading or processing fails
      */
     private Image generate(TextureContext context) throws Exception {
-        var image = baseImage(context);
+        var image = baseImage();
         for (var processor : processors) {
             try {
                 image = processor.process(image, context);
@@ -297,11 +296,10 @@ public record TextureSource(
      * If no raw PNG exists at {@link #base()} (e.g. a legacy PNG replaced by a generated variant),
      * falls back to getting the base image from {@link SignRegistries#TEXTURES}.
      *
-     * @param context the texture context for fallback color resolution
      * @return the loaded base image
      * @throws IOException if the base image cannot be loaded
      */
-    private Image baseImage(TextureContext context) throws Exception {
+    private Image baseImage() throws Exception {
         var image = MinecraftImages.open(base);
         if (image != null) {
             return image;
@@ -312,8 +310,11 @@ public record TextureSource(
             var baseProcessors = defined.textureSource().processors().stream()
                 .filter(processor -> !(processor instanceof Tiler))
                 .toList();
+            var fallbackResolver = defined instanceof SignTexture signTexture && signTexture.colorResolver() != null
+                ? signTexture.colorResolver()
+                : ColorResolver.withDefault();
             return TextureSource.of(defined.textureSource().base(), baseProcessors)
-                .generateAndCache(context)
+                .generateAndCache(new TextureContext(fallbackResolver))
                 .copy();
         }
         throw new IOException("Failed to open base image at location " + base);

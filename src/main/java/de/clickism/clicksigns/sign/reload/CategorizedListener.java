@@ -219,7 +219,7 @@ public abstract class CategorizedListener<C> implements SignReloadListener {
             identifier -> isCategoryPath(identifier.getPath())
         ).forEach((location, resource) -> {
             var directory = stripFileName(location.getPath());
-            var category = fromJsonOrNull(resource, categoryClass);
+            var category = fromJsonOrNull(resource, categoryClass, location);
             if (category == null) return;
             // Category id is based on the directory
             var categoryId = Identifier.tryBuild(location.getNamespace(), directory);
