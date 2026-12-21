@@ -1,0 +1,70 @@
+{
+  "processors": [
+    {
+      "type": "tiler",
+      "insets": {
+        "uniform": 3
+      }
+    }
+  ],
+  "colors": {
+    "foreground": "black"
+  },
+  "variants": {
+    "black": {},
+    "green": {
+      "processors": [
+        {
+          "type": "replaceColor",
+          "from": "black",
+          "to": "green"
+        }
+      ]
+    },
+    "blue": {
+      "processors": [
+        {
+          "type": "replaceColor",
+          "from": "black",
+          "to": "blue"
+        }
+      ]
+    },
+    "yellow": {
+      "processors": [
+        {
+          "type": "replaceColor",
+          "from": "black",
+          "to": "yellow"
+        }
+      ]
+    },
+    "brown": {
+      "processors": [
+        {
+          "type": "replaceColor",
+          "from": "black",
+          "to": "brown"
+        }
+      ]
+    },
+    "red": {
+      "processors": [
+        {
+          "type": "replaceColor",
+          "from": "black",
+          "to": "red"
+        }
+      ]
+    },
+    "gray": {
+      "processors": [
+        {
+          "type": "replaceColor",
+          "from": "black",
+          "to": "gray"
+        }
+      ]
+    }
+  }
+}

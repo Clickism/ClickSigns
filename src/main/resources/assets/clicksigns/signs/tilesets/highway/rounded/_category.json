@@ -3,6 +3,8 @@
     "translate": "clicksigns.pack.tilesets.highway.rounded"
   },
   "default": {
+    "variantId": "{dir}/{variant}",
+    "variantsFrom": "clicksigns:signs/tilesets/base_colors",
     "processors": [
       {
         "type": "tiler",
@@ -10,9 +12,6 @@
           "uniform": 6
         }
       }
-    ],
-    "colors": {
-      "foreground": "white"
-    }
+    ]
   }
 }

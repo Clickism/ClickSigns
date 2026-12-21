@@ -41,5 +41,7 @@ public @interface DynamicColor {
         .define("brown", 0x844635)
         .define("green", 0x008754)
         .define("yellow", 0xFFBC21)
-        .define("red", 0xCE353A);
+        .define("red", 0xCE353A)
+        .define("gray", 0xBDBDBD)
+        .define("muted_red", 0xAB353A);
 }

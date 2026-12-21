@@ -3,16 +3,7 @@
     "translate": "clicksigns.pack.tilesets.highway"
   },
   "default": {
-    "processors": [
-      {
-        "type": "tiler",
-        "insets": {
-          "uniform": 4
-        }
-      }
-    ],
-    "colors": {
-      "foreground": "white"
-    }
+    "variantId": "{dir}/{variant}",
+    "variantsFrom": "clicksigns:signs/tilesets/base_colors"
   }
 }

@@ -1,4 +1,5 @@
 {
+  "extends": "clicksigns:signs/tilesets/plain/black",
   "colors": {
     "foreground": "yellow"
   }

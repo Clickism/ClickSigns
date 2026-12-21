@@ -1,0 +1,4 @@
+{
+  "variantId": "{dir}/{variant}_underline",
+  "variantsFrom": "clicksigns:signs/tilesets/transit_colors_dark"
+}

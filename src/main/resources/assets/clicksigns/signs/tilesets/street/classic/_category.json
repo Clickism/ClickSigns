@@ -3,17 +3,8 @@
     "translate": "clicksigns.pack.tilesets.street.classic"
   },
   "default": {
-    "processors": [
-      {
-        "type": "tiler",
-        "insets": {
-          "uniform": 4
-        }
-      }
-    ],
-    "colors": {
-      "foreground": "white"
-    }
+    "variantId": "{dir}/{variant}",
+    "variantsFrom": "clicksigns:signs/tilesets/base_colors"
   },
   "priority": -1
 }

@@ -3,16 +3,18 @@
     "translate": "clicksigns.pack.tilesets.plain"
   },
   "default": {
-    "processors": [
-      {
-        "type": "tiler",
-        "insets": {
-          "uniform": 4
-        }
+    "variantId": "{dir}/{variant}",
+    "variantsFrom": "clicksigns:signs/tilesets/base_colors",
+    "variants": {
+      "black": {
+        "processors": [
+          {
+            "type": "replaceColor",
+            "from": "white",
+            "to": "black"
+          }
+        ]
       }
-    ],
-    "colors": {
-      "foreground": "white"
     }
   },
   "priority": -90
