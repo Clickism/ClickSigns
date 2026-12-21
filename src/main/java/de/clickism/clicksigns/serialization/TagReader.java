@@ -3,9 +3,10 @@ package de.clickism.clicksigns.serialization;
 import net.minecraft.resources.Identifier;
 
 import java.util.Collection;
-import java.util.Optional;
 
 public interface TagReader {
+    boolean contains(String key);
+
     Result<String> getString(String key);
 
     Result<Integer> getInt(String key);

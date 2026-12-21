@@ -3,17 +3,23 @@ package de.clickism.clicksigns.serialization;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import de.clickism.clicksigns.ClickSigns;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Objects;
+import java.util.List;
 import java.util.function.Consumer;
 
 /**
  * Implementation of TagReader and TagWriter using GSON's JsonObject.
  */
 public record JsonTagImpl(JsonObject jsonObject) implements TagReader, TagWriter {
+    @Override
+    public boolean contains(String key) {
+        JsonElement element = jsonObject.get(key);
+        return element != null && !element.isJsonNull();
+    }
+
     @Override
     public Result<String> getString(String key) {
         JsonElement element = jsonObject.get(key);
@@ -76,19 +82,20 @@ public record JsonTagImpl(JsonObject jsonObject) implements TagReader, TagWriter
         }
 
         JsonArray array = element.getAsJsonArray();
-
-        var collection = array.asList().stream()
-            .filter(JsonElement::isJsonObject)
-            .map(item -> {
-                try {
-                    return reader.read(new JsonTagImpl(item.getAsJsonObject()));
-                } catch (Exception e) {
-                    ClickSigns.LOGGER.error("Failed to read item from collection for key '{}': {}", key, e.getMessage());
-                    return null;
-                }
-            })
-            .filter(Objects::nonNull)
-            .toList();
+        List<T> collection = new ArrayList<>(array.size());
+        for (int i = 0; i < array.size(); i++) {
+            JsonElement item = array.get(i);
+            if (!item.isJsonObject()) {
+                return Result.failure("Collection item " + i + " for key '" + key + "' is not an object.");
+            }
+            var result = reader.readResult(new JsonTagImpl(item.getAsJsonObject()));
+            if (result.isFailure()) {
+                return Result.failure(new RuntimeException(
+                    "Failed to read collection item " + i + " for key '" + key + "'", result.exception()
+                ));
+            }
+            collection.add(result.orElseThrow());
+        }
 
         return Result.success(collection);
     }

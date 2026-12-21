@@ -1,5 +1,6 @@
 package de.clickism.clicksigns.sign.codec;
 
+import de.clickism.clicksigns.serialization.Result;
 import de.clickism.clicksigns.serialization.codec.CommonCodec;
 import de.clickism.clicksigns.serialization.codec.PacketCodec;
 import de.clickism.clicksigns.serialization.codec.TagCodec;
@@ -136,18 +137,23 @@ public interface SignElementCodec {
                                     texture = texture.withParentId(legacySymbolId);
                                 }
                             }
-                            var scale = tag.getTag("scale")
-                                .map(scaleTag -> {
-                                    var x = scaleTag.getFloat("x");
-                                    var y = scaleTag.getFloat("y");
-                                    if (x.isFailure() && y.isFailure()) {
-                                        return null;
+                            var scale = tag.contains("scale")
+                                ? tag.getTag("scale")
+                                .flatMap(scaleTag -> {
+                                    if (!scaleTag.contains("x") && !scaleTag.contains("y")) {
+                                        return Result.failure("Scale tag has neither 'x' nor 'y'.");
                                     }
-                                    return new Scale(x.orElse(1.0f), y.orElse(1.0f));
+                                    float x = scaleTag.contains("x")
+                                        ? scaleTag.getFloat("x").orElseThrow()
+                                        : 1.0f;
+                                    float y = scaleTag.contains("y")
+                                        ? scaleTag.getFloat("y").orElseThrow()
+                                        : 1.0f;
+                                    return Result.success(new Scale(x, y));
                                 })
-                                .orElseGet(() -> Scale.uniform(
-                                    tag.getFloat("scale").orElse(1.0f)
-                                ));
+                                .or(() -> tag.getFloat("scale").map(Scale::uniform))
+                                .orElseThrow()
+                                : Scale.ONE;
                             yield new SymbolElement(localX, localY, alignment, texture, scale);
                         }
                         case PlateElement.TYPE -> {

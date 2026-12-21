@@ -6,6 +6,7 @@ import de.clickism.clicksigns.serialization.codec.PacketCodec;
 import de.clickism.clicksigns.serialization.codec.TagCodec;
 import de.clickism.clicksigns.sign.Alignment;
 import de.clickism.clicksigns.sign.RoadSign;
+import de.clickism.clicksigns.sign.element.SignElement;
 import de.clickism.clicksigns.sign.texture.source.TextureSource;
 
 import java.util.ArrayList;
@@ -48,8 +49,14 @@ public interface RoadSignCodec {
                     var backTag = tag.getTag("back").orElseThrow();
                     var front = TextureSource.codec().readTag(frontTag);
                     var back = TextureSource.codec().readTag(backTag);
-                    var elements = tag.getCollection("elements", SignElementCodec.codec().tagReader()).orElse(List.of());
-                    var alignment = Alignment.valueOf(tag.getString("alignment").orElse(RoadSign.DEFAULT_ALIGNMENT.name()));
+                    var elements = tag.contains("elements")
+                        ? tag.getCollection("elements", SignElementCodec.codec().tagReader()).orElseThrow()
+                        : List.<SignElement>of();
+                    var alignment = Alignment.valueOf(
+                        tag.contains("alignment")
+                            ? tag.getString("alignment").orElseThrow()
+                            : RoadSign.DEFAULT_ALIGNMENT.name()
+                    );
                     return new RoadSign(front, back, new ArrayList<>(elements), alignment);
                 }
             ),

@@ -1,15 +1,15 @@
 //? if <26.1 {
 /*package de.clickism.clicksigns.serialization;
 
-import de.clickism.clicksigns.ClickSigns;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import org.jetbrains.annotations.Nullable;
-import java.util.function.Consumer;
 
+import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Objects;
+import java.util.List;
+import java.util.function.Consumer;
 
 /^*
  * Implementation of TagReader and TagWriter using NBTs.
@@ -19,6 +19,11 @@ import java.util.Objects;
 public record NbtTagImpl(CompoundTag tag) implements TagReader, TagWriter {
     public static NbtTagImpl empty() {
         return new NbtTagImpl(new CompoundTag());
+    }
+
+    @Override
+    public boolean contains(String key) {
+        return tag.contains(key);
     }
 
     @Override
@@ -117,18 +122,20 @@ public record NbtTagImpl(CompoundTag tag) implements TagReader, TagWriter {
         if (!tag.contains(key, Tag.TAG_LIST))
             return Result.failure("Key '" + key + "' is not a list or does not exist.");
         var list = tag.getList(key, Tag.TAG_COMPOUND);
-        var collection = list.stream()
-            .filter(element -> element instanceof CompoundTag)
-            .map(element -> {
-                try {
-                    return reader.read(new NbtTagImpl((CompoundTag) element));
-                } catch (Exception e) {
-                    ClickSigns.LOGGER.error("Failed to read item from collection for key '{}': {}", key, e.getMessage());
-                    return null;
-                }
-            })
-            .filter(Objects::nonNull)
-            .toList();
+        List<T> collection = new ArrayList<>(list.size());
+        for (int i = 0; i < list.size(); i++) {
+            Tag element = list.get(i);
+            if (!(element instanceof CompoundTag compound)) {
+                return Result.failure("Collection item " + i + " for key '" + key + "' is not a compound tag.");
+            }
+            var result = reader.readResult(new NbtTagImpl(compound));
+            if (result.isFailure()) {
+                return Result.failure(new RuntimeException(
+                    "Failed to read collection item " + i + " for key '" + key + "'", result.exception()
+                ));
+            }
+            collection.add(result.orElseThrow());
+        }
         return Result.success(collection);
     }
 

@@ -1,5 +1,6 @@
 package de.clickism.clicksigns.serialization;
 
+import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -79,7 +80,24 @@ public class Result<T> {
     public <R> Result<R> map(Function<? super T, ? extends R> mapper) {
         if (isSuccess()) {
             try {
-                return Result.success(mapper.apply(value));
+                R mapped = mapper.apply(value);
+                if (mapped == null) {
+                    return Result.failure("Mapped value is null");
+                }
+                return Result.success(mapped);
+            } catch (Exception e) {
+                return Result.failure(e);
+            }
+        } else {
+            return Result.failure(exception);
+        }
+    }
+
+    public <R> Result<R> flatMap(Function<? super T, ? extends Result<R>> mapper) {
+        if (isSuccess()) {
+            try {
+                Result<R> mapped = mapper.apply(value);
+                return Objects.requireNonNullElseGet(mapped, () -> Result.failure("Mapped result is null"));
             } catch (Exception e) {
                 return Result.failure(e);
             }

@@ -78,7 +78,7 @@ public class RoadSignBlockEntity extends BlockEntity {
 
     @Override
     public @NotNull CompoundTag getUpdateTag(
-        //? if >= 1.21.1
+        //? if >=1.21.1
         HolderLookup.Provider provider
     ) {
         //? if >=26.1 {
@@ -87,7 +87,7 @@ public class RoadSignBlockEntity extends BlockEntity {
         //var tag = new CompoundTag();
         this.saveAdditional(
             tag
-            //? if >= 1.21.1 && <26.1
+            //? if >=1.21.1 <26.1
             //,provider
         );
         //? if >=26.1 {
@@ -151,7 +151,7 @@ public class RoadSignBlockEntity extends BlockEntity {
         RoadSignCodec.codec().writeTag(writer, this.roadSign);
     }
 
-    private RoadSign readRoadSign(TagReader reader) {
+    private @Nullable RoadSign readRoadSign(TagReader reader) {
         try {
             if (!RoadSignCodec.hasSign(reader)) {
                 // No road sign data found in the tag, return null

@@ -8,6 +8,8 @@ import de.clickism.clicksigns.sign.color.ColorResolver;
 import de.clickism.clicksigns.sign.texture.source.TextureSource;
 import de.clickism.clicksigns.util.Scale;
 
+import java.util.Objects;
+
 /**
  * Symbol element on a road sign.
  *
@@ -39,12 +41,32 @@ public record SymbolElement(
      */
     public static SymbolElement createDefault() {
         var symbolId = ClickSigns.signAsset("symbols/arrows/street/right_curvy.png");
-        var symbol = SignRegistries.TEXTURES.get(symbolId) instanceof Symbol s ? s : Symbol.ERROR_SYMBOL;
+        if (!(SignRegistries.TEXTURES.get(symbolId) instanceof Symbol symbol)) {
+            throw new IllegalStateException("Default symbol not found in registry: " + symbolId);
+        }
         return new SymbolElement(0, 0,
             Alignment.CENTER,
             symbol.textureSource(),
             Scale.ONE
         );
+    }
+
+    /**
+     * Constructs a new symbol element with the given properties.
+     *
+     * @param x             local X coordinate
+     * @param y             local Y coordinate
+     * @param alignment     alignment of the symbol
+     * @param textureSource texture of the symbol, can diverge from the root via texture overrides, etc.
+     * @param scale         scale of the symbol, where (1.0, 1.0) is the default size
+     */
+    public SymbolElement {
+        Objects.requireNonNull(alignment, "alignment cannot be null");
+        Objects.requireNonNull(textureSource, "textureSource cannot be null");
+        Objects.requireNonNull(scale, "scale cannot be null");
+        if (scale.x() < MIN_SCALE || scale.x() > MAX_SCALE || scale.y() < MIN_SCALE || scale.y() > MAX_SCALE) {
+            throw new IllegalArgumentException("scale must be between " + MIN_SCALE + " and " + MAX_SCALE);
+        }
     }
 
     @Override

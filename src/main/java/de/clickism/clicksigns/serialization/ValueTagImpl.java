@@ -2,13 +2,17 @@ package de.clickism.clicksigns.serialization;
 
 //? if >=26.1 {
 
-import com.mojang.datafixers.util.Pair;
-import com.mojang.serialization.*;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.Dynamic;
+import com.mojang.serialization.DynamicLike;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.List;
+import java.util.Optional;
 import java.util.function.Consumer;
 
 public class ValueTagImpl {
@@ -84,6 +88,11 @@ public class ValueTagImpl {
 
     public record Reader(ValueInput value) implements TagReader {
         @Override
+        public boolean contains(String key) {
+            return value.read(key, Codec.PASSTHROUGH).isPresent();
+        }
+
+        @Override
         public Result<String> getString(String key) {
             return Result.ofOptional(value.getString(key), "Key '" + key + "' is not a string or does not exist.");
         }
@@ -128,15 +137,15 @@ public class ValueTagImpl {
                 return Result.failure("Key '" + key + "' does not exist.");
             }
             var list = value.childrenListOrEmpty(key);
-            var values = list.stream()
-                .map(input -> {
-                    var result = reader.readResult(reader(input));
-                    if (result.isFailure()) {
-                        throw new RuntimeException("Failed to read collection element: " + result.exception().getMessage());
-                    }
-                    return result.orElseThrow();
-                })
-                .toList();
+            var values = new ArrayList<T>();
+            var i = 0;
+            for (var input : list) {
+                var result = reader.readResult(reader(input));
+                values.add(result.orElseThrow(
+                    "Failed to read element at index " + i + " of collection '" + key + "'"
+                ));
+                i++;
+            }
             return Result.success(values);
         }
 
@@ -147,10 +156,6 @@ public class ValueTagImpl {
             }
             var child = value.childOrEmpty(key);
             return Result.success(reader(child));
-        }
-
-        private boolean contains(String key) {
-            return value.read(key, Codec.PASSTHROUGH).isPresent();
         }
     }
 }
