@@ -437,6 +437,14 @@ class SignElementControls extends UiComponent<SignElementControls> implements Co
                 context.roadSign().pushElementUp(id);
             }));
 
+        // Push down button
+        add(button(t("↓", "clicksigns.editor.element.text.pushDown"))
+            .buttonColor(UiColor.LIGHT_GRAY)
+            .growWidth()
+            .onClick(event -> {
+                context.roadSign().pushElementDown(id);
+            }));
+
         // Delete button
         add(button(t("🗑", "clicksigns.editor.element.other.removeElement"))
             .growWidth()

@@ -166,6 +166,24 @@ public class EditableRoadSign {
     }
 
     /**
+     * Moves the sign element with the specified UUID down in the rendering order.
+     *
+     * @param id the UUID of the sign element to move down
+     */
+    public void pushElementDown(UUID id) {
+        if (id == null) return;
+        var editable = elements.get(id);
+        if (editable == null) return;
+        elements.remove(id);
+        var newMap = new LinkedHashMap<UUID, Editable<SignElement>>();
+        newMap.put(id, editable);
+        newMap.putAll(elements);
+        elements.clear();
+        elements.putAll(newMap);
+        notifyListeners();
+    }
+
+    /**
      * Updates the specified sign element using the provided updater function.
      *
      * @param id      the UUID of the sign element to update
