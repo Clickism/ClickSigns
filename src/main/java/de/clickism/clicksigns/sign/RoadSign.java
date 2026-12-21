@@ -74,7 +74,7 @@ public record RoadSign(
      * @return the default front texture source
      */
     public static TextureSource defaultFrontSource() {
-        return SignRegistries.TEXTURES.get(ClickSigns.signAsset("tilesets/street/white.png"))
+        return SignRegistries.TEXTURES.get(ClickSigns.signAsset("tilesets/street/white"))
             .textureSource()
             .resize(32, 16);
     }
@@ -85,7 +85,7 @@ public record RoadSign(
      * @return the default back texture source
      */
     public static TextureSource defaultBackSource() {
-        return SignRegistries.TEXTURES.get(ClickSigns.signAsset("tilesets/backs/back.png"))
+        return SignRegistries.TEXTURES.get(ClickSigns.signAsset("tilesets/backs/back"))
             .textureSource()
             .resize(32, 16);
     }

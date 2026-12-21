@@ -43,7 +43,7 @@ public class TemplateListener extends SimpleReloadListener<TemplateListener.Cate
         @Nullable Identifier categoryId,
         @Nullable CategoryJson category
     ) {
-        var json = fromJsonOrThrow(resource, JsonObject.class);
+        var json = fromJsonOrThrow(resource, JsonObject.class, location);
         try {
             var template = TEMPLATE_PARSER.parse(json, location, categoryId);
             SignRegistries.RESOURCE_TEMPLATES.register(template);

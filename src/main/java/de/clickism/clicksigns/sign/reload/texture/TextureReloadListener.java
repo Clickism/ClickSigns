@@ -63,7 +63,7 @@ public class TextureReloadListener implements SignReloadListener {
             var defaultDefinition = category != null ? category.defaultDefinition() : null;
 
             var definition = applyCategoryDefault(definitionFile, defaultDefinition);
-            PendingTexture.addTo(pending, location, baseId, location, dir.type(), categoryId, definition);
+            PendingTexture.addTo(pending, baseId, location, dir.type(), categoryId, definition);
         });
 
         // Any JSON files left over have no matching PNG (standalone definitions)
@@ -72,7 +72,7 @@ public class TextureReloadListener implements SignReloadListener {
                 var defaultDefinition = file.category() != null ? file.category().defaultDefinition() : null;
                 var categoryId = file.category() != null ? file.category().id() : null;
                 var definition = applyCategoryDefault(file, defaultDefinition);
-                PendingTexture.addTo(pending, id, id, null, dir.type(), categoryId, definition);
+                PendingTexture.addTo(pending, id, null, dir.type(), categoryId, definition);
             } catch (Exception e) {
                 ClickSigns.LOGGER.error(
                     "Error occurred while processing texture definition {}: {}",
@@ -104,9 +104,9 @@ public class TextureReloadListener implements SignReloadListener {
                 // Check legacy suffix first since ".tileset.json" also ends with ".json"
                 var isLegacy = location.getPath().endsWith(legacyExtension);
                 var baseId = stripExtension(location, isLegacy ? legacyExtension : JSON_EXTENSION);
-                var json = fromJsonOrThrow(resource, JsonObject.class);
+                var json = fromJsonOrThrow(resource, JsonObject.class, location);
                 var normalized = LegacyTextureCompat.normalizeDefinition(json != null ? json : new JsonObject(), isLegacy);
-                var definition = fromJsonOrThrow(normalized, TextureDefinition.class);
+                var definition = fromJsonOrThrow(normalized, TextureDefinition.class, location);
                 if (definition == null) {
                     definition = TextureDefinition.EMPTY;
                 }
@@ -139,9 +139,9 @@ public class TextureReloadListener implements SignReloadListener {
             fromRoot(subDirectory),
             id -> isCategoryPath(id.getPath())
         ).forEach((location, resource) -> {
-            var json = fromJsonOrNull(resource, JsonObject.class);
+            var json = fromJsonOrNull(resource, JsonObject.class, location);
             if (json == null) return;
-            var category = fromJsonOrNull(LegacyTextureCompat.normalizeCategory(json), CategoryJson.class);
+            var category = fromJsonOrNull(LegacyTextureCompat.normalizeCategory(json), CategoryJson.class, location);
             if (category == null) return;
             if (category.name() == null) {
                 ClickSigns.LOGGER.error("Category {} in {} has no name. Ignoring...", location, subDirectory);

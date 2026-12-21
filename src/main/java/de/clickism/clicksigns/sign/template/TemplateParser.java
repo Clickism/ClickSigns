@@ -25,7 +25,7 @@ public class TemplateParser implements JsonHandler {
         Identifier location,
         Identifier categoryId
     ) throws Exception {
-        var templateJson = fromJsonOrThrow(json, TemplateJson.class);
+        var templateJson = fromJsonOrThrow(json, TemplateJson.class, location);
         return templateJson.parse(location, categoryId);
     }
 

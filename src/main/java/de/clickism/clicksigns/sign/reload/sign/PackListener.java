@@ -13,7 +13,7 @@ public class PackListener implements SignReloadListener {
     public void onReload(ResourceManager manager) {
         SignRegistries.PACKS.clear();
         forEachResource(manager, "", PACK_FILE, (location, resource) -> {
-            var pack = fromJsonOrNull(resource, Pack.class);
+            var pack = fromJsonOrNull(resource, Pack.class, location);
             if (pack == null) {
                 ClickSigns.LOGGER.error(
                     "Failed to load pack from {}. Ignoring...",

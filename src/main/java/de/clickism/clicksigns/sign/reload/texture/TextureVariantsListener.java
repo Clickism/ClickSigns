@@ -24,10 +24,10 @@ public class TextureVariantsListener implements SignReloadListener {
     public void onReload(ResourceManager manager) {
         SignRegistries.TEXTURE_VARIANTS.clear();
         forEachResource(manager, "", EXTENSION, (location, resource) -> {
-            var json = fromJsonOrThrow(resource, JsonObject.class);
+            var json = fromJsonOrNull(resource, JsonObject.class, location);
             if (json == null) return;
 
-            var definition = fromJsonOrThrow(json, TextureDefinition.class);
+            var definition = fromJsonOrNull(json, TextureDefinition.class, location);
             if (definition == null) return;
 
             var id = stripExtension(location, EXTENSION);

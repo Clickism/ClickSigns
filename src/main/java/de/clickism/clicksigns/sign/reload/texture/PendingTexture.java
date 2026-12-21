@@ -34,14 +34,13 @@ record PendingTexture(
     static void addTo(
         Map<Identifier, PendingTexture> pending,
         Identifier id,
-        Identifier baseId,
         @Nullable Identifier defaultImage,
         TextureType type,
         @Nullable Identifier categoryId,
         TextureDefinition definition
     ) {
         if (definition.hasVariants()) {
-            addVariants(pending, baseId, defaultImage, type, categoryId, definition);
+            addVariants(pending, id, defaultImage, type, categoryId, definition);
             return;
         }
         var source = requireSource(id, definition, defaultImage);
@@ -91,11 +90,7 @@ record PendingTexture(
             : baseDefinition;
         var baseSource = findSource(baseId, sharedDefinition, defaultImage);
 
-        List<TextureProcessor> baseProcessors = new ArrayList<>();
-        baseProcessors.addAll(baseDefinition.readProcessors());
-        if (externalDefinition != null) {
-            baseProcessors.addAll(externalDefinition.readProcessors());
-        }
+        var baseProcessors = sharedDefinition.readProcessors();
 
         var idPattern = sharedDefinition.variantId() != null
             ? sharedDefinition.variantId()
