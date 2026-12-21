@@ -3,6 +3,7 @@
 
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NumericTag;
 import net.minecraft.nbt.Tag;
 import org.jetbrains.annotations.Nullable;
 
@@ -49,9 +50,7 @@ public record NbtTagImpl(CompoundTag tag) implements TagReader, TagWriter {
 
     @Override
     public Result<Integer> getInt(String key) {
-        if (!tag.contains(key, Tag.TAG_INT))
-            return Result.failure("Key '" + key + "' is not an integer or does not exist.");
-        return Result.success(tag.getInt(key));
+        return getNumber(key).map(NumericTag::getAsInt);
     }
 
     @Override
@@ -61,9 +60,7 @@ public record NbtTagImpl(CompoundTag tag) implements TagReader, TagWriter {
 
     @Override
     public Result<Float> getFloat(String key) {
-        if (!tag.contains(key, Tag.TAG_FLOAT))
-            return Result.failure("Key '" + key + "' is not a float or does not exist.");
-        return Result.success(tag.getFloat(key));
+        return getNumber(key).map(NumericTag::getAsFloat);
     }
 
     @Override
@@ -73,9 +70,7 @@ public record NbtTagImpl(CompoundTag tag) implements TagReader, TagWriter {
 
     @Override
     public Result<Double> getDouble(String key) {
-        if (!tag.contains(key, Tag.TAG_DOUBLE))
-            return Result.failure("Key '" + key + "' is not a double or does not exist.");
-        return Result.success(tag.getDouble(key));
+        return getNumber(key).map(NumericTag::getAsDouble);
     }
 
     @Override
@@ -85,9 +80,7 @@ public record NbtTagImpl(CompoundTag tag) implements TagReader, TagWriter {
 
     @Override
     public Result<Long> getLong(String key) {
-        if (!tag.contains(key, Tag.TAG_LONG))
-            return Result.failure("Key '" + key + "' is not a long or does not exist.");
-        return Result.success(tag.getLong(key));
+        return getNumber(key).map(NumericTag::getAsLong);
     }
 
     @Override
@@ -119,9 +112,8 @@ public record NbtTagImpl(CompoundTag tag) implements TagReader, TagWriter {
 
     @Override
     public <T> Result<Collection<T>> getCollection(String key, Reader<T> reader) {
-        if (!tag.contains(key, Tag.TAG_LIST))
+        if (!(tag.get(key) instanceof ListTag list))
             return Result.failure("Key '" + key + "' is not a list or does not exist.");
-        var list = tag.getList(key, Tag.TAG_COMPOUND);
         List<T> collection = new ArrayList<>(list.size());
         for (int i = 0; i < list.size(); i++) {
             Tag element = list.get(i);
@@ -155,6 +147,12 @@ public record NbtTagImpl(CompoundTag tag) implements TagReader, TagWriter {
         if (!tag.contains(key, Tag.TAG_COMPOUND))
             return Result.failure("Key '" + key + "' is not a compound tag or does not exist.");
         return Result.success(new NbtTagImpl(tag.getCompound(key)));
+    }
+
+    private Result<NumericTag> getNumber(String key) {
+        if (!(tag.get(key) instanceof NumericTag number))
+            return Result.failure("Key '" + key + "' is not a number or does not exist.");
+        return Result.success(number);
     }
 }
 *///?}

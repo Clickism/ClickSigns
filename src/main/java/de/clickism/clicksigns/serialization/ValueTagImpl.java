@@ -11,9 +11,9 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
+import java.util.function.Function;
 
 public class ValueTagImpl {
     private ValueTagImpl() {
@@ -94,56 +94,50 @@ public class ValueTagImpl {
 
         @Override
         public Result<String> getString(String key) {
-            return Result.ofOptional(value.getString(key), "Key '" + key + "' is not a string or does not exist.");
+            return read(key, d -> d.asString().result(), "string");
         }
 
         @Override
         public Result<Integer> getInt(String key) {
-            return Result.ofOptional(value.getInt(key), "Key '" + key + "' is not an integer or does not exist.");
+            return getNumber(key).map(Number::intValue);
         }
 
         @Override
         public Result<Float> getFloat(String key) {
-            if (!contains(key)) {
-                return Result.failure("Key '" + key + "' does not exist.");
-            }
-            return Result.success(value.getFloatOr(key, 0f));
+            return getNumber(key).map(Number::floatValue);
         }
 
         @Override
         public Result<Double> getDouble(String key) {
-            if (!contains(key)) {
-                return Result.failure("Key '" + key + "' does not exist.");
-            }
-            return Result.success(value.getDoubleOr(key, 0d));
+            return getNumber(key).map(Number::doubleValue);
         }
 
         @Override
         public Result<Long> getLong(String key) {
-            return Result.ofOptional(value.getLong(key), "Key '" + key + "' is not a long or does not exist.");
+            return getNumber(key).map(Number::longValue);
         }
 
         @Override
         public Result<Boolean> getBoolean(String key) {
-            if (!contains(key)) {
-                return Result.failure("Key '" + key + "' does not exist.");
-            }
-            return Result.success(value.getBooleanOr(key, false));
+            return read(key, d -> d.asBoolean().result(), "boolean");
         }
 
         @Override
         public <T> Result<Collection<T>> getCollection(String key, Reader<T> reader) {
-            if (!contains(key)) {
-                return Result.failure("Key '" + key + "' does not exist.");
+            var dynamic = value.read(key, Codec.PASSTHROUGH).orElse(null);
+            if (dynamic == null || dynamic.asListOpt(DynamicLike::asMapOpt).isError()) {
+                return Result.failure("Key '" + key + "' is not a list of tags or does not exist.");
             }
-            var list = value.childrenListOrEmpty(key);
             var values = new ArrayList<T>();
-            var i = 0;
-            for (var input : list) {
+            int i = 0;
+            for (var input : value.childrenListOrEmpty(key)) {
                 var result = reader.readResult(reader(input));
-                values.add(result.orElseThrow(
-                    "Failed to read element at index " + i + " of collection '" + key + "'"
-                ));
+                if (result.isFailure()) {
+                    return Result.failure(new RuntimeException(
+                        "Failed to read element at index " + i + " of collection '" + key + "'", result.exception()
+                    ));
+                }
+                values.add(result.orElseThrow());
                 i++;
             }
             return Result.success(values);
@@ -151,11 +145,23 @@ public class ValueTagImpl {
 
         @Override
         public Result<TagReader> getTag(String key) {
-            if (!contains(key)) {
+            var dynamic = value.read(key, Codec.PASSTHROUGH).orElse(null);
+            if (dynamic == null || dynamic.asMapOpt().isError()) {
+                return Result.failure("Key '" + key + "' is not a compound tag or does not exist.");
+            }
+            return Result.ofOptional(value.child(key).map(ValueTagImpl::reader), "Key '" + key + "' is not a compound tag.");
+        }
+
+        private Result<Number> getNumber(String key) {
+            return read(key, d -> d.asNumber().result(), "number");
+        }
+
+        private <T> Result<T> read(String key, Function<Dynamic<?>, Optional<T>> extractor, String type) {
+            var dynamic = value.read(key, Codec.PASSTHROUGH).orElse(null);
+            if (dynamic == null) {
                 return Result.failure("Key '" + key + "' does not exist.");
             }
-            var child = value.childOrEmpty(key);
-            return Result.success(reader(child));
+            return Result.ofOptional(extractor.apply(dynamic), "Key '" + key + "' is not a " + type + ".");
         }
     }
 }

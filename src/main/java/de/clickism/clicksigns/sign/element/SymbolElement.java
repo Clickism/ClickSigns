@@ -64,7 +64,7 @@ public record SymbolElement(
         Objects.requireNonNull(alignment, "alignment cannot be null");
         Objects.requireNonNull(textureSource, "textureSource cannot be null");
         Objects.requireNonNull(scale, "scale cannot be null");
-        if (scale.x() < MIN_SCALE || scale.x() > MAX_SCALE || scale.y() < MIN_SCALE || scale.y() > MAX_SCALE) {
+        if (!scale.isWithinBounds(MIN_SCALE, MAX_SCALE)) {
             throw new IllegalArgumentException("scale must be between " + MIN_SCALE + " and " + MAX_SCALE);
         }
     }
