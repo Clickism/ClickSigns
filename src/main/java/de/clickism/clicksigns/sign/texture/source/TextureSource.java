@@ -373,6 +373,39 @@ public record TextureSource(
     }
 
     /**
+     * Returns the minimum size along the specified axis that preserves non-resizable regions
+     * (such as edge insets) with a non-empty center, or {@code 0} if this texture source
+     * is not resizable along that axis.
+     *
+     * @param axis the axis to query
+     * @return the minimum size along the specified axis, or {@code 0} if not resizable
+     */
+    public int minSize(Axis axis) {
+        var target = findResizeTarget(axis);
+        if (target == null) {
+            return 0;
+        }
+        var resizable = (ResizableTextureProcessor) processors.get(target.index());
+        return resizable.minSize(target.axis());
+    }
+
+    /**
+     * Returns a new texture source resized to at least the given width and height,
+     * clamping each axis up to {@link #minSize(Axis)} so non-resizable regions are preserved
+     * with a non-empty center.
+     *
+     * @param width  the desired minimum width
+     * @param height the desired minimum height
+     * @return a new resized texture source, or the same texture source if not resizable
+     */
+    public TextureSource resizeAtLeast(int width, int height) {
+        return resize(
+            Math.max(width, minSize(Axis.HORIZONTAL)),
+            Math.max(height, minSize(Axis.VERTICAL))
+        );
+    }
+
+    /**
      * Returns a new texture source with the given width and height, if this texture source is resizable.
      * <p>
      * For each axis, only the last resizable processor that supports that axis is resized,

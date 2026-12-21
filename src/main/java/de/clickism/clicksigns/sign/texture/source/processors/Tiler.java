@@ -52,6 +52,14 @@ public record Tiler(
         return axis == Axis.HORIZONTAL ? tileHorizontal : tileVertical;
     }
 
+    @Override
+    public int minSize(Axis axis) {
+        var minCenter = 3;
+        return axis == Axis.HORIZONTAL
+            ? insets.left() + insets.right() + minCenter
+            : insets.top() + insets.bottom() + minCenter;
+    }
+
     public static CommonCodec<Tiler> codec() {
         return CommonCodec.of(
             TagCodec.of(

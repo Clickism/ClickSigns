@@ -59,7 +59,7 @@ public class TwoSidedTextureButton extends UiComponent<TwoSidedTextureButton> im
 
     @Override
     protected void build() {
-        var frontPreview = frontSource.resize(TextureButton.TEXTURE_SIZE, TextureButton.TEXTURE_SIZE);
+        var frontPreview = frontSource.resizeAtLeast(TextureButton.TEXTURE_SIZE, TextureButton.TEXTURE_SIZE);
         var backButton = new TextureButton(backSource, null, colorResolver, categories)
             .onTextureSelected(textureSource ->
                 onBackSelected.accept(textureSource.resize(desiredSize)))

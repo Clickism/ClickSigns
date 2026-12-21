@@ -48,5 +48,14 @@ public interface ResizableTextureProcessor extends TextureProcessor {
      */
     int outputHeight();
 
-
+    /**
+     * Returns the minimum size along the specified axis that preserves non-resizable
+     * regions (such as edge insets) with a non-empty center.
+     *
+     * @param axis the axis to query
+     * @return the minimum size along the specified axis
+     */
+    default int minSize(Axis axis) {
+        return 1;
+    }
 }

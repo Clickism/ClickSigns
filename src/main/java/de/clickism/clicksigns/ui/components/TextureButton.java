@@ -69,7 +69,7 @@ public class TextureButton extends UiComponent<TextureButton> implements CommonC
         add(imageBox);
         var texture = (previewSource != null
             ? previewSource
-            : source.resize(TEXTURE_SIZE, TEXTURE_SIZE))
+            : source.resizeAtLeast(TEXTURE_SIZE, TEXTURE_SIZE))
             .resolve(colorResolver);
         imageBox.add(
             UiUtil.imageOf(texture)

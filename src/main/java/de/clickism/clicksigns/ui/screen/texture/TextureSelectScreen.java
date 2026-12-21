@@ -182,7 +182,7 @@ public class TextureSelectScreen extends UiScreen<TextureSelectScreen> implement
             .filter(texture -> texture.type() == type)
             .map(texture -> {
                 var resolved = texture.textureSource()
-                    .resize(TEXTURE_SIZE, TEXTURE_SIZE)
+                    .resizeAtLeast(TEXTURE_SIZE, TEXTURE_SIZE)
                     .resolve(colorResolver);
                 float displayScale = texture instanceof Symbol symbol ? symbol.defaultScale() : 1.0f;
                 return TextureList.entry(
