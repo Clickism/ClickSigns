@@ -19,10 +19,11 @@ public class TwoSidedTextureButton extends UiComponent<TwoSidedTextureButton> im
     private final ColorResolver colorResolver;
     private final Collection<TextureType> categories;
     private final TextureSource frontSource;
-    private TextureSource backSource;
+    private final TextureSource backSource;
     private Consumer<TextureSource> onFrontSelected = source -> {};
     private Consumer<TextureSource> onBackSelected = source -> {};
     private final Size desiredSize;
+    private boolean maskBack = false;
 
     public TwoSidedTextureButton(
         TextureSource frontSource,
@@ -51,16 +52,22 @@ public class TwoSidedTextureButton extends UiComponent<TwoSidedTextureButton> im
     }
 
     public TwoSidedTextureButton maskBack() {
-        this.backSource = RoadSign.maskedBackOf(
-            frontSource.resize(TextureButton.TEXTURE_SIZE, TextureButton.TEXTURE_SIZE),
-            backSource,
-            false
-        );
+        this.maskBack = true;
+        this.invalidateTree();
         return this;
     }
 
     @Override
     protected void build() {
+        var frontPreview = frontSource.resize(TextureButton.TEXTURE_SIZE, TextureButton.TEXTURE_SIZE);
+        var backButton = new TextureButton(backSource, null, colorResolver, categories)
+            .onTextureSelected(textureSource ->
+                onBackSelected.accept(textureSource.resize(desiredSize)))
+            // Don't resize if edited
+            .onTextureEdited(onBackSelected);
+        if (maskBack) {
+            backButton.previewSource(RoadSign.maskedBackOf(frontPreview, backSource, false));
+        }
         this
             .growWidth()
             .children(box()
@@ -71,6 +78,7 @@ public class TwoSidedTextureButton extends UiComponent<TwoSidedTextureButton> im
                     withHeader(
                         t("clicksigns.ui.textures.front"),
                         new TextureButton(frontSource, null, colorResolver, categories)
+                            .previewSource(frontPreview)
                             .onTextureSelected(textureSource ->
                                 onFrontSelected.accept(textureSource.resize(desiredSize)))
                             // Don't resize if edited
@@ -78,11 +86,7 @@ public class TwoSidedTextureButton extends UiComponent<TwoSidedTextureButton> im
                     ),
                     withHeader(
                         t("clicksigns.ui.textures.back"),
-                        new TextureButton(backSource, null, colorResolver, categories)
-                            .onTextureSelected(textureSource ->
-                                onBackSelected.accept(textureSource.resize(desiredSize)))
-                            // Don't resize if edited
-                            .onTextureEdited(onBackSelected)
+                        backButton
                     )
                 )
             );

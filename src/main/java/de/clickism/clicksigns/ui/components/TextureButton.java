@@ -26,6 +26,7 @@ public class TextureButton extends UiComponent<TextureButton> implements CommonC
     public static final int TEXTURE_SIZE = 16;
 
     private final TextureSource source;
+    private @Nullable TextureSource previewSource;
     private final @Nullable TextureSource background;
     private final ColorResolver colorResolver;
     private final Collection<TextureType> categories;
@@ -42,6 +43,11 @@ public class TextureButton extends UiComponent<TextureButton> implements CommonC
         this.background = background;
         this.colorResolver = colorResolver;
         this.categories = categories;
+    }
+
+    public TextureButton previewSource(TextureSource previewSource) {
+        this.previewSource = previewSource;
+        return this;
     }
 
     public TextureButton onTextureSelected(Consumer<TextureSource> onTextureSelected) {
@@ -61,7 +67,9 @@ public class TextureButton extends UiComponent<TextureButton> implements CommonC
         var imageBox = box()
             .grow();
         add(imageBox);
-        var texture = source.resize(TEXTURE_SIZE, TEXTURE_SIZE)
+        var texture = (previewSource != null
+            ? previewSource
+            : source.resize(TEXTURE_SIZE, TEXTURE_SIZE))
             .resolve(colorResolver);
         imageBox.add(
             UiUtil.imageOf(texture)
