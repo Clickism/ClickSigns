@@ -170,9 +170,10 @@ public class TextureList extends UiComponent<TextureList> implements CommonCompo
     }
 
     private UiElement<?> textureItem(Entry entry) {
-        var baseTooltip = describeLeftClick(t("clicksigns.ui.textureList.tooltip.leftClick"));
+        var leftClickText = t("clicksigns.ui.textureList.tooltip.leftClick");
+        var baseTooltip = describeLeftClick(leftClickText);
         var shiftTooltip = descriptions(
-            baseTooltip,
+            describeLeftClick(leftClickText),
             text(l("📥 " + entry.identifier().toString()))
                 .padding(2, 4)
                 .style(style()
