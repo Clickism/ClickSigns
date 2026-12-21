@@ -6,7 +6,10 @@ import de.clickism.clicksigns.ui.UiUtil;
 import de.clickism.clicksigns.ui.components.CommonComponents;
 import de.clickism.clickui.UiColor;
 import de.clickism.clickui.UiComponent;
+import de.clickism.clickui.UiElement;
+import de.clickism.clickui.elements.Box;
 import de.clickism.clickui.layout.Align;
+import de.clickism.clickui.util.versioning.KeyUtil;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
@@ -104,21 +107,39 @@ public class TextureList extends UiComponent<TextureList> implements CommonCompo
                 box.add(row);
                 entries.forEach(entry -> {
                     var texture = entry.texture();
-                    for (int i = 0; i < 1; i++) {
-                        row.add(
-                            UiUtil.imageOf(texture, textureScale * entry.displayScale())
-                                .tooltip(describeLeftClick(
-                                    t("clicksigns.ui.textureList.tooltip.leftClick")
-                                ))
-                                .style(style()
-                                    .whenHovered(style()
-                                        .borderColor(UiColor.RED)
-                                        .backgroundColor(UiColor.RED.alpha(0.1f))))
-                                .onClick(event -> {
-                                    onTextureSelected.accept(entry);
-                                })
-                        );
-                    }
+                    var baseTooltip = describeLeftClick(
+                        t("clicksigns.ui.textureList.tooltip.leftClick")
+                    );
+                    var shiftTooltip = descriptions(
+                        describeLeftClick(
+                            t("clicksigns.ui.textureList.tooltip.leftClick")
+                        ),
+                        text(l("📥 " + entry.identifier().toString()))
+                            .padding(2, 4)
+                            .style(style()
+                                .backgroundColor(UiColor.AQUA.alpha(0.2f))
+                                .fontScale(0.75f)
+                            )
+                    );
+                    row.add(
+                        new Box() {
+                            @Override
+                            public UiElement<?> tooltip() {
+                                return KeyUtil.hasShiftDown()
+                                    ? shiftTooltip
+                                    : super.tooltip();
+                            }
+                        }
+                            .children(UiUtil.imageOf(texture, textureScale * entry.displayScale()))
+                            .tooltip(baseTooltip)
+                            .style(style()
+                                .whenHovered(style()
+                                    .borderColor(UiColor.RED)
+                                    .backgroundColor(UiColor.RED.alpha(0.1f))))
+                            .onClick(event -> {
+                                onTextureSelected.accept(entry);
+                            })
+                    );
                 });
             });
     }
