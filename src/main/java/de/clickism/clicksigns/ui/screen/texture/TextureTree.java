@@ -13,10 +13,6 @@ import java.util.*;
  * Groups {@link TextureList.Entry} items into a tree of sign packs, main categories, and subcategories.
  */
 final class TextureTree {
-    private static final Comparator<Category<?>> CATEGORY_ORDER =
-        Comparator.comparingInt((Category<?> c) -> -c.priority())
-            .thenComparing(c -> c.displayName().getString(), String.CASE_INSENSITIVE_ORDER);
-
     private static final Comparator<PackGroup> PACK_ORDER =
         Comparator.comparing((PackGroup g) -> !g.namespace().equals(ClickSigns.MOD_ID))
             .thenComparing(g -> g.pack().name().getString(), String.CASE_INSENSITIVE_ORDER);
@@ -71,14 +67,14 @@ final class TextureTree {
         }
 
         return roots.stream()
-            .sorted(CATEGORY_ORDER)
+            .sorted(Category.ORDER)
             .map(c -> freeze(nodes.get(c)))
             .toList();
     }
 
     private static CategoryNode freeze(MutableNode node) {
         var children = node.children.values().stream()
-            .sorted(Comparator.comparing(n -> n.category, CATEGORY_ORDER))
+            .sorted(Comparator.comparing(n -> n.category, Category.ORDER))
             .map(TextureTree::freeze)
             .toList();
         return new CategoryNode(node.category, List.copyOf(node.entries), children);

@@ -152,10 +152,10 @@ public class CategorizedRegistry<T extends Categorized<T>> extends Registry<T> {
      * Creates a new category with the given identifier and name, associated with this registry.
      *
      * @param identifier the identifier of the category
-     * @param name       the display name of the category
+     * @param name       the display name of the category, or {@code null} for a nameless category
      * @return the created category
      */
-    public Category<T> createCategory(Identifier identifier, Component name, int priority) {
+    public Category<T> createCategory(Identifier identifier, @Nullable Component name, int priority) {
         return new Category<>(identifier, name, this, priority);
     }
 
@@ -163,10 +163,10 @@ public class CategorizedRegistry<T extends Categorized<T>> extends Registry<T> {
      * Creates a new category with the given identifier and name, associated with this registry, and registers it.
      *
      * @param identifier the identifier of the category
-     * @param name       the display name of the category
+     * @param name       the display name of the category, or {@code null} for a nameless category
      * @return the created and registered category
      */
-    public Category<T> createAndRegisterCategory(Identifier identifier, Component name, int priority) {
+    public Category<T> createAndRegisterCategory(Identifier identifier, @Nullable Component name, int priority) {
         var category = createCategory(identifier, name, priority);
         registerCategory(category);
         return category;

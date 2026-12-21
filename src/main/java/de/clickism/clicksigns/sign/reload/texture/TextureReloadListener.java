@@ -134,7 +134,7 @@ public class TextureReloadListener implements SignReloadListener {
      * Loads and registers all {@code _category.json} files in the given folder.
      */
     private Map<Identifier, LoadedCategory> loadCategories(ResourceManager manager, String subDirectory) {
-        Map<Identifier, LoadedCategory> categories = new HashMap<>();
+        Map<Identifier, CategoryJson> rawCategories = new LinkedHashMap<>();
         manager.listResources(
             fromRoot(subDirectory),
             id -> isCategoryPath(id.getPath())
@@ -143,16 +143,45 @@ public class TextureReloadListener implements SignReloadListener {
             if (json == null) return;
             var category = fromJsonOrNull(LegacyTextureCompat.normalizeCategory(json), CategoryJson.class, location);
             if (category == null) return;
-            if (category.name() == null) {
-                ClickSigns.LOGGER.error("Category {} in {} has no name. Ignoring...", location, subDirectory);
-                return;
-            }
             var categoryId = Identifier.tryBuild(location.getNamespace(), stripFileName(location.getPath()));
             if (categoryId == null) return;
-            categories.put(categoryId, new LoadedCategory(categoryId, category.defaultDefinition()));
+            rawCategories.put(categoryId, category);
             SignRegistries.TEXTURES.createAndRegisterCategory(categoryId, category.name(), category.priority());
         });
+
+        Map<Identifier, LoadedCategory> categories = new HashMap<>();
+        rawCategories.keySet().forEach(id -> resolveCategory(id, rawCategories, categories));
         return categories;
+    }
+
+    /**
+     * Resolves a category's effective default definition, inheriting from its parent category
+     * when {@code "inherit": true} is set.
+     */
+    private static LoadedCategory resolveCategory(
+        Identifier categoryId,
+        Map<Identifier, CategoryJson> rawCategories,
+        Map<Identifier, LoadedCategory> resolved
+    ) {
+        var existing = resolved.get(categoryId);
+        if (existing != null) {
+            return existing;
+        }
+        var category = rawCategories.get(categoryId);
+        var defaultDefinition = category.defaultDefinition();
+        if (category.inherit()) {
+            var registered = SignRegistries.TEXTURES.getCategoryOrNull(categoryId);
+            var parent = registered != null ? registered.parent() : null;
+            if (parent != null && rawCategories.containsKey(parent.identifier())) {
+                var parentDefault = resolveCategory(parent.identifier(), rawCategories, resolved).defaultDefinition();
+                defaultDefinition = defaultDefinition != null
+                    ? defaultDefinition.merge(parentDefault)
+                    : parentDefault;
+            }
+        }
+        var loaded = new LoadedCategory(categoryId, defaultDefinition);
+        resolved.put(categoryId, loaded);
+        return loaded;
     }
 
     /**
@@ -210,8 +239,9 @@ public class TextureReloadListener implements SignReloadListener {
      * Represents the JSON structure of a category file.
      */
     protected record CategoryJson(
-        Component name,
+        @Nullable Component name,
         int priority,
+        boolean inherit,
         @SerializedName("default")
         @Nullable TextureDefinition defaultDefinition
     ) {}

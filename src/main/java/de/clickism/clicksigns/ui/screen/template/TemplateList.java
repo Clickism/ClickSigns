@@ -2,6 +2,7 @@ package de.clickism.clicksigns.ui.screen.template;
 
 import com.mojang.blaze3d.Blaze3D;
 import de.clickism.clicksigns.ClickSignsClient;
+import de.clickism.clicksigns.registry.Category;
 import de.clickism.clicksigns.registry.SignRegistries;
 import de.clickism.clicksigns.sign.template.LocalTemplateManager;
 import de.clickism.clicksigns.sign.template.Template;
@@ -74,13 +75,15 @@ public class TemplateList extends UiComponent<TemplateList> implements CommonCom
         } else {
             // Add resource templates
             SignRegistries.RESOURCE_TEMPLATES.allCategories().stream()
-                .sorted(Comparator.comparing(c -> c.displayName().getString()))
+                .sorted(Category.ORDER)
                 .forEach(category -> {
                     var entries = category.resolveEntries().stream()
                         .sorted(Comparator.comparing(template -> template.meta().name().getString()))
                         .toList();
                     if (entries.isEmpty()) return;
-                    box.add(category(category.displayName()));
+                    if (!category.isNameless()) {
+                        box.add(category(category.displayName()));
+                    }
                     entries.forEach(template -> {
                         box.add(entry(template));
                         templates.add(template);

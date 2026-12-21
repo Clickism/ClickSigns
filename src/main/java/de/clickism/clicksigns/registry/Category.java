@@ -5,6 +5,7 @@ import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
@@ -13,8 +14,12 @@ import java.util.Set;
  * Represents a category of symbols.
  */
 public class Category<T extends Categorized<T>> {
+    public static final Comparator<Category<?>> ORDER =
+        Comparator.comparingInt((Category<?> c) -> -c.priority())
+            .thenComparing(c -> !c.isNameless())
+            .thenComparing(Category::sortKey, String.CASE_INSENSITIVE_ORDER);
     private final Identifier identifier;
-    private final Component name;
+    private final @Nullable Component name;
     private final Set<Identifier> entries = new LinkedHashSet<>();
     private final CategorizedRegistry<T> registry;
     private final int priority;
@@ -23,10 +28,10 @@ public class Category<T extends Categorized<T>> {
      * Creates a new category with the given name.
      *
      * @param identifier the unique identifier for this category
-     * @param name       the name of the category
+     * @param name       the name of the category, or {@code null} for a nameless category
      * @param priority   the priority of the category
      */
-    public Category(Identifier identifier, Component name, CategorizedRegistry<T> registry, int priority) {
+    public Category(Identifier identifier, @Nullable Component name, CategorizedRegistry<T> registry, int priority) {
         this.identifier = identifier;
         this.name = name;
         this.registry = registry;
@@ -52,12 +57,21 @@ public class Category<T extends Categorized<T>> {
     }
 
     /**
-     * Gets the name of this category.
+     * Gets the name of this category, or {@code null} if this category is nameless.
      *
-     * @return the name of this category
+     * @return the name of this category, or {@code null}
      */
-    public Component displayName() {
+    public @Nullable Component displayName() {
         return name;
+    }
+
+    /**
+     * Checks whether this category has no display name.
+     *
+     * @return true if this category is nameless, false otherwise
+     */
+    public boolean isNameless() {
+        return name == null || name.getString().isEmpty();
     }
 
     /**
@@ -110,6 +124,10 @@ public class Category<T extends Categorized<T>> {
         return entries.stream()
             .map(registry::get)
             .toList();
+    }
+
+    private static String sortKey(Category<?> category) {
+        return category.name != null ? category.name.getString() : category.identifier.getPath();
     }
 
     @Override

@@ -101,30 +101,42 @@ public class TextureList extends UiComponent<TextureList> implements CommonCompo
         ).bind(collapseState, TextureTree.packKey(group.namespace()));
     }
 
-    private CollapsibleSection categorySection(
+    private UiElement<?> categorySection(
         String packNamespace,
         TextureTree.CategoryNode node,
         @Nullable Component parentDescription
     ) {
         var category = node.category();
         var description = categoryDescriptions.get(category);
+        var effectiveDescription = category.isNameless()
+            ? parentDescription
+            : (description != null ? description : parentDescription);
+
+        Consumer<Box> bodyBuilder = body -> {
+            styleTreeBody(body);
+            if (!node.entries().isEmpty()) {
+                body.add(textureRow(node.entries()));
+            }
+            for (var child : node.children()) {
+                body.add(categorySection(packNamespace, child, effectiveDescription));
+            }
+        };
+
+        if (category.isNameless()) {
+            var body = box().growWidth();
+            bodyBuilder.accept(body);
+            return body;
+        }
+
+        var name = Objects.requireNonNull(category.displayName());
         var label = description != null && !Objects.equals(description, parentDescription)
-            ? category.displayName().copy().append(" ").append(description)
-            : category.displayName();
-        var effectiveDescription = description != null ? description : parentDescription;
+            ? name.copy().append(" ").append(description)
+            : name;
 
         return new CollapsibleSection(
             header -> header.style(CATEGORY_HEADER_STYLE)
                 .add(headerText(label, 0.75f)),
-            body -> {
-                styleTreeBody(body);
-                if (!node.entries().isEmpty()) {
-                    body.add(textureRow(node.entries()));
-                }
-                for (var child : node.children()) {
-                    body.add(categorySection(packNamespace, child, effectiveDescription));
-                }
-            }
+            bodyBuilder
         ).bind(collapseState, TextureTree.categoryKey(packNamespace, category));
     }
 
