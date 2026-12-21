@@ -11,6 +11,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.*;
 
 import static de.clickism.clicksigns.sign.reload.SignReloadListener.stripExtension;
+import static de.clickism.clicksigns.sign.reload.SignReloadListener.stripFileName;
 
 /**
  * A texture that has been loaded from JSON/PNG but hasn't had its {@code "extends"} parent resolved yet.
@@ -96,10 +97,19 @@ record PendingTexture(
             baseProcessors.addAll(externalDefinition.readProcessors());
         }
 
+        var idPattern = sharedDefinition.variantId() != null
+            ? sharedDefinition.variantId()
+            : "{base}_{variant}";
+        var directory = stripFileName(baseId.getPath());
+
         for (var entry : variants.entrySet()) {
             var variantName = entry.getKey();
             var variantDefinition = entry.getValue() != null ? entry.getValue() : TextureDefinition.EMPTY;
-            var variantId = Identifier.tryBuild(baseId.getNamespace(), baseId.getPath() + "_" + variantName);
+            var variantPath = idPattern
+                .replace("{base}", baseId.getPath())
+                .replace("{dir}", directory)
+                .replace("{variant}", variantName);
+            var variantId = Identifier.tryBuild(baseId.getNamespace(), variantPath);
             if (variantId == null) {
                 ClickSigns.LOGGER.error("Invalid variant name \"{}\" for texture {}; skipping.", variantName, baseId);
                 continue;

@@ -22,6 +22,7 @@ import java.util.List;
  * @param defaultScale optional default scale for symbols
  * @param variants     optional inline variants to expand from this definition
  * @param variantsFrom optional identifier of an external {@code .variants.json} file to load variants from
+ * @param variantId    optional ID pattern for generated variants (default {@code "{base}_{variant}"}; supports {@code {base}}, {@code {dir}}, {@code {variant}})
  */
 public record TextureDefinition(
     @Nullable Identifier image,
@@ -31,13 +32,14 @@ public record TextureDefinition(
     @Nullable ColorDefinition colors,
     @Nullable Float defaultScale,
     @Nullable LinkedHashMap<String, TextureDefinition> variants,
-    @Nullable Identifier variantsFrom
+    @Nullable Identifier variantsFrom,
+    @Nullable String variantId
 ) {
     /**
      * Empty definition with all fields unset.
      */
     public static final TextureDefinition EMPTY = new TextureDefinition(
-        null, null, null, null, null, null, null
+        null, null, null, null, null, null, null, null
     );
 
     /**
@@ -94,7 +96,10 @@ public record TextureDefinition(
                 : other.variants,
             variantsFrom != null
                 ? variantsFrom
-                : other.variantsFrom
+                : other.variantsFrom,
+            variantId != null
+                ? variantId
+                : other.variantId
         );
     }
 

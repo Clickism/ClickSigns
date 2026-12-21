@@ -107,7 +107,9 @@ public record TextureSource(
      * @return the effective parent identifier
      */
     public Identifier effectiveParentId() {
-        return parentId != null ? parentId : base;
+        return parentId != null
+            ? parentId
+            : base;
     }
 
     /**
@@ -174,9 +176,10 @@ public record TextureSource(
         // Create with default colors based on primary color
         var defaultResolver = ColorResolver.withDefault();
         try {
+            var defaultContext = new TextureContext(defaultResolver);
             var image = processors.isEmpty()
-                ? baseImage()
-                : generateAndCache(new TextureContext(defaultResolver));
+                ? baseImage(defaultContext)
+                : generateAndCache(defaultContext);
             var primaryColor = UiUtil.primaryColorOf(image);
             var foregroundColor = primaryColor.pickBetterContrasting(
                 UiColor.rgba(defaultResolver.resolve("black")),
@@ -275,7 +278,7 @@ public record TextureSource(
      * @return the resolved image, or null if loading or processing fails
      */
     private Image generate(TextureContext context) throws Exception {
-        var image = baseImage();
+        var image = baseImage(context);
         for (var processor : processors) {
             try {
                 image = processor.process(image, context);
@@ -291,16 +294,29 @@ public record TextureSource(
 
     /**
      * Loads the base image from the resource location.
+     * If no raw PNG exists at {@link #base()} (e.g. a legacy PNG replaced by a generated variant),
+     * falls back to getting the base image from {@link SignRegistries#TEXTURES}.
      *
+     * @param context the texture context for fallback color resolution
      * @return the loaded base image
      * @throws IOException if the base image cannot be loaded
      */
-    private Image baseImage() throws Exception {
+    private Image baseImage(TextureContext context) throws Exception {
         var image = MinecraftImages.open(base);
-        if (image == null) {
-            throw new IOException("Failed to open base image at location " + base);
+        if (image != null) {
+            return image;
         }
-        return image;
+        // Fallback for old saved signs whose PNG was replaced by a generated DefinedTexture
+        var defined = SignRegistries.TEXTURES.get(base);
+        if (defined != null && !defined.textureSource().base().equals(base)) {
+            var baseProcessors = defined.textureSource().processors().stream()
+                .filter(processor -> !(processor instanceof Tiler))
+                .toList();
+            return TextureSource.of(defined.textureSource().base(), baseProcessors)
+                .generateAndCache(context)
+                .copy();
+        }
+        throw new IOException("Failed to open base image at location " + base);
     }
 
     /**
