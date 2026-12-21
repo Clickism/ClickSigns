@@ -1,7 +1,4 @@
 {
-  "name": {
-    "translate": "clicksigns.pack.tilesets.street.classic"
-  },
   "default": {
     "variantId": "{dir}/{variant}",
     "variantsFrom": "clicksigns:signs/tilesets/base_colors"

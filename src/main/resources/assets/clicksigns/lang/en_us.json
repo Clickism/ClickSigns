@@ -176,13 +176,13 @@
 
   "clicksigns.pack.tilesets.backs": "Backs",
   "clicksigns.pack.tilesets.highway": "Highway",
-  "clicksigns.pack.tilesets.highway.rounded": "Highway (Rounded)",
   "clicksigns.pack.tilesets.plain": "Plain",
   "clicksigns.pack.tilesets.pointy": "Pointy",
+  "clicksigns.pack.tilesets.pointy.highway": "Highway",
+  "clicksigns.pack.tilesets.pointy.street": "Street",
+  "clicksigns.pack.tilesets.pointy.highway.chevron": "Highway (Chevron)",
   "clicksigns.pack.tilesets.street": "Street",
-  "clicksigns.pack.tilesets.street.classic": "Street (Classic)",
   "clicksigns.pack.tilesets.transit": "Transit",
-  "clicksigns.pack.tilesets.transit.light": "Transit (Light)",
 
   "clicksigns.pack.static.eu": "EU Shapes",
 

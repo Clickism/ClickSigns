@@ -1,18 +1,5 @@
 {
   "name": {
     "translate": "clicksigns.pack.tilesets.pointy"
-  },
-  "default": {
-    "variantsFrom": "clicksigns:signs/tilesets/base_colors",
-    "processors": [
-      {
-        "type": "tiler",
-        "insets": {
-          "left": 2,
-          "right": 8
-        },
-        "tileVertical": false
-      }
-    ]
   }
 }

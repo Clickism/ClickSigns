@@ -1,0 +1,15 @@
+{
+  "inherit": true,
+  "default": {
+    "processors": [
+      {
+        "type": "tiler",
+        "insets": {
+          "left": 3,
+          "right": 18
+        },
+        "tileVertical": false
+      }
+    ]
+  }
+}

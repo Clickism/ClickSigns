@@ -1,7 +1,4 @@
 {
-  "name": {
-    "translate": "clicksigns.pack.tilesets.transit.light"
-  },
   "default": {
     "variantsFrom": "clicksigns:signs/tilesets/transit_colors_light"
   }
