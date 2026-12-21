@@ -6,6 +6,7 @@ import de.clickism.clicksigns.serialization.codec.TagCodec;
 import de.clickism.clicksigns.sign.Alignment;
 import de.clickism.clicksigns.sign.element.*;
 import de.clickism.clicksigns.sign.texture.source.TextureSource;
+import de.clickism.clicksigns.util.Scale;
 import net.minecraft.network.FriendlyByteBuf;
 
 import java.util.HashSet;
@@ -60,7 +61,15 @@ public interface SignElementCodec {
                         tag.putTag("texture", textureTag -> {
                             TextureSource.codec().writeTag(textureTag, symbol.textureSource());
                         });
-                        tag.putFloat("scale", symbol.scale());
+                        var scale = symbol.scale();
+                        if (scale.isUniform()) {
+                            tag.putFloat("scale", scale.x());
+                        } else {
+                            tag.putTag("scale", scaleTag -> {
+                                scaleTag.putFloat("x", scale.x());
+                                scaleTag.putFloat("y", scale.y());
+                            });
+                        }
                     } else if (element instanceof PlateElement plate) {
                         tag.putTag("front", front -> {
                             TextureSource.codec().writeTag(front, plate.frontSource());
@@ -127,7 +136,18 @@ public interface SignElementCodec {
                                     texture = texture.withParentId(legacySymbolId);
                                 }
                             }
-                            var scale = tag.getFloat("scale").orElse(1.0f);
+                            var scale = tag.getTag("scale")
+                                .map(scaleTag -> {
+                                    var x = scaleTag.getFloat("x");
+                                    var y = scaleTag.getFloat("y");
+                                    if (x.isFailure() && y.isFailure()) {
+                                        return null;
+                                    }
+                                    return new Scale(x.orElse(1.0f), y.orElse(1.0f));
+                                })
+                                .orElseGet(() -> Scale.uniform(
+                                    tag.getFloat("scale").orElse(1.0f)
+                                ));
                             yield new SymbolElement(localX, localY, alignment, texture, scale);
                         }
                         case PlateElement.TYPE -> {
@@ -168,7 +188,8 @@ public interface SignElementCodec {
                         buf.writeBoolean(style.isStrikethrough());
                     } else if (element instanceof SymbolElement symbol) {
                         TextureSource.codec().writePacket(buf, symbol.textureSource());
-                        buf.writeFloat(symbol.scale());
+                        buf.writeFloat(symbol.scale().x());
+                        buf.writeFloat(symbol.scale().y());
                     } else if (element instanceof PlateElement plate) {
                         TextureSource.codec().writePacket(buf, plate.frontSource());
                         TextureSource.codec().writePacket(buf, plate.backSource());
@@ -221,8 +242,9 @@ public interface SignElementCodec {
                         }
                         case SymbolElement.TYPE -> {
                             var source = TextureSource.codec().readPacket(buf);
-                            var scale = buf.readFloat();
-                            yield new SymbolElement(localX, localY, alignment, source, scale);
+                            var scaleX = buf.readFloat();
+                            var scaleY = buf.readFloat();
+                            yield new SymbolElement(localX, localY, alignment, source, new Scale(scaleX, scaleY));
                         }
                         case PlateElement.TYPE -> {
                             var front = TextureSource.codec().readPacket(buf);

@@ -7,6 +7,7 @@ import de.clickism.clicksigns.ui.UiUtil;
 import de.clickism.clicksigns.ui.components.CollapseState;
 import de.clickism.clicksigns.ui.components.CollapsibleSection;
 import de.clickism.clicksigns.ui.components.CommonComponents;
+import de.clickism.clicksigns.util.Scale;
 import de.clickism.clickui.UiColor;
 import de.clickism.clickui.UiComponent;
 import de.clickism.clickui.UiElement;
@@ -186,7 +187,7 @@ public class TextureList extends UiComponent<TextureList> implements CommonCompo
                 return KeyUtil.hasShiftDown() ? shiftTooltip : baseTooltip;
             }
         }
-            .children(UiUtil.imageOf(entry.texture(), textureScale * entry.displayScale()))
+            .children(UiUtil.imageOf(entry.texture(), entry.displayScale().multiplied(textureScale)))
             .style(style()
                 .whenHovered(style()
                     .borderColor(UiColor.RED)
@@ -208,14 +209,14 @@ public class TextureList extends UiComponent<TextureList> implements CommonCompo
         Texture texture,
         Identifier identifier,
         @NotNull Category<?> category,
-        float displayScale
+        Scale displayScale
     ) {}
 
     public static Entry entry(Texture texture, Identifier identifier, @NotNull Category<?> category) {
-        return new Entry(texture, identifier, category, 1.0f);
+        return new Entry(texture, identifier, category, Scale.ONE);
     }
 
-    public static Entry entry(Texture texture, Identifier identifier, @NotNull Category<?> category, float displayScale) {
+    public static Entry entry(Texture texture, Identifier identifier, @NotNull Category<?> category, Scale displayScale) {
         return new Entry(texture, identifier, category, displayScale);
     }
 }

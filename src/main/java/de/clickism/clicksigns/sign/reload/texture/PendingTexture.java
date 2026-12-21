@@ -5,6 +5,7 @@ import de.clickism.clicksigns.registry.SignRegistries;
 import de.clickism.clicksigns.sign.reload.sign.ColorDefinition;
 import de.clickism.clicksigns.sign.texture.TextureType;
 import de.clickism.clicksigns.sign.texture.source.TextureProcessor;
+import de.clickism.clicksigns.util.Scale;
 import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.Nullable;
 
@@ -25,7 +26,7 @@ record PendingTexture(
     List<TextureProcessor> processors,
     @Nullable ColorDefinition colors,
     @Nullable String preferredBack,
-    @Nullable Float defaultScale
+    @Nullable Scale defaultScale
 ) {
     /**
      * Adds this texture (or its expanded variants) to {@code pending}.
@@ -54,7 +55,7 @@ record PendingTexture(
             definition.readProcessors(),
             definition.colors(),
             definition.preferredBack(),
-            definition.defaultScale()
+            definition.readDefaultScale()
         ));
     }
 
@@ -182,8 +183,8 @@ record PendingTexture(
             ? variantDefinition.preferredBack()
             : baseDefinition.preferredBack();
         var defaultScale = variantDefinition.defaultScale() != null
-            ? variantDefinition.defaultScale()
-            : baseDefinition.defaultScale();
+            ? variantDefinition.readDefaultScale()
+            : baseDefinition.readDefaultScale();
 
         return new PendingTexture(
             variantId,

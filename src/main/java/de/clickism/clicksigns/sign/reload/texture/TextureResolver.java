@@ -9,6 +9,7 @@ import de.clickism.clicksigns.sign.texture.TextureType;
 import de.clickism.clicksigns.sign.texture.source.TextureProcessor;
 import de.clickism.clicksigns.sign.texture.source.TextureSource;
 import de.clickism.clicksigns.sign.texture.source.processors.Tiler;
+import de.clickism.clicksigns.util.Scale;
 import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.Nullable;
 
@@ -68,7 +69,7 @@ final class TextureResolver {
             }
             var texture = entry.extendsId() != null
                 ? resolveExtended(entry)
-                : buildTexture(entry, entry.image(), entry.processors(), null, null, 1f);
+                : buildTexture(entry, entry.image(), entry.processors(), null, null, Scale.ONE);
             if (texture == null) {
                 failed.add(id);
                 return null;
@@ -101,11 +102,11 @@ final class TextureResolver {
         List<TextureProcessor> processors = new ArrayList<>(parent.textureSource().processors());
         processors.addAll(entry.processors());
 
-        ColorResolver inheritedColors = parent instanceof SignTexture sign ? sign.colorResolver() : null;
-        Identifier inheritedPreferredBack = parent instanceof SignTexture sign && sign.preferredBackId() != null
+        var inheritedColors = parent instanceof SignTexture sign ? sign.colorResolver() : null;
+        var inheritedPreferredBack = parent instanceof SignTexture sign && sign.preferredBackId() != null
             ? (sign.preferredBackId().equals(sign.identifier()) ? entry.identifier() : sign.preferredBackId())
             : null;
-        float inheritedScale = parent instanceof Symbol symbol ? symbol.defaultScale() : 1f;
+        var inheritedScale = parent instanceof Symbol symbol ? symbol.defaultScale() : Scale.ONE;
 
         return buildTexture(
             entry,
@@ -126,13 +127,13 @@ final class TextureResolver {
         List<TextureProcessor> processors,
         @Nullable ColorResolver inheritedColors,
         @Nullable Identifier inheritedPreferredBack,
-        float inheritedScale
+        Scale inheritedScale
     ) {
         var colorResolver = entry.colors() != null
             ? entry.colors().toColorResolver(inheritedColors)
             : inheritedColors;
         var preferredBackId = resolvePreferredBackId(entry, inheritedPreferredBack);
-        float defaultScale = entry.defaultScale() != null
+        Scale defaultScale = entry.defaultScale() != null
             ? entry.defaultScale()
             : inheritedScale;
 

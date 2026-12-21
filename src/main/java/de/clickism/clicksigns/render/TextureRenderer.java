@@ -3,6 +3,7 @@ package de.clickism.clicksigns.render;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import de.clickism.clicksigns.sign.texture.Texture;
+import de.clickism.clicksigns.util.Scale;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.Direction;
 import org.joml.Vector3f;
@@ -40,18 +41,18 @@ public class TextureRenderer {
     }
 
     /**
-     * Renders an element texture from (0,0) to (texture.blockWidth() * scale, texture.blockHeight() * scale)
+     * Renders an element texture from (0,0) to (texture.blockWidth() * scale.x(), texture.blockHeight() * scale.y())
      *
      * @param texture the texture to render
-     * @param scale   the scale factor to apply to the texture dimensions
+     * @param scale   the 2D scale factor to apply to the texture dimensions
      */
-    public void renderElementTexture(int order, Texture texture, float scale) {
+    public void renderElementTexture(int order, Texture texture, Scale scale) {
         var textureLocation = texture.location();
         context.submit(
             order,
             SignRenderPipelines.elementRenderType(textureLocation),
             (stack, buffer) -> {
-                render(buffer, stack, texture.blockWidth() * scale, texture.blockHeight() * scale, 0xFFFFFFFF);
+                render(buffer, stack, texture.blockWidth() * scale.x(), texture.blockHeight() * scale.y(), 0xFFFFFFFF);
             }
         );
     }

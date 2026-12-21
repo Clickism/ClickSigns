@@ -3,6 +3,7 @@ package de.clickism.clicksigns.sign;
 import de.clickism.clicksigns.ClickSigns;
 import de.clickism.clicksigns.sign.texture.TextureType;
 import de.clickism.clicksigns.sign.texture.source.TextureSource;
+import de.clickism.clicksigns.util.Scale;
 import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.Nullable;
 
@@ -17,7 +18,7 @@ import org.jetbrains.annotations.Nullable;
 public record Symbol(
     Identifier identifier,
     TextureSource textureSource,
-    float defaultScale,
+    Scale defaultScale,
     @Nullable Identifier categoryId
 ) implements DefinedTexture {
     /**
@@ -26,7 +27,7 @@ public record Symbol(
     public static final Symbol ERROR_SYMBOL = new Symbol(
         ClickSigns.identifier("error_symbol"),
         TextureSource.ofStatic(ClickSigns.identifier("error.png")),
-        1f,
+        Scale.ONE,
         null
     );
 

@@ -4,6 +4,7 @@ import de.clickism.clicksigns.sign.Alignment;
 import de.clickism.clicksigns.sign.element.*;
 import de.clickism.clicksigns.sign.texture.TextureType;
 import de.clickism.clicksigns.ui.components.*;
+import de.clickism.clicksigns.util.Scale;
 import de.clickism.clicksigns.util.Size;
 import de.clickism.clickui.UiColor;
 import de.clickism.clickui.UiComponent;
@@ -409,11 +410,11 @@ class SignElementControls extends UiComponent<SignElementControls> implements Co
                 .onValueChanged(newPercentage -> {
                     var newScale = ((float) newPercentage) / 100f; // Convert percentage to scale
                     context.roadSign().updateSymbolElement(id, element ->
-                        element.withScale(newScale));
+                        element.withScale(Scale.uniform(newScale)));
                 }))
             // Update value on every render to reflect changes from other sources (e.g., symbol change)
             // Round to nearest 10 to avoid jittering
-            .value(Math.round(symbol.scale() * 10f) * 10)
+            .value(Math.round(symbol.scale().x() * 10f) * 10)
         );
     }
 

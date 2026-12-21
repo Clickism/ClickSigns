@@ -9,6 +9,7 @@ import de.clickism.clicksigns.sign.texture.source.TextureSource;
 import de.clickism.clicksigns.ui.UiConstants;
 import de.clickism.clicksigns.ui.UiUtil;
 import de.clickism.clicksigns.ui.components.CommonComponents;
+import de.clickism.clicksigns.util.Scale;
 import de.clickism.clickui.UiColor;
 import de.clickism.clickui.UiScreen;
 import de.clickism.clickui.layout.Align;
@@ -184,7 +185,9 @@ public class TextureSelectScreen extends UiScreen<TextureSelectScreen> implement
                 var resolved = texture.textureSource()
                     .resizeAtLeast(TEXTURE_SIZE, TEXTURE_SIZE)
                     .resolve(colorResolver);
-                float displayScale = texture instanceof Symbol symbol ? symbol.defaultScale() : 1.0f;
+                var displayScale = texture instanceof Symbol symbol
+                    ? symbol.defaultScale()
+                    : Scale.ONE;
                 return TextureList.entry(
                     resolved,
                     texture.identifier(),

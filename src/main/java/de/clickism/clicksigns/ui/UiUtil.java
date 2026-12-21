@@ -1,6 +1,7 @@
 package de.clickism.clicksigns.ui;
 
 import de.clickism.clicksigns.sign.texture.Texture;
+import de.clickism.clicksigns.util.Scale;
 import de.clickism.clickui.UiColor;
 import de.clickism.clickui.elements.Image;
 import de.clickism.clickui.render.UiGraphics;
@@ -104,21 +105,21 @@ public class UiUtil {
      * @return the created Image
      */
     public static Image imageOf(Texture texture) {
-        return imageOf(texture, UI_SCALE);
+        return imageOf(texture, Scale.uniform(UI_SCALE));
     }
 
     /**
-     * Creates an Image from a Texture, scaling it by the given scale factor.
+     * Creates an Image from a Texture, scaling it by the given 2D scale factor.
      *
      * @param texture the texture to create an image from
-     * @param scale   the scale factor to apply to the texture's dimensions
+     * @param scale   the 2D scale factor to apply to the texture's dimensions
      * @return the created Image
      */
-    public static Image imageOf(Texture texture, float scale) {
+    public static Image imageOf(Texture texture, Scale scale) {
         return new Image(
             texture.location(),
-            (int) (texture.width() * scale),
-            (int) (texture.height() * scale)
+            (int) (texture.width() * scale.x()),
+            (int) (texture.height() * scale.y())
         );
     }
 }

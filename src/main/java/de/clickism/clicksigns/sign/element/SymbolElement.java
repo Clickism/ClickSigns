@@ -6,6 +6,7 @@ import de.clickism.clicksigns.sign.Alignment;
 import de.clickism.clicksigns.sign.Symbol;
 import de.clickism.clicksigns.sign.color.ColorResolver;
 import de.clickism.clicksigns.sign.texture.source.TextureSource;
+import de.clickism.clicksigns.util.Scale;
 
 /**
  * Symbol element on a road sign.
@@ -14,14 +15,14 @@ import de.clickism.clicksigns.sign.texture.source.TextureSource;
  * @param y             local Y coordinate
  * @param alignment     alignment of the symbol
  * @param textureSource texture of the symbol, can diverge from the root via texture overrides, etc.
- * @param scale         scale of the symbol, where 1.0 is the default size
+ * @param scale         scale of the symbol, where (1.0, 1.0) is the default size
  */
 public record SymbolElement(
     int x,
     int y,
     Alignment alignment,
     TextureSource textureSource,
-    float scale
+    Scale scale
 ) implements SignElement {
     public static final float MIN_SCALE = 0.1f;
     public static final float MAX_SCALE = 10.0f;
@@ -42,7 +43,7 @@ public record SymbolElement(
         return new SymbolElement(0, 0,
             Alignment.CENTER,
             symbol.textureSource(),
-            1.0f
+            Scale.ONE
         );
     }
 
@@ -65,12 +66,12 @@ public record SymbolElement(
 
     @Override
     public float width() {
-        return scale * textureSource.resolve(ColorResolver.empty()).width();
+        return scale.x() * textureSource.resolve(ColorResolver.empty()).width();
     }
 
     @Override
     public float height() {
-        return scale * textureSource.resolve(ColorResolver.empty()).height();
+        return scale.y() * textureSource.resolve(ColorResolver.empty()).height();
     }
 
     /**
@@ -120,10 +121,10 @@ public record SymbolElement(
     /**
      * Creates a new symbol element with the given scale, keeping the other properties the same.
      *
-     * @param scale scale of the symbol, where 1.0 is the default size
+     * @param scale scale of the symbol, where (1.0, 1.0) is the default size
      * @return a new symbol element with the given scale, keeping the other properties the same
      */
-    public SymbolElement withScale(float scale) {
+    public SymbolElement withScale(Scale scale) {
         return new SymbolElement(x(), y(), alignment(), textureSource, scale);
     }
 }

@@ -161,7 +161,8 @@ public record RoadSignUpdatePacket(
             if (!isSizeWithinBonuds(symbol.textureSource().declaredSize(), new Size(0, 0), RoadSign.MAX_SIGN_SIZE)) {
                 return false;
             }
-            if (!isSizeWithinBonuds(symbol.textureSource().declaredSize(), new Size(0, 0), RoadSign.MAX_SIGN_SIZE)) {
+            if (!symbol.scale().isWithinBounds(SymbolElement.MIN_SCALE, SymbolElement.MAX_SCALE)) {
+                ClickSigns.LOGGER.warn("Player {} tried to send a symbol element with invalid scale ({}).", player.getName().getString(), symbol.scale());
                 return false;
             }
         }

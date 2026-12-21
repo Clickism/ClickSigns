@@ -1,10 +1,12 @@
 package de.clickism.clicksigns.sign.reload.texture;
 
 import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
 import com.google.gson.annotations.SerializedName;
 import de.clickism.clicksigns.serialization.JsonTagImpl;
 import de.clickism.clicksigns.sign.reload.sign.ColorDefinition;
 import de.clickism.clicksigns.sign.texture.source.TextureProcessor;
+import de.clickism.clicksigns.util.Scale;
 import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.Nullable;
 
@@ -32,7 +34,7 @@ public record TextureDefinition(
     @Nullable JsonArray processors,
     @Nullable ColorDefinition colors,
     @Nullable String preferredBack,
-    @Nullable Float defaultScale,
+    @Nullable JsonElement defaultScale,
     @Nullable LinkedHashMap<String, TextureDefinition> variants,
     @Nullable Identifier variantsFrom,
     @Nullable String variantId
@@ -66,6 +68,28 @@ public record TextureDefinition(
             result.add(processor);
         }
         return result;
+    }
+
+    /**
+     * Parses the optional {@code defaultScale} field, supporting either a single number
+     * (uniform scale) or an object with {@code x} and/or {@code y} fields.
+     *
+     * @return the parsed {@link Scale}, or {@code null} if unset
+     */
+    public @Nullable Scale readDefaultScale() {
+        if (defaultScale == null || defaultScale.isJsonNull()) {
+            return null;
+        }
+        if (defaultScale.isJsonPrimitive() && defaultScale.getAsJsonPrimitive().isNumber()) {
+            return Scale.uniform(defaultScale.getAsFloat());
+        }
+        if (defaultScale.isJsonObject()) {
+            var obj = defaultScale.getAsJsonObject();
+            float x = obj.has("x") ? obj.get("x").getAsFloat() : 1.0f;
+            float y = obj.has("y") ? obj.get("y").getAsFloat() : 1.0f;
+            return new Scale(x, y);
+        }
+        throw new IllegalArgumentException("Invalid defaultScale: " + defaultScale);
     }
 
     /**

@@ -10,6 +10,7 @@ import de.clickism.clicksigns.ui.UiUtil;
 import de.clickism.clicksigns.ui.editable.Editable;
 import de.clickism.clicksigns.ui.editable.EditableRoadSign;
 import de.clickism.clicksigns.ui.screen.texture.TextureSelectScreen;
+import de.clickism.clicksigns.util.Scale;
 import de.clickism.clickui.UiComponent;
 import de.clickism.clickui.event.events.MouseClickEvent;
 
@@ -33,7 +34,7 @@ public class SymbolView extends UiComponent<SymbolView>
     public SymbolView symbolElement(SymbolElement element) {
         if (!Objects.equals(this.element, element)) {
             boolean visualChanged = !Objects.equals(this.element.textureSource(), element.textureSource())
-                || Float.compare(this.element.scale(), element.scale()) != 0;
+                || !Objects.equals(this.element.scale(), element.scale());
             this.element = element;
             if (visualChanged) {
                 this.invalidateTree();
@@ -76,7 +77,7 @@ public class SymbolView extends UiComponent<SymbolView>
                 symbolElement.id(),
                 element -> element.withTextureSource(nextSymbol.textureSource())
                     // Only change scale if scale wasn't changed from default
-                    .withScale(element.scale() == element.resolveSymbol().defaultScale()
+                    .withScale(element.scale().equals(element.resolveSymbol().defaultScale())
                         ? nextSymbol.defaultScale()
                         : element.scale())
             );
@@ -90,12 +91,12 @@ public class SymbolView extends UiComponent<SymbolView>
                 textureSource -> {
                     var selectedDefaultScale = SignRegistries.TEXTURES.get(textureSource.effectiveParentId()) instanceof Symbol s
                         ? s.defaultScale()
-                        : 1f;
+                        : Scale.ONE;
                     sign.updateSymbolElement(
                         symbolElement.id(),
                         // Only change scale if scale wasn't changed from default
                         element -> element.withTextureSource(textureSource)
-                            .withScale(element.scale() == element.resolveSymbol().defaultScale()
+                            .withScale(element.scale().equals(element.resolveSymbol().defaultScale())
                                 ? selectedDefaultScale
                                 : element.scale())
                     );
@@ -107,7 +108,7 @@ public class SymbolView extends UiComponent<SymbolView>
     @Override
     protected void build() {
         var texture = element.textureSource().resolve(colorResolver);
-        add(UiUtil.imageOf(texture, UI_SCALE * element.scale()));
+        add(UiUtil.imageOf(texture, element.scale().multiplied(UI_SCALE)));
     }
 
     @Override
