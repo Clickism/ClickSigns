@@ -24,6 +24,7 @@ record PendingTexture(
     @Nullable Identifier extendsId,
     List<TextureProcessor> processors,
     @Nullable ColorDefinition colors,
+    @Nullable String preferredBack,
     @Nullable Float defaultScale
 ) {
     /**
@@ -52,6 +53,7 @@ record PendingTexture(
             source.extendsId(),
             definition.readProcessors(),
             definition.colors(),
+            definition.preferredBack(),
             definition.defaultScale()
         ));
     }
@@ -176,6 +178,9 @@ record PendingTexture(
         }
 
         var colors = TextureDefinition.mergeColors(baseDefinition.colors(), variantDefinition.colors());
+        var preferredBack = variantDefinition.preferredBack() != null
+            ? variantDefinition.preferredBack()
+            : baseDefinition.preferredBack();
         var defaultScale = variantDefinition.defaultScale() != null
             ? variantDefinition.defaultScale()
             : baseDefinition.defaultScale();
@@ -188,6 +193,7 @@ record PendingTexture(
             source.extendsId(),
             processors,
             colors,
+            preferredBack,
             defaultScale
         );
     }

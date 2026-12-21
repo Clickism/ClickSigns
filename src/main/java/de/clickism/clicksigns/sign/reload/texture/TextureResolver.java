@@ -68,7 +68,7 @@ final class TextureResolver {
             }
             var texture = entry.extendsId() != null
                 ? resolveExtended(entry)
-                : buildTexture(entry, entry.image(), entry.processors(), null, 1f);
+                : buildTexture(entry, entry.image(), entry.processors(), null, null, 1f);
             if (texture == null) {
                 failed.add(id);
                 return null;
@@ -102,9 +102,19 @@ final class TextureResolver {
         processors.addAll(entry.processors());
 
         ColorResolver inheritedColors = parent instanceof SignTexture sign ? sign.colorResolver() : null;
+        Identifier inheritedPreferredBack = parent instanceof SignTexture sign && sign.preferredBackId() != null
+            ? (sign.preferredBackId().equals(sign.identifier()) ? entry.identifier() : sign.preferredBackId())
+            : null;
         float inheritedScale = parent instanceof Symbol symbol ? symbol.defaultScale() : 1f;
 
-        return buildTexture(entry, parent.textureSource().base(), processors, inheritedColors, inheritedScale);
+        return buildTexture(
+            entry,
+            parent.textureSource().base(),
+            processors,
+            inheritedColors,
+            inheritedPreferredBack,
+            inheritedScale
+        );
     }
 
     /**
@@ -115,11 +125,13 @@ final class TextureResolver {
         Identifier baseImage,
         List<TextureProcessor> processors,
         @Nullable ColorResolver inheritedColors,
+        @Nullable Identifier inheritedPreferredBack,
         float inheritedScale
     ) {
         var colorResolver = entry.colors() != null
             ? entry.colors().toColorResolver(inheritedColors)
             : inheritedColors;
+        var preferredBackId = resolvePreferredBackId(entry, inheritedPreferredBack);
         float defaultScale = entry.defaultScale() != null
             ? entry.defaultScale()
             : inheritedScale;
@@ -135,6 +147,21 @@ final class TextureResolver {
         var source = TextureSource.of(baseImage, processors, entry.identifier());
         return entry.type() == TextureType.SYMBOL
             ? new Symbol(entry.identifier(), source, defaultScale, entry.categoryId())
-            : new SignTexture(entry.identifier(), entry.type(), source, colorResolver, entry.categoryId());
+            : new SignTexture(entry.identifier(), entry.type(), source, colorResolver, preferredBackId, entry.categoryId());
+    }
+
+    private @Nullable Identifier resolvePreferredBackId(PendingTexture entry, @Nullable Identifier inherited) {
+        var raw = entry.preferredBack();
+        if (raw == null) {
+            return inherited;
+        }
+        if ("self".equals(raw)) {
+            return entry.identifier();
+        }
+        var id = Identifier.tryParse(raw);
+        if (id == null) {
+            throw new IllegalArgumentException("Invalid preferredBack value \"" + raw + "\" in " + entry.identifier());
+        }
+        return id;
     }
 }

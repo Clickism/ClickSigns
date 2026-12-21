@@ -10,7 +10,8 @@
           "uniform": 4
         }
       }
-    ]
+    ],
+    "preferredBack": "self"
   },
   "priority": -100
 }

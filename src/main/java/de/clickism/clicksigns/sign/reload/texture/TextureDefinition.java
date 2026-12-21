@@ -15,14 +15,15 @@ import java.util.List;
 /**
  * Unified JSON definition for a defined texture (tileset, static texture, or symbol).
  *
- * @param image        optional raw PNG resource location (uses image only, inherits no processors/metadata)
- * @param extendsId    optional identifier of another defined texture to extend (inherits base, processors, colors, scale)
- * @param processors   optional list of texture processors to apply
- * @param colors       optional color definitions for sign textures
- * @param defaultScale optional default scale for symbols
- * @param variants     optional inline variants to expand from this definition
- * @param variantsFrom optional identifier of an external {@code .variants.json} file to load variants from
- * @param variantId    optional ID pattern for generated variants (default {@code "{base}_{variant}"}; supports {@code {base}}, {@code {dir}}, {@code {variant}})
+ * @param image         optional raw PNG resource location (uses image only, inherits no processors/metadata)
+ * @param extendsId     optional identifier of another defined texture to extend (inherits base, processors, colors, scale)
+ * @param processors    optional list of texture processors to apply
+ * @param colors        optional color definitions for sign textures
+ * @param preferredBack optional preferred back texture for sign textures ({@code "self"} or a texture ID)
+ * @param defaultScale  optional default scale for symbols
+ * @param variants      optional inline variants to expand from this definition
+ * @param variantsFrom  optional identifier of an external {@code .variants.json} file to load variants from
+ * @param variantId     optional ID pattern for generated variants (default {@code "{base}_{variant}"}; supports {@code {base}}, {@code {dir}}, {@code {variant}})
  */
 public record TextureDefinition(
     @Nullable Identifier image,
@@ -30,6 +31,7 @@ public record TextureDefinition(
     @Nullable Identifier extendsId,
     @Nullable JsonArray processors,
     @Nullable ColorDefinition colors,
+    @Nullable String preferredBack,
     @Nullable Float defaultScale,
     @Nullable LinkedHashMap<String, TextureDefinition> variants,
     @Nullable Identifier variantsFrom,
@@ -39,7 +41,7 @@ public record TextureDefinition(
      * Empty definition with all fields unset.
      */
     public static final TextureDefinition EMPTY = new TextureDefinition(
-        null, null, null, null, null, null, null, null
+        null, null, null, null, null, null, null, null, null
     );
 
     /**
@@ -88,6 +90,9 @@ public record TextureDefinition(
                 ? processors
                 : other.processors,
             mergeColors(other.colors, colors),
+            preferredBack != null
+                ? preferredBack
+                : other.preferredBack,
             defaultScale != null
                 ? defaultScale
                 : other.defaultScale,

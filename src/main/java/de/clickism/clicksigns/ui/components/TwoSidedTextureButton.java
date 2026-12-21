@@ -1,11 +1,14 @@
 package de.clickism.clicksigns.ui.components;
 
-import de.clickism.clicksigns.sign.color.ColorResolver;
+import de.clickism.clicksigns.registry.SignRegistries;
 import de.clickism.clicksigns.sign.RoadSign;
+import de.clickism.clicksigns.sign.SignTexture;
+import de.clickism.clicksigns.sign.color.ColorResolver;
 import de.clickism.clicksigns.sign.texture.TextureType;
 import de.clickism.clicksigns.sign.texture.source.TextureSource;
 import de.clickism.clicksigns.util.Size;
 import de.clickism.clickui.UiComponent;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Collection;
 import java.util.function.Consumer;
@@ -79,8 +82,14 @@ public class TwoSidedTextureButton extends UiComponent<TwoSidedTextureButton> im
                         t("clicksigns.ui.textures.front"),
                         new TextureButton(frontSource, null, colorResolver, categories)
                             .previewSource(frontPreview)
-                            .onTextureSelected(textureSource ->
-                                onFrontSelected.accept(textureSource.resize(desiredSize)))
+                            .onTextureSelected(textureSource -> {
+                                var resizedFront = textureSource.resize(desiredSize);
+                                onFrontSelected.accept(resizedFront);
+                                var preferredBack = resolvePreferredBack(resizedFront);
+                                if (preferredBack != null) {
+                                    onBackSelected.accept(preferredBack);
+                                }
+                            })
                             // Don't resize if edited
                             .onTextureEdited(onFrontSelected)
                     ),
@@ -90,5 +99,20 @@ public class TwoSidedTextureButton extends UiComponent<TwoSidedTextureButton> im
                     )
                 )
             );
+    }
+
+    private @Nullable TextureSource resolvePreferredBack(TextureSource front) {
+        if (!(SignRegistries.TEXTURES.get(front.effectiveParentId()) instanceof SignTexture signTexture)) {
+            return null;
+        }
+        var backId = signTexture.preferredBackId();
+        if (backId == null) {
+            return null;
+        }
+        if (backId.equals(signTexture.identifier())) {
+            return front;
+        }
+        var back = SignRegistries.TEXTURES.get(backId);
+        return back != null ? back.textureSource().resize(front.resolve(ColorResolver.empty())) : null;
     }
 }

@@ -12,14 +12,16 @@ import org.jetbrains.annotations.Nullable;
  * @param identifier    unique identifier of the sign texture
  * @param type          texture type, must be one of {@link TextureType#SIGN_TEXTURES}
  * @param textureSource texture source for this sign texture (including any {@code Tiler} processor for tilesets)
- * @param colorResolver optional color resolver associated with this sign texture
- * @param categoryId    optional category identifier for grouping in the sign editor
+ * @param colorResolver   optional color resolver associated with this sign texture
+ * @param preferredBackId optional identifier of the preferred back texture (equals {@link #identifier()} to mirror the front)
+ * @param categoryId      optional category identifier for grouping in the sign editor
  */
 public record SignTexture(
     Identifier identifier,
     TextureType type,
     TextureSource textureSource,
     @Nullable ColorResolver colorResolver,
+    @Nullable Identifier preferredBackId,
     @Nullable Identifier categoryId
 ) implements DefinedTexture {
     public SignTexture {
