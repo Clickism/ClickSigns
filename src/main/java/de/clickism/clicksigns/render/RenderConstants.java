@@ -2,13 +2,29 @@ package de.clickism.clicksigns.render;
 
 import net.minecraft.util.Mth;
 
+/**
+ * Constants for rendering signs and their elements.
+ */
 public class RenderConstants {
-    public static final float SURFACE_OFFSET = 0.001f; // base plane, in blocks
-    public static final float MIN_ELEMENT_STEP = 0.0001f; // per-layer depth separation up close, in blocks
-    public static final float MAX_ELEMENT_STEP = 0.04f; // per-layer depth separation at max distance, in blocks
-    // 24-bit depth buffer precision degrades ~d^2 / (near * 2^24) (~1.2e-6 * d^2);
-    // scaled to keep even half-step text offsets comfortably above z-fighting at distance.
-    public static final float DISTANCE_STEP_SCALE = 0.000016f;
+    /**
+     * Base Z offset for the sign surface in blocks, to avoid z-fighting with the world geometry.
+     */
+    public static final float SURFACE_OFFSET = 0.001f;
+    /**
+     * Minimum element step for per-layer depth separation in blocks, to avoid z-fighting between overlapping elements.
+     */
+    public static final float MIN_ELEMENT_STEP = 0.0001f;
+    /**
+     * Maximum element step for per-layer depth separation in blocks, to avoid excessive depth separation at distance.
+     */
+    public static final float MAX_ELEMENT_STEP = 0.008f;
+    /**
+     * Scale factor for distance-adaptive per-layer depth separation, in blocks per block^2.
+     */
+    public static final float DISTANCE_STEP_SCALE = 0.000004f;
+    /**
+     * Base render order for the sign surface, to ensure it is rendered before any elements.
+     */
     public static final int BASE_ORDER = 0;
 
     /**
