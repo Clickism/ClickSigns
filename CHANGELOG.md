@@ -30,8 +30,9 @@
   - A variant definition derives from its base texture (appending processors, merging colors, inheriting metadata), or starts fresh if it sets its own `"image"` / `"extends"`.
   - Inline variants can be declared in the same `.json` using the `"variants"` field, or shared across textures via a `.preset.json` (and both can be mixed together).
   - Custom variant ID patterns can be set via `"variantId"` (supporting `{base}`, `{dir}`, `{variant}`. Defaults to `"{base}_{variant}"`) (Used internally for keeping generated variant paths same as legacy paths).
+- Most default tilesets are now generated using a single texture, and use the `"clicksigns:signs/presets/base_colors.preset.json` to create automatic color variants (that use `replaceColor` processors). It is also recommended to use this preset to create tilesets for your own packs more easily.
 - Subcategories can inherit definitions from their parent category using `"inherit": true`. This allows for defining a base category with common definitions, and many (nameless) subcategories that inherit from it without duplicating the definitions.
-- **Warning:** Previous texture packs are still supported by a legacy compatibility layer, but it is recommended to update your packs to the new format.
+- **Warning:** Previous texture packs are still supported by a legacy compatibility layer for now, but it is recommended to update your packs to the new format.
 
 **Bug Fixes**
 - Fixed: Dedicated server crashes on launch.
