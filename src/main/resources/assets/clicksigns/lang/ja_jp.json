@@ -85,6 +85,10 @@
 
   "clicksigns.editor.element.symbol.symbol": "図柄のテクスチャ",
   "clicksigns.editor.element.symbol.scale": "大きさ",
+  "clicksigns.editor.element.symbol.scale.horizontal": "水平",
+  "clicksigns.editor.element.symbol.scale.vertical": "垂直",
+  "clicksigns.editor.element.symbol.scale.link": "リンク",
+  "clicksigns.editor.element.symbol.scale.unlink": "解除",
 
   "clicksigns.editor.element.general.alignment": "配置",
   "clicksigns.editor.element.other.header": "その他",

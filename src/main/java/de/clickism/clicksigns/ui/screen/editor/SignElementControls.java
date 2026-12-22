@@ -3,6 +3,7 @@ package de.clickism.clicksigns.ui.screen.editor;
 import de.clickism.clicksigns.sign.Alignment;
 import de.clickism.clicksigns.sign.element.*;
 import de.clickism.clicksigns.sign.texture.TextureType;
+import de.clickism.clicksigns.ui.UiConstants;
 import de.clickism.clicksigns.ui.components.*;
 import de.clickism.clicksigns.util.Scale;
 import de.clickism.clicksigns.util.Size;
@@ -13,6 +14,7 @@ import net.minecraft.network.chat.Component;
 
 import java.util.List;
 import java.util.UUID;
+import java.util.function.Consumer;
 
 import static de.clickism.clicksigns.util.ComponentUtil.l;
 import static de.clickism.clicksigns.util.ComponentUtil.t;
@@ -374,12 +376,19 @@ class SignElementControls extends UiComponent<SignElementControls> implements Co
                     roadSign.frontSource(),
                     colorResolver,
                     List.of(TextureType.SYMBOL)
-                ).onTextureSelected(texture -> {
-                    roadSign.updateSymbolElement(
-                        id,
-                        element -> element.withTextureSourceAndDefaultScale(texture)
-                    );
-                })
+                )
+                    .onTextureSelected(texture -> {
+                        roadSign.updateSymbolElement(
+                            id,
+                            element -> element.withTextureSourceAndDefaultScale(texture)
+                        );
+                    })
+                    .onTextureEdited(texture -> {
+                        roadSign.updateSymbolElement(
+                            id,
+                            element -> element.withTextureSource(texture)
+                        );
+                    })
             );
         if (symbol.textureSource().isHorizontallyAsymmetric(colorResolver)) {
             symbolBox.add(button(t("⇄", "clicksigns.ui.textures.flip"))
@@ -398,24 +407,86 @@ class SignElementControls extends UiComponent<SignElementControls> implements Co
         add(symbolBox);
 
         // Scale
-        add(smallHeader(t("clicksigns.editor.element.symbol.scale")));
-        add(memo(
-            id + "-symbol-scale",
-            () -> new NumberControl()
-                .unit(l("%"))
-                .changeAmount(10)
-                .fastChangeAmount(50)
-                .minValue((int) (SymbolElement.MIN_SCALE * 100))
-                .maxValue((int) (SymbolElement.MAX_SCALE * 100))
-                .onValueChanged(newPercentage -> {
-                    var newScale = ((float) newPercentage) / 100f; // Convert percentage to scale
-                    context.roadSign().updateSymbolElement(id, element ->
-                        element.withScale(Scale.uniform(newScale)));
-                }))
-            // Update value on every render to reflect changes from other sources (e.g., symbol change)
-            // Round to nearest 10 to avoid jittering
-            .value(Math.round(symbol.scale().x() * 10f) * 10)
-        );
+        var lockScale = memo(id + "-lock-scale", () -> state(symbol.scale().isUniform()));
+        if (!symbol.scale().isUniform() && lockScale.get()) {
+            lockScale.update(false);
+        }
+        boolean locked = lockScale.get();
+
+        add(withHeader(
+            t("clicksigns.editor.element.symbol.scale"),
+            header -> row(
+                header,
+                button(locked
+                    ? t("🖇", "clicksigns.editor.element.symbol.scale.unlink")
+                    : t("🖇", "clicksigns.editor.element.symbol.scale.link"))
+                    .style(style()
+                        .fontScale(0.75f)
+                        .alpha(locked
+                            ? UiConstants.INACTIVE_ALPHA
+                            : 1f))
+                    .height(13)
+                    .onClick(event -> {
+                        if (locked) {
+                            lockScale.update(false);
+                        } else {
+                            lockScale.update(true);
+                            // Enforce uniform scale by setting both x and y to the current x scale
+                            if (!symbol.scale().isUniform()) {
+                                roadSign.updateSymbolElement(id, element ->
+                                    element.withScale(Scale.uniform(element.scale().x())));
+                            }
+                        }
+                    })
+            ),
+            locked
+                ? memo(
+                id + "-symbol-scale",
+                () -> scaleControl(newScale ->
+                    roadSign.updateSymbolElement(id, element ->
+                        element.withScale(Scale.uniform(newScale))))
+            )
+                // Update value on every render to reflect changes from other sources (e.g., symbol change)
+                .value(scaleToPercentage(symbol.scale().x()))
+                : row(
+                    withHeader(
+                        t("clicksigns.editor.element.symbol.scale.horizontal"),
+                        memo(
+                            id + "-symbol-scale-x",
+                            () -> scaleControl(newScale ->
+                                roadSign.updateSymbolElement(id, element ->
+                                    element.withScale(element.scale().withX(newScale))))
+                        ).value(scaleToPercentage(symbol.scale().x()))
+                    ),
+                    withHeader(
+                        t("clicksigns.editor.element.symbol.scale.vertical"),
+                        memo(
+                            id + "-symbol-scale-y",
+                            () -> scaleControl(newScale ->
+                                roadSign.updateSymbolElement(id, element ->
+                                    element.withScale(element.scale().withY(newScale))))
+                        ).value(scaleToPercentage(symbol.scale().y()))
+                    )
+                )
+        ).padding(8, 0, 0, 0));
+    }
+
+    private NumberControl scaleControl(Consumer<Float> onScaleChanged) {
+        return new NumberControl()
+            .unit(l("%"))
+            .changeAmount(10)
+            .fastChangeAmount(50)
+            .minValue((int) (SymbolElement.MIN_SCALE * 100))
+            .maxValue((int) (SymbolElement.MAX_SCALE * 100))
+            .onValueChanged(newPercentage -> {
+                var newScale = ((float) newPercentage) / 100f; // Convert percentage to scale
+                onScaleChanged.accept(newScale);
+            });
+    }
+
+    private static int scaleToPercentage(float scale) {
+        // Round to nearest 10 to avoid jittering
+        return Math.round(scale * 10f) * 10;
     }
 
     private void addCommonControls(SignElement element, UUID id) {

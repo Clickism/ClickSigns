@@ -85,6 +85,10 @@
 
   "clicksigns.editor.element.symbol.symbol": "Symbol Texture",
   "clicksigns.editor.element.symbol.scale": "Scale",
+  "clicksigns.editor.element.symbol.scale.horizontal": "Horizontal",
+  "clicksigns.editor.element.symbol.scale.vertical": "Vertical",
+  "clicksigns.editor.element.symbol.scale.link": "Link",
+  "clicksigns.editor.element.symbol.scale.unlink": "Unlink",
 
   "clicksigns.editor.element.general.alignment": "Alignment",
   "clicksigns.editor.element.other.header": "Other",

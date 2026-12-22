@@ -32,6 +32,26 @@ public record Scale(
     }
 
     /**
+     * Returns a copy of this scale with the given horizontal factor.
+     *
+     * @param x the new horizontal scale factor
+     * @return a new {@link Scale} with the updated x factor
+     */
+    public Scale withX(float x) {
+        return new Scale(x, y);
+    }
+
+    /**
+     * Returns a copy of this scale with the given vertical factor.
+     *
+     * @param y the new vertical scale factor
+     * @return a new {@link Scale} with the updated y factor
+     */
+    public Scale withY(float y) {
+        return new Scale(x, y);
+    }
+
+    /**
      * Multiplies both axes by the given scalar factor.
      *
      * @param factor the multiplier

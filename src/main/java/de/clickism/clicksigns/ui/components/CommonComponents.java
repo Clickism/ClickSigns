@@ -4,6 +4,7 @@ import de.clickism.clickui.BaseComponents;
 import de.clickism.clickui.UiColor;
 import de.clickism.clickui.UiElement;
 import de.clickism.clickui.elements.Box;
+import de.clickism.clickui.elements.Button;
 import de.clickism.clickui.elements.Text;
 import de.clickism.clickui.layout.Align;
 import net.minecraft.ChatFormatting;
@@ -94,6 +95,14 @@ public interface CommonComponents extends BaseComponents {
             .children(content);
     }
 
+    default Button tinyButton(Component text) {
+        return button(text)
+            .height(14)
+            .padding(2, 4)
+            .style(style()
+                .fontScale(0.75f));
+    }
+
     /**
      * Creates a box with a header and content, allowing the header to be customized with a builder function.
      *
@@ -110,7 +119,7 @@ public interface CommonComponents extends BaseComponents {
             .children(content);
     }
 
-    default UiElement<?> column(UiElement<?>... elements) {
+    default Box column(UiElement<?>... elements) {
         return box()
             .growWidth()
             .vertical()
@@ -118,7 +127,7 @@ public interface CommonComponents extends BaseComponents {
             .children(elements);
     }
 
-    default UiElement<?> row(UiElement<?>... elements) {
+    default Box row(UiElement<?>... elements) {
         return box()
             .growWidth()
             .horizontal()
