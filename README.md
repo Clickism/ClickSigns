@@ -1,4 +1,4 @@
-![banner](https://cdn.modrinth.com/data/xaXWiLzT/images/f606ee4448e9540f4d914a38b4e610b0fc244522.png)
+![banner](https://github.com/user-attachments/assets/f6f356b7-3505-4e2b-acfd-4c3b354ead04)
 
 [![modrinth](https://cdn.jsdelivr.net/npm/@intergrav/devins-badges@3/assets/cozy/available/modrinth_vector.svg)](https://modrinth.com/mod/clicksigns)
 [![curseforge](https://cdn.jsdelivr.net/npm/@intergrav/devins-badges@3/assets/cozy/available/curseforge_vector.svg)](https://www.curseforge.com/minecraft/mc-mods/clicksigns)
