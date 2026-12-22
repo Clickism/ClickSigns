@@ -1,7 +1,7 @@
 {
   "inherit": true,
   "default": {
-    "preset": "clicksigns:signs/tilesets/transit_colors_light",
+    "preset": "clicksigns:signs/presets/transit_colors_light",
     "processors": [
       {
         "type": "tiler",

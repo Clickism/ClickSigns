@@ -1,6 +1,6 @@
 {
   "variantId": "{dir}/{variant}_overline",
-  "preset": "clicksigns:signs/tilesets/transit_colors_dark",
+  "preset": "clicksigns:signs/presets/transit_colors_dark",
   "processors": [
     {
       "type": "tiler",

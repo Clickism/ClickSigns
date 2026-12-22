@@ -1,5 +1,5 @@
 {
-  "preset": "clicksigns:signs/tilesets/base_colors",
+  "preset": "clicksigns:signs/presets/base_colors",
   "processors": [
     {
       "type": "tiler",
