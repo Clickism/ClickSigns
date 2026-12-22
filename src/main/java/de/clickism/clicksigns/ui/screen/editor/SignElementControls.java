@@ -499,23 +499,26 @@ class SignElementControls extends UiComponent<SignElementControls> implements Co
                     el -> el.withAlignment(newAlignment));
             })));
 
+        add(smallHeader(t("clicksigns.editor.element.layer.header")));
+
+        add(row(
+            // Push up button
+            button(t("↑", "clicksigns.editor.element.text.pushUp"))
+                .buttonColor(UiColor.LIGHT_GRAY)
+                .growWidth()
+                .onClick(event -> {
+                    context.roadSign().pushElementUp(id);
+                }),
+            // Push down button
+            button(t("↓", "clicksigns.editor.element.text.pushDown"))
+                .buttonColor(UiColor.LIGHT_GRAY)
+                .growWidth()
+                .onClick(event -> {
+                    context.roadSign().pushElementDown(id);
+                })
+        ));
+
         add(smallHeader(t("clicksigns.editor.element.other.header")));
-
-        // Push up button
-        add(button(t("↑", "clicksigns.editor.element.text.pushUp"))
-            .buttonColor(UiColor.LIGHT_GRAY)
-            .growWidth()
-            .onClick(event -> {
-                context.roadSign().pushElementUp(id);
-            }));
-
-        // Push down button
-        add(button(t("↓", "clicksigns.editor.element.text.pushDown"))
-            .buttonColor(UiColor.LIGHT_GRAY)
-            .growWidth()
-            .onClick(event -> {
-                context.roadSign().pushElementDown(id);
-            }));
 
         // Delete button
         add(button(t("🗑", "clicksigns.editor.element.other.removeElement"))

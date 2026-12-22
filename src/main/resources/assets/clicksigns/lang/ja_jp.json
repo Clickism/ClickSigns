@@ -76,8 +76,8 @@
   "clicksigns.editor.element.text.formatting.italic": "斜体",
   "clicksigns.editor.element.text.formatting.underline": "下線",
   "clicksigns.editor.element.text.formatting.strikethrough": "打消し線",
-  "clicksigns.editor.element.text.pushUp": "要素を上げる",
-  "clicksigns.editor.element.text.pushDown": "要素を下げる",
+  "clicksigns.editor.element.text.pushUp": "上げる",
+  "clicksigns.editor.element.text.pushDown": "下げる",
 
   "clicksigns.editor.element.plate.matchSignTextures": "看板のテクスチャを合わせる",
   "clicksigns.editor.element.plate.textures": "プレートのテクスチャ",
@@ -91,6 +91,7 @@
   "clicksigns.editor.element.symbol.scale.unlink": "解除",
 
   "clicksigns.editor.element.general.alignment": "配置",
+  "clicksigns.editor.element.layer.header": "レイヤー",
   "clicksigns.editor.element.other.header": "その他",
   "clicksigns.editor.element.other.removeElement": "要素を削除",
 
