@@ -3,8 +3,8 @@ package de.clickism.clicksigns;
 import de.clickism.clicksigns.platform.Platform;
 import de.clickism.clicksigns.render.SignLayoutCache;
 import de.clickism.clicksigns.sign.reload.sign.*;
+import de.clickism.clicksigns.sign.reload.texture.TexturePresetsListener;
 import de.clickism.clicksigns.sign.reload.texture.TextureReloadListener;
-import de.clickism.clicksigns.sign.reload.texture.TextureVariantsListener;
 import de.clickism.clicksigns.sign.template.LocalTemplateManager;
 import de.clickism.clicksigns.sign.texture.source.TextureCache;
 import de.clickism.configured.LoadPolicy;
@@ -33,7 +33,7 @@ public class ClickSignsClient {
             SignLayoutCache.clear(); // Clear cached element layouts (font/texture sizes may change)
         });
         Platform.get().addReloadListener(new PackListener());
-        Platform.get().addReloadListener(new TextureVariantsListener());
+        Platform.get().addReloadListener(new TexturePresetsListener());
         Platform.get().addReloadListener(new TextureReloadListener());
         Platform.get().addReloadListener(new TemplateListener());
     }

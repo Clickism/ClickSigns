@@ -1,6 +1,14 @@
 {
+  "inherit": true,
   "default": {
-    "preferredBack": "self",
-    "variantsFrom": "clicksigns:signs/tilesets/transit_colors_light"
+    "preset": "clicksigns:signs/tilesets/transit_colors_light",
+    "processors": [
+      {
+        "type": "tiler",
+        "insets": {
+          "uniform": 3
+        }
+      }
+    ]
   }
 }

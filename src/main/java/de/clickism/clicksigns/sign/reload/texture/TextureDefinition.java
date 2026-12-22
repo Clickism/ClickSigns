@@ -1,9 +1,7 @@
 package de.clickism.clicksigns.sign.reload.texture;
 
-import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.annotations.SerializedName;
-import de.clickism.clicksigns.serialization.JsonTagImpl;
 import de.clickism.clicksigns.sign.reload.sign.ColorDefinition;
 import de.clickism.clicksigns.sign.texture.source.TextureProcessor;
 import de.clickism.clicksigns.util.Scale;
@@ -15,28 +13,30 @@ import java.util.LinkedHashMap;
 import java.util.List;
 
 /**
- * Unified JSON definition for a defined texture (tileset, static texture, or symbol).
+ * Unified JSON definition for a texture (tileset, static texture, or symbol), category default,
+ * variant entry, or reusable {@code .preset.json}.
  *
  * @param image         optional raw PNG resource location (uses image only, inherits no processors/metadata)
- * @param extendsId     optional identifier of another defined texture to extend (inherits base, processors, colors, scale)
+ * @param extendsId     optional identifier of another defined texture to extend
+ * @param preset        optional identifier of a {@code .preset.json} file to merge underneath this definition
  * @param processors    optional list of texture processors to apply
  * @param colors        optional color definitions for sign textures
  * @param preferredBack optional preferred back texture for sign textures ({@code "self"} or a texture ID)
  * @param defaultScale  optional default scale for symbols
  * @param variants      optional inline variants to expand from this definition
- * @param variantsFrom  optional identifier of an external {@code .variants.json} file to load variants from
- * @param variantId     optional ID pattern for generated variants (default {@code "{base}_{variant}"}; supports {@code {base}}, {@code {dir}}, {@code {variant}})
+ * @param variantId     optional ID pattern for generated variants (default {@code "{base}_{variant}"};
+ *                      supports {@code {base}}, {@code {dir}}, {@code {variant}})
  */
 public record TextureDefinition(
     @Nullable Identifier image,
     @SerializedName("extends")
     @Nullable Identifier extendsId,
-    @Nullable JsonArray processors,
+    @Nullable Identifier preset,
+    @Nullable List<TextureProcessor> processors,
     @Nullable ColorDefinition colors,
     @Nullable String preferredBack,
     @Nullable JsonElement defaultScale,
     @Nullable LinkedHashMap<String, TextureDefinition> variants,
-    @Nullable Identifier variantsFrom,
     @Nullable String variantId
 ) {
     /**
@@ -45,30 +45,6 @@ public record TextureDefinition(
     public static final TextureDefinition EMPTY = new TextureDefinition(
         null, null, null, null, null, null, null, null, null
     );
-
-    /**
-     * Returns whether this definition declares inline or external variants.
-     */
-    public boolean hasVariants() {
-        return variantsFrom != null || (variants != null && !variants.isEmpty());
-    }
-
-    /**
-     * Parses all {@link TextureProcessor}s declared by this definition.
-     *
-     * @return the parsed list of texture processors
-     */
-    public List<TextureProcessor> readProcessors() {
-        if (processors == null) {
-            return List.of();
-        }
-        List<TextureProcessor> result = new ArrayList<>(processors.size());
-        for (var element : processors) {
-            var processor = TextureProcessor.codec().readTagOrThrow(new JsonTagImpl(element.getAsJsonObject()));
-            result.add(processor);
-        }
-        return result;
-    }
 
     /**
      * Parses the optional {@code defaultScale} field, supporting either a single number
@@ -85,61 +61,159 @@ public record TextureDefinition(
         }
         if (defaultScale.isJsonObject()) {
             var obj = defaultScale.getAsJsonObject();
-            float x = obj.has("x") ? obj.get("x").getAsFloat() : 1.0f;
-            float y = obj.has("y") ? obj.get("y").getAsFloat() : 1.0f;
+            float x = obj.has("x")
+                ? obj.get("x").getAsFloat()
+                : 1.0f;
+            float y = obj.has("y")
+                ? obj.get("y").getAsFloat()
+                : 1.0f;
             return new Scale(x, y);
         }
         throw new IllegalArgumentException("Invalid defaultScale: " + defaultScale);
     }
 
     /**
-     * Merges this definition with another definition, with this definition taking precedence.
-     * <p>
-     * The merge is performed field-by-field, with non-null fields from this definition overriding those from the other definition.
-     * @param other the other definition to merge with
-     * @return a new {@link TextureDefinition} representing the merged result
+     * Returns whether this definition declares any variants to expand.
      */
-    public TextureDefinition merge(@Nullable TextureDefinition other) {
-        if (other == null) {
+    public boolean hasVariants() {
+        return variants != null && !variants.isEmpty();
+    }
+
+    /**
+     * Returns whether this definition specifies its own {@code image} or {@code extends} source.
+     */
+    public boolean hasOwnSource() {
+        return image != null || extendsId != null;
+    }
+
+    /**
+     * Returns a copy of this definition with {@code image} set to the given location.
+     */
+    public TextureDefinition withImage(@Nullable Identifier image) {
+        return new TextureDefinition(
+            image, extendsId, preset, processors, colors, preferredBack, defaultScale, variants, variantId
+        );
+    }
+
+    /**
+     * Returns a copy of this definition with {@code preset} cleared (after the preset has been applied).
+     */
+    public TextureDefinition withoutPreset() {
+        if (preset == null) {
+            return this;
+        }
+        return new TextureDefinition(
+            image, extendsId, null, processors, colors, preferredBack, defaultScale, variants, variantId
+        );
+    }
+
+    /**
+     * Returns a copy of this definition with {@code extendsId} cleared (used when applying {@link #extendFrom}).
+     */
+    public TextureDefinition withoutExtends() {
+        if (extendsId == null) {
+            return this;
+        }
+        return new TextureDefinition(
+            image, null, preset, processors, colors, preferredBack, defaultScale, variants, variantId
+        );
+    }
+
+    /**
+     * Layers this definition on top of {@code defaults} (override semantics).
+     * <p>
+     * Non-null scalar and list fields from this definition override those from {@code defaults}.
+     * Map fields ({@code colors} and {@code variants}) are merged key-by-key, with this definition
+     * taking precedence on colliding keys.
+     *
+     * @param defaults fallback definition to merge underneath, or {@code null}
+     * @return a new {@link TextureDefinition} combining both
+     */
+    public TextureDefinition withDefaults(@Nullable TextureDefinition defaults) {
+        if (defaults == null) {
             return this;
         }
         return new TextureDefinition(
             image != null
                 ? image
-                : other.image,
+                : defaults.image,
             extendsId != null
                 ? extendsId
-                : other.extendsId,
+                : defaults.extendsId,
+            preset != null
+                ? preset
+                : defaults.preset,
             processors != null
                 ? processors
-                : other.processors,
-            mergeColors(other.colors, colors),
+                : defaults.processors,
+            mergeColors(defaults.colors, colors),
             preferredBack != null
                 ? preferredBack
-                : other.preferredBack,
+                : defaults.preferredBack,
             defaultScale != null
                 ? defaultScale
-                : other.defaultScale,
-            variants != null
-                ? variants
-                : other.variants,
-            variantsFrom != null
-                ? variantsFrom
-                : other.variantsFrom,
+                : defaults.defaultScale,
+            mergeVariants(defaults.variants, variants),
             variantId != null
                 ? variantId
-                : other.variantId
+                : defaults.variantId
         );
     }
 
     /**
-     * Merges two optional {@link ColorDefinition}s key-by-key, with {@code override} taking precedence.
+     * Derives this definition from a {@code parent} definition (derivation semantics).
+     * <p>
+     * Used uniformly for both {@code "extends"} resolution and variant expansion.
      *
-     * @param base     base color definitions, or {@code null}
-     * @param override overriding color definitions, or {@code null}
-     * @return merged color definitions, or {@code null} if both inputs are {@code null}
+     * @param parent the base/parent definition to derive from
+     * @return a flat derived {@link TextureDefinition} without preset/variant metadata
      */
-    public static @Nullable ColorDefinition mergeColors(
+    public TextureDefinition extendFrom(TextureDefinition parent) {
+        if (image != null && extendsId != null) {
+            throw new IllegalArgumentException("Texture definition cannot specify both \"image\" and \"extends\".");
+        }
+        boolean ownSource = hasOwnSource();
+        return new TextureDefinition(
+            ownSource
+                ? image
+                : parent.image,
+            ownSource
+                ? extendsId
+                : parent.extendsId,
+            null,
+            // Concat processors if no source override
+            ownSource
+                ? processors
+                : concatProcessors(parent.processors, processors),
+            mergeColors(parent.colors, colors),
+            preferredBack != null
+                ? preferredBack
+                : parent.preferredBack,
+            defaultScale != null
+                ? defaultScale
+                : parent.defaultScale,
+            null,
+            null
+        );
+    }
+
+    private static @Nullable List<TextureProcessor> concatProcessors(
+        @Nullable List<TextureProcessor> first,
+        @Nullable List<TextureProcessor> second
+    ) {
+        if (first == null || first.isEmpty()) {
+            return second;
+        }
+        if (second == null || second.isEmpty()) {
+            return first;
+        }
+        var combined = new ArrayList<TextureProcessor>(first.size() + second.size());
+        combined.addAll(first);
+        combined.addAll(second);
+        return combined;
+    }
+
+    private static @Nullable ColorDefinition mergeColors(
         @Nullable ColorDefinition base,
         @Nullable ColorDefinition override
     ) {
@@ -147,6 +221,23 @@ public record TextureDefinition(
             return null;
         }
         var merged = new ColorDefinition();
+        if (base != null) {
+            merged.putAll(base);
+        }
+        if (override != null) {
+            merged.putAll(override);
+        }
+        return merged;
+    }
+
+    private static @Nullable LinkedHashMap<String, TextureDefinition> mergeVariants(
+        @Nullable LinkedHashMap<String, TextureDefinition> base,
+        @Nullable LinkedHashMap<String, TextureDefinition> override
+    ) {
+        if (base == null && override == null) {
+            return null;
+        }
+        var merged = new LinkedHashMap<String, TextureDefinition>();
         if (base != null) {
             merged.putAll(base);
         }

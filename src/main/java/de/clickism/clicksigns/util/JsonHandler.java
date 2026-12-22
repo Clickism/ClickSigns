@@ -4,6 +4,7 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
 import de.clickism.clicksigns.ClickSigns;
+import de.clickism.clicksigns.sign.texture.source.TextureProcessor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
@@ -19,6 +20,7 @@ public interface JsonHandler {
     Gson GSON = new GsonBuilder()
         .registerTypeAdapter(Identifier.class, new NamespaceAndPathTypeAdapter())
         .registerTypeAdapter(Component.class, new ComponentTypeAdapter())
+        .registerTypeAdapter(TextureProcessor.class, TextureProcessor.codec().asTypeAdapter())
         .setPrettyPrinting()
         .create();
 

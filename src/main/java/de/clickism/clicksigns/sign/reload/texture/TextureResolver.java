@@ -4,7 +4,6 @@ import de.clickism.clicksigns.ClickSigns;
 import de.clickism.clicksigns.sign.DefinedTexture;
 import de.clickism.clicksigns.sign.SignTexture;
 import de.clickism.clicksigns.sign.Symbol;
-import de.clickism.clicksigns.sign.color.ColorResolver;
 import de.clickism.clicksigns.sign.texture.TextureType;
 import de.clickism.clicksigns.sign.texture.source.TextureProcessor;
 import de.clickism.clicksigns.sign.texture.source.TextureSource;
@@ -16,12 +15,13 @@ import org.jetbrains.annotations.Nullable;
 import java.util.*;
 
 /**
- * Turns {@link PendingTexture}s into {@link DefinedTexture}s by resolving {@code "extends"} chains
- * and checking that tilesets have a tiler.
+ * Resolves {@code "extends"} chains into flat {@link TextureDefinition}s
+ * via {@link TextureDefinition#extendFrom(TextureDefinition)}, validates tilesets, and builds
+ * the final {@link DefinedTexture}s.
  */
 final class TextureResolver {
     private final Map<Identifier, PendingTexture> pending;
-    private final Map<Identifier, DefinedTexture> resolved = new LinkedHashMap<>();
+    private final Map<Identifier, TextureDefinition> resolvedDefs = new LinkedHashMap<>();
     /**
      * Currently resolving IDs, used to catch cycles (A -> B -> A)
      */
@@ -40,18 +40,27 @@ final class TextureResolver {
      */
     static Collection<DefinedTexture> resolveAll(Map<Identifier, PendingTexture> pending) {
         var resolver = new TextureResolver(pending);
-        for (var id : pending.keySet()) {
-            resolver.resolve(id);
+        List<DefinedTexture> textures = new ArrayList<>(pending.size());
+        for (var entry : pending.values()) {
+            var resolved = resolver.resolveDefinition(entry.identifier());
+            if (resolved == null) {
+                continue;
+            }
+            try {
+                textures.add(buildTexture(entry, resolved));
+            } catch (Exception e) {
+                ClickSigns.LOGGER.error("Failed to build texture {}: {}", entry.identifier(), e.getMessage());
+            }
         }
-        return resolver.resolved.values();
+        return textures;
     }
 
     /**
-     * Resolves one texture by ID (recursively resolving its parent first if it uses {@code "extends"}).
+     * Resolves one texture's {@link TextureDefinition} by recursively resolving its {@code "extends"} parent first.
      */
-    private @Nullable DefinedTexture resolve(Identifier id) {
-        if (resolved.containsKey(id)) {
-            return resolved.get(id);
+    private @Nullable TextureDefinition resolveDefinition(Identifier id) {
+        if (resolvedDefs.containsKey(id)) {
+            return resolvedDefs.get(id);
         }
         if (failed.contains(id)) {
             return null;
@@ -67,15 +76,22 @@ final class TextureResolver {
             if (entry == null) {
                 throw new IllegalArgumentException("Unknown pending texture: " + id);
             }
-            var texture = entry.extendsId() != null
-                ? resolveExtended(entry)
-                : buildTexture(entry, entry.image(), entry.processors(), null, null, Scale.ONE);
-            if (texture == null) {
-                failed.add(id);
-                return null;
+            var definition = entry.definition();
+            if (definition.extendsId() != null) {
+                var parentId = definition.extendsId();
+                if (!pending.containsKey(parentId)) {
+                    throw new IllegalArgumentException("Cannot extend unknown defined texture: " + parentId);
+                }
+                var parentDef = resolveDefinition(parentId);
+                if (parentDef == null) {
+                    failed.add(id);
+                    return null;
+                }
+                // Clear extendsId so extendFrom derives from parentDef instead of treating it as a fresh source
+                definition = definition.withoutExtends().extendFrom(parentDef);
             }
-            resolved.put(id, texture);
-            return texture;
+            resolvedDefs.put(id, definition);
+            return definition;
         } catch (Exception e) {
             ClickSigns.LOGGER.error("Failed to resolve texture {}: {}", id, e.getMessage());
             failed.add(id);
@@ -86,58 +102,10 @@ final class TextureResolver {
     }
 
     /**
-     * Resolves a texture that extends another one, copying the parent's image, processors, colors, and scale.
+     * Validates a fully resolved definition and constructs its final {@link SignTexture} or {@link Symbol}.
      */
-    private @Nullable DefinedTexture resolveExtended(PendingTexture entry) {
-        var parentId = entry.extendsId();
-        if (!pending.containsKey(parentId)) {
-            throw new IllegalArgumentException("Cannot extend unknown defined texture: " + parentId);
-        }
-        var parent = resolve(parentId);
-        if (parent == null) {
-            return null;
-        }
-
-        // Parent processors go first, then this texture's own processors
-        List<TextureProcessor> processors = new ArrayList<>(parent.textureSource().processors());
-        processors.addAll(entry.processors());
-
-        var inheritedColors = parent instanceof SignTexture sign ? sign.colorResolver() : null;
-        var inheritedPreferredBack = parent instanceof SignTexture sign && sign.preferredBackId() != null
-            ? (sign.preferredBackId().equals(sign.identifier()) ? entry.identifier() : sign.preferredBackId())
-            : null;
-        var inheritedScale = parent instanceof Symbol symbol ? symbol.defaultScale() : Scale.ONE;
-
-        return buildTexture(
-            entry,
-            parent.textureSource().base(),
-            processors,
-            inheritedColors,
-            inheritedPreferredBack,
-            inheritedScale
-        );
-    }
-
-    /**
-     * Validates and creates the final {@link SignTexture} or {@link Symbol}.
-     */
-    private DefinedTexture buildTexture(
-        PendingTexture entry,
-        Identifier baseImage,
-        List<TextureProcessor> processors,
-        @Nullable ColorResolver inheritedColors,
-        @Nullable Identifier inheritedPreferredBack,
-        Scale inheritedScale
-    ) {
-        var colorResolver = entry.colors() != null
-            ? entry.colors().toColorResolver(inheritedColors)
-            : inheritedColors;
-        var preferredBackId = resolvePreferredBackId(entry, inheritedPreferredBack);
-        Scale defaultScale = entry.defaultScale() != null
-            ? entry.defaultScale()
-            : inheritedScale;
-
-        // Tilesets need at least one Tiler (own or inherited)
+    private static DefinedTexture buildTexture(PendingTexture entry, TextureDefinition definition) {
+        List<TextureProcessor> processors = definition.processors() != null ? definition.processors() : List.of();
         if (entry.type() == TextureType.TILESET
             && processors.stream().noneMatch(Tiler.class::isInstance)) {
             throw new IllegalArgumentException(
@@ -145,23 +113,28 @@ final class TextureResolver {
             );
         }
 
-        var source = TextureSource.of(baseImage, processors, entry.identifier());
-        return entry.type() == TextureType.SYMBOL
-            ? new Symbol(entry.identifier(), source, defaultScale, entry.categoryId())
-            : new SignTexture(entry.identifier(), entry.type(), source, colorResolver, preferredBackId, entry.categoryId());
+        var source = TextureSource.of(definition.image(), processors, entry.identifier());
+        if (entry.type() == TextureType.SYMBOL) {
+            var parsedScale = definition.readDefaultScale();
+            var defaultScale = parsedScale != null ? parsedScale : Scale.ONE;
+            return new Symbol(entry.identifier(), source, defaultScale, entry.categoryId());
+        }
+
+        var colorResolver = definition.colors() != null ? definition.colors().toColorResolver() : null;
+        var preferredBackId = resolvePreferredBackId(entry.identifier(), definition.preferredBack());
+        return new SignTexture(entry.identifier(), entry.type(), source, colorResolver, preferredBackId, entry.categoryId());
     }
 
-    private @Nullable Identifier resolvePreferredBackId(PendingTexture entry, @Nullable Identifier inherited) {
-        var raw = entry.preferredBack();
+    private static @Nullable Identifier resolvePreferredBackId(Identifier textureId, @Nullable String raw) {
         if (raw == null) {
-            return inherited;
+            return null;
         }
         if ("self".equals(raw)) {
-            return entry.identifier();
+            return textureId;
         }
         var id = Identifier.tryParse(raw);
         if (id == null) {
-            throw new IllegalArgumentException("Invalid preferredBack value \"" + raw + "\" in " + entry.identifier());
+            throw new IllegalArgumentException("Invalid preferredBack value \"" + raw + "\" in " + textureId);
         }
         return id;
     }

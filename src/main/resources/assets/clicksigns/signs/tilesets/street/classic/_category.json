@@ -1,7 +1,4 @@
 {
-  "default": {
-    "variantId": "{dir}/{variant}",
-    "variantsFrom": "clicksigns:signs/tilesets/base_colors"
-  },
+  "inherit": true,
   "priority": -1
 }

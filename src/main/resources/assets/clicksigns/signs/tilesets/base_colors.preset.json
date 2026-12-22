@@ -1,12 +1,4 @@
 {
-  "processors": [
-    {
-      "type": "tiler",
-      "insets": {
-        "uniform": 4
-      }
-    }
-  ],
   "colors": {
     "foreground": "white"
   },

@@ -1,0 +1,11 @@
+{
+  "preset": "clicksigns:signs/tilesets/base_colors",
+  "processors": [
+    {
+      "type": "tiler",
+      "insets": {
+        "uniform": 4
+      }
+    }
+  ]
+}

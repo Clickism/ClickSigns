@@ -3,12 +3,13 @@ package de.clickism.clicksigns.sign.reload.sign;
 import de.clickism.clicksigns.sign.color.ColorResolver;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 
 /**
  * Represents a color definition that maps color names to their corresponding color values.
+ * Uses {@link LinkedHashMap} to preserve declaration order when colors reference earlier definitions.
  */
-public class ColorDefinition extends HashMap<String, String> {
+public class ColorDefinition extends LinkedHashMap<String, String> {
     /**
      * Converts this color definition to a ColorResolver.
      *

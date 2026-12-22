@@ -1,22 +1,14 @@
 {
-  "processors": [
-    {
-      "type": "tiler",
-      "insets": {
-        "uniform": 3
-      }
-    }
-  ],
   "colors": {
-    "foreground": "black"
+    "foreground": "white"
   },
   "variants": {
-    "black": {},
+    "white": {},
     "green": {
       "processors": [
         {
           "type": "replaceColor",
-          "from": "black",
+          "from": "white",
           "to": "green"
         }
       ]
@@ -25,7 +17,7 @@
       "processors": [
         {
           "type": "replaceColor",
-          "from": "black",
+          "from": "white",
           "to": "blue"
         }
       ]
@@ -34,7 +26,7 @@
       "processors": [
         {
           "type": "replaceColor",
-          "from": "black",
+          "from": "white",
           "to": "yellow"
         }
       ]
@@ -43,7 +35,7 @@
       "processors": [
         {
           "type": "replaceColor",
-          "from": "black",
+          "from": "white",
           "to": "brown"
         }
       ]
@@ -52,17 +44,8 @@
       "processors": [
         {
           "type": "replaceColor",
-          "from": "black",
+          "from": "white",
           "to": "red"
-        }
-      ]
-    },
-    "gray": {
-      "processors": [
-        {
-          "type": "replaceColor",
-          "from": "black",
-          "to": "gray"
         }
       ]
     }

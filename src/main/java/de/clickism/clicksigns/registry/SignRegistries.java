@@ -2,7 +2,7 @@ package de.clickism.clicksigns.registry;
 
 import de.clickism.clicksigns.sign.DefinedTexture;
 import de.clickism.clicksigns.sign.reload.SignReloadListener;
-import de.clickism.clicksigns.sign.reload.texture.TextureVariantSet;
+import de.clickism.clicksigns.sign.reload.texture.TexturePreset;
 import de.clickism.clicksigns.sign.template.Pack;
 import de.clickism.clicksigns.sign.template.Template;
 import net.minecraft.resources.Identifier;
@@ -30,9 +30,9 @@ public class SignRegistries {
         }
     };
     /**
-     * Registry for external texture variant files ({@code .variants.json}).
+     * Registry for reusable texture presets ({@code .preset.json}).
      */
-    public static final Registry<TextureVariantSet> TEXTURE_VARIANTS = new Registry<>();
+    public static final Registry<TexturePreset> TEXTURE_PRESETS = new Registry<>();
     /**
      * Registry for templates.
      */

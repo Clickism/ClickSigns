@@ -1,4 +1,12 @@
 {
   "variantId": "{dir}/{variant}_underline",
-  "variantsFrom": "clicksigns:signs/tilesets/transit_colors_dark"
+  "preset": "clicksigns:signs/tilesets/transit_colors_dark",
+  "processors": [
+    {
+      "type": "tiler",
+      "insets": {
+        "uniform": 3
+      }
+    }
+  ]
 }

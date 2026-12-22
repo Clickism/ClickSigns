@@ -17,12 +17,21 @@ import static de.clickism.clicksigns.sign.reload.SignReloadListener.*;
 
 /**
  * Reload listener for all textures (tilesets, static textures, and symbols).
- * Loads categories and files from all texture folders, resolves {@code "extends"} chains,
- * and registers everything in {@link SignRegistries#TEXTURES}.
+ * <p>
+ * Runs in three explicit passes (after {@link TexturePresetsListener} has loaded all presets):
+ * <ol>
+ *     <li><b>Load &amp; apply defaults:</b> load categories (with presets and {@code "inherit": true}),
+ *     pair PNGs with {@code .json} files, and layer presets and category defaults underneath each entry.</li>
+ *     <li><b>Expand variants:</b> flatten any definition with {@code "variants"} into individual entries
+ *     derived from the base via {@link TextureDefinition#extendFrom(TextureDefinition)}.</li>
+ *     <li><b>Resolve &amp; register:</b> resolve {@code "extends"} chains across all folders and register
+ *     the resulting {@link de.clickism.clicksigns.sign.DefinedTexture}s in {@link SignRegistries#TEXTURES}.</li>
+ * </ol>
  */
 public class TextureReloadListener implements SignReloadListener {
     private static final String JSON_EXTENSION = ".json";
     private static final String PNG_EXTENSION = ".png";
+    private static final String DEFAULT_VARIANT_ID_PATTERN = "{base}_{variant}";
 
     private static final List<TextureDirectory> DIRECTORIES = List.of(
         new TextureDirectory("tilesets", TextureType.TILESET),
@@ -34,22 +43,27 @@ public class TextureReloadListener implements SignReloadListener {
     public void onReload(ResourceManager manager) {
         SignRegistries.TEXTURES.clear();
 
-        // Load all folders first so "extends" can reference textures from other folders too
-        Map<Identifier, PendingTexture> pending = new LinkedHashMap<>();
+        // Pass 1: Load categories, PNGs, and JSONs across all folders with presets & defaults applied
+        Map<Identifier, PendingTexture> rawEntries = new LinkedHashMap<>();
         for (var dir : DIRECTORIES) {
-            loadDirectory(manager, dir, pending);
+            loadDirectory(manager, dir, rawEntries);
         }
 
-        TextureResolver.resolveAll(pending).forEach(SignRegistries.TEXTURES::register);
+        // Pass 2: Flatten variants into individual pending entries
+        Map<Identifier, PendingTexture> flattened = expandVariants(rawEntries);
+
+        // Pass 3: Resolve "extends" chains and register final textures
+        TextureResolver.resolveAll(flattened).forEach(SignRegistries.TEXTURES::register);
     }
 
     /**
-     * Loads categories, PNGs, and JSON files from one texture folder into {@code pending}.
+     * Pass 1 (per directory): loads categories, pairs PNGs with JSONs, applies presets and category defaults,
+     * and collects raw entries into {@code out}.
      */
     private void loadDirectory(
         ResourceManager manager,
         TextureDirectory dir,
-        Map<Identifier, PendingTexture> pending
+        Map<Identifier, PendingTexture> out
     ) {
         var categories = loadCategories(manager, dir.subDirectory());
         var definitions = loadDefinitions(manager, dir, categories);
@@ -59,20 +73,20 @@ public class TextureReloadListener implements SignReloadListener {
             var baseId = stripExtension(location, PNG_EXTENSION);
             var definitionFile = definitions.remove(baseId);
             var category = findCategory(categories, location);
-            var categoryId = category != null ? category.id() : null;
-            var defaultDefinition = category != null ? category.defaultDefinition() : null;
-
-            var definition = applyCategoryDefault(definitionFile, defaultDefinition);
-            PendingTexture.addTo(pending, baseId, location, dir.type(), categoryId, definition);
+            var resolved = buildEntryDefinition(baseId, location, definitionFile, category);
+            out.put(baseId, new PendingTexture(baseId, dir.type(), category != null
+                ? category.id()
+                : null, resolved));
         });
 
-        // Any JSON files left over have no matching PNG (standalone definitions)
+        // Remaining JSON files have no matching PNG (standalone definitions)
         definitions.forEach((id, file) -> {
             try {
-                var defaultDefinition = file.category() != null ? file.category().defaultDefinition() : null;
-                var categoryId = file.category() != null ? file.category().id() : null;
-                var definition = applyCategoryDefault(file, defaultDefinition);
-                PendingTexture.addTo(pending, id, null, dir.type(), categoryId, definition);
+                var category = file.category();
+                var resolved = buildEntryDefinition(id, null, file, category);
+                out.put(id, new PendingTexture(id, dir.type(), category != null
+                    ? category.id()
+                    : null, resolved));
             } catch (Exception e) {
                 ClickSigns.LOGGER.error(
                     "Error occurred while processing texture definition {}: {}",
@@ -83,8 +97,135 @@ public class TextureReloadListener implements SignReloadListener {
     }
 
     /**
+     * Applies a file's preset, merges its category default (unless it uses {@code "extends"}),
+     * and attaches the paired PNG as {@code image} when no explicit source is declared.
+     */
+    private static TextureDefinition buildEntryDefinition(
+        Identifier id,
+        @Nullable Identifier pairedPng,
+        @Nullable DefinitionFile file,
+        @Nullable LoadedCategory category
+    ) {
+        var categoryDefault = category != null
+            ? category.defaultDefinition()
+            : null;
+        var def = file != null
+            ? applyPreset(file.definition(), id)
+            : TextureDefinition.EMPTY;
+
+        // Skip category defaults when extending another texture, since the parent carries its own defaults
+        if (def.extendsId() == null) {
+            def = def.withDefaults(categoryDefault);
+        }
+        if (!def.hasOwnSource() && pairedPng != null) {
+            def = def.withImage(pairedPng);
+        }
+        return def;
+    }
+
+    /**
+     * Expands every entry that declares {@code "variants"} into individual pending entries
+     * derived from the base definition, and validates non-variant entries.
+     */
+    private static Map<Identifier, PendingTexture> expandVariants(Map<Identifier, PendingTexture> rawEntries) {
+        Map<Identifier, PendingTexture> flattened = new LinkedHashMap<>();
+
+        for (var entry : rawEntries.values()) {
+            var baseDef = entry.definition();
+            if (!baseDef.hasVariants()) {
+                try {
+                    validateSource(entry.identifier(), baseDef);
+                    flattened.put(entry.identifier(), entry);
+                } catch (Exception e) {
+                    ClickSigns.LOGGER.error(
+                        "Error occurred while processing texture {}: {}",
+                        entry.identifier(), e.getMessage()
+                    );
+                }
+                continue;
+            }
+
+            if (baseDef.image() != null && baseDef.extendsId() != null) {
+                ClickSigns.LOGGER.error(
+                    "Texture definition {} cannot specify both \"image\" and \"extends\".",
+                    entry.identifier()
+                );
+                continue;
+            }
+
+            var baseId = entry.identifier();
+            var idPattern = baseDef.variantId() != null
+                ? baseDef.variantId()
+                : DEFAULT_VARIANT_ID_PATTERN;
+            var directory = stripFileName(baseId.getPath());
+
+            for (var variantEntry : baseDef.variants().entrySet()) {
+                var variantName = variantEntry.getKey();
+                var variantPath = idPattern
+                    .replace("{base}", baseId.getPath())
+                    .replace("{dir}", directory)
+                    .replace("{variant}", variantName);
+                var variantId = Identifier.tryBuild(baseId.getNamespace(), variantPath);
+                if (variantId == null) {
+                    ClickSigns.LOGGER.error("Invalid variant name \"{}\" for texture {}; skipping.", variantName, baseId);
+                    continue;
+                }
+
+                try {
+                    var rawVariant = variantEntry.getValue() != null
+                        ? variantEntry.getValue()
+                        : TextureDefinition.EMPTY;
+                    var variantDef = applyPreset(rawVariant, variantId);
+                    if (variantDef.hasVariants()) {
+                        throw new IllegalArgumentException("Nested \"variants\" are not supported.");
+                    }
+                    var derived = variantDef.extendFrom(baseDef);
+                    if (!derived.hasOwnSource()) {
+                        throw new IllegalArgumentException(
+                            "Variant " + variantId + " has no \"image\" or \"extends\" on itself or its base definition."
+                        );
+                    }
+                    flattened.put(variantId, new PendingTexture(variantId, entry.type(), entry.categoryId(), derived));
+                } catch (Exception e) {
+                    ClickSigns.LOGGER.error("Error occurred while processing variant {}: {}", variantId, e.getMessage());
+                }
+            }
+        }
+        return flattened;
+    }
+
+    private static void validateSource(Identifier id, TextureDefinition definition) {
+        if (definition.image() != null && definition.extendsId() != null) {
+            throw new IllegalArgumentException(
+                "Texture definition " + id + " cannot specify both \"image\" and \"extends\"."
+            );
+        }
+        if (!definition.hasOwnSource()) {
+            throw new IllegalArgumentException(
+                "Standalone texture definition " + id + " must specify either \"image\" or \"extends\"."
+            );
+        }
+    }
+
+    /**
+     * Merges a referenced {@code .preset.json} underneath {@code definition} if {@code "preset"} is set.
+     */
+    private static TextureDefinition applyPreset(TextureDefinition definition, Identifier sourceId) {
+        if (definition.preset() == null) {
+            return definition;
+        }
+        var lookupId = stripExtension(definition.preset(), TexturePresetsListener.EXTENSION);
+        var preset = SignRegistries.TEXTURE_PRESETS.get(lookupId);
+        if (preset == null) {
+            ClickSigns.LOGGER.error("Unknown preset \"{}\" referenced by {}", definition.preset(), sourceId);
+            return definition.withoutPreset();
+        }
+        return definition.withDefaults(preset.definition()).withoutPreset();
+    }
+
+    /**
      * Loads all texture JSON files in a folder, keyed by their ID without extension
-     * so we can match them to PNGs with the same name.
+     * so they can be matched to PNGs with the same name.
      */
     private Map<Identifier, DefinitionFile> loadDefinitions(
         ResourceManager manager,
@@ -97,15 +238,19 @@ public class TextureReloadListener implements SignReloadListener {
         manager.listResources(
             fromRoot(dir.subDirectory()),
             id -> id.getPath().endsWith(JSON_EXTENSION)
-                && !isCategoryPath(id.getPath())
-                && !TextureVariantsListener.isVariantsPath(id.getPath())
+                  && !isCategoryPath(id.getPath())
+                  && !TexturePresetsListener.isPresetPath(id.getPath())
         ).forEach((location, resource) -> {
             try {
                 // Check legacy suffix first since ".tileset.json" also ends with ".json"
                 var isLegacy = location.getPath().endsWith(legacyExtension);
-                var baseId = stripExtension(location, isLegacy ? legacyExtension : JSON_EXTENSION);
+                var baseId = stripExtension(location, isLegacy
+                    ? legacyExtension
+                    : JSON_EXTENSION);
                 var json = fromJsonOrThrow(resource, JsonObject.class, location);
-                var normalized = LegacyTextureCompat.normalizeDefinition(json != null ? json : new JsonObject(), isLegacy);
+                var normalized = LegacyTextureCompat.normalizeDefinition(json != null
+                    ? json
+                    : new JsonObject(), isLegacy);
                 var definition = fromJsonOrThrow(normalized, TextureDefinition.class, location);
                 if (definition == null) {
                     definition = TextureDefinition.EMPTY;
@@ -131,7 +276,8 @@ public class TextureReloadListener implements SignReloadListener {
     }
 
     /**
-     * Loads and registers all {@code _category.json} files in the given folder.
+     * Loads and registers all {@code _category.json} files in the given folder,
+     * resolving each category's preset and optional {@code "inherit": true} chain.
      */
     private Map<Identifier, LoadedCategory> loadCategories(ResourceManager manager, String subDirectory) {
         Map<Identifier, CategoryJson> rawCategories = new LinkedHashMap<>();
@@ -155,8 +301,8 @@ public class TextureReloadListener implements SignReloadListener {
     }
 
     /**
-     * Resolves a category's effective default definition, inheriting from its parent category
-     * when {@code "inherit": true} is set.
+     * Resolves a category's effective default definition by expanding its preset first,
+     * then inheriting from its parent category when {@code "inherit": true} is set.
      */
     private static LoadedCategory resolveCategory(
         Identifier categoryId,
@@ -168,38 +314,24 @@ public class TextureReloadListener implements SignReloadListener {
             return existing;
         }
         var category = rawCategories.get(categoryId);
-        var defaultDefinition = category.defaultDefinition();
+        var defaultDef = category.defaultDefinition() != null
+            ? applyPreset(category.defaultDefinition(), categoryId)
+            : null;
         if (category.inherit()) {
             var registered = SignRegistries.TEXTURES.getCategoryOrNull(categoryId);
-            var parent = registered != null ? registered.parent() : null;
+            var parent = registered != null
+                ? registered.parent()
+                : null;
             if (parent != null && rawCategories.containsKey(parent.identifier())) {
                 var parentDefault = resolveCategory(parent.identifier(), rawCategories, resolved).defaultDefinition();
-                defaultDefinition = defaultDefinition != null
-                    ? defaultDefinition.merge(parentDefault)
+                defaultDef = defaultDef != null
+                    ? defaultDef.withDefaults(parentDefault)
                     : parentDefault;
             }
         }
-        var loaded = new LoadedCategory(categoryId, defaultDefinition);
+        var loaded = new LoadedCategory(categoryId, defaultDef);
         resolved.put(categoryId, loaded);
         return loaded;
-    }
-
-    /**
-     * Merges a file's definition with its category default.
-     * Skipped when using {@code "extends"} since the parent already has its own defaults.
-     */
-    private static TextureDefinition applyCategoryDefault(
-        @Nullable DefinitionFile file,
-        @Nullable TextureDefinition categoryDefault
-    ) {
-        if (file == null) {
-            return categoryDefault != null ? categoryDefault : TextureDefinition.EMPTY;
-        }
-        var definition = file.definition();
-        if (definition.extendsId() != null) {
-            return definition;
-        }
-        return definition.merge(categoryDefault);
     }
 
     /**
@@ -225,9 +357,6 @@ public class TextureReloadListener implements SignReloadListener {
 
     private record LoadedCategory(Identifier id, @Nullable TextureDefinition defaultDefinition) {}
 
-    /**
-     * Represents a texture definition file along with its location and category.
-     */
     private record DefinitionFile(
         Identifier location,
         TextureDefinition definition,
@@ -235,9 +364,6 @@ public class TextureReloadListener implements SignReloadListener {
         @Nullable LoadedCategory category
     ) {}
 
-    /**
-     * Represents the JSON structure of a category file.
-     */
     protected record CategoryJson(
         @Nullable Component name,
         int priority,

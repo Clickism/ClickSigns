@@ -4,7 +4,7 @@
   },
   "default": {
     "variantId": "{dir}/{variant}",
-    "variantsFrom": "clicksigns:signs/tilesets/base_colors",
+    "preset": "clicksigns:signs/tilesets/base_colors_tiler_4",
     "variants": {
       "black": {
         "processors": [

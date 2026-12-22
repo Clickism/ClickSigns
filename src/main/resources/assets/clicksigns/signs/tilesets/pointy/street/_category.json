@@ -3,7 +3,7 @@
     "translate": "clicksigns.pack.tilesets.pointy.street"
   },
   "default": {
-    "variantsFrom": "clicksigns:signs/tilesets/base_colors",
+    "preset": "clicksigns:signs/tilesets/base_colors",
     "processors": [
       {
         "type": "tiler",
