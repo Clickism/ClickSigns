@@ -23,6 +23,7 @@
   "clicksigns.ui.ctrl": "Ctrl",
   "clicksigns.ui.delete": "Delete",
   "clicksigns.ui.search": "検索...",
+  "clicksigns.ui.noResults": "結果が見つかりません",
 
   "clicksigns.ui.textureList.tooltip.leftClick": "テクスチャを選択",
 
@@ -48,7 +49,6 @@
   "clicksigns.ui.textures.tileset": "（タイルセット）",
   "clicksigns.ui.textures.signTextures": "看板テクスチャ",
   "clicksigns.ui.textures.gameTextures": "ゲームテクスチャ",
-  "clicksigns.ui.textures.noResults": "テクスチャが見つかりません",
   "clicksigns.ui.textures.game.other": "その他",
   "clicksigns.ui.textures.game.other.mobEffects": "ステータス効果",
   "clicksigns.ui.textures.game.other.paintings": "絵画",

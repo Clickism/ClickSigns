@@ -3,6 +3,7 @@ package de.clickism.clicksigns.ui.screen.template;
 import de.clickism.clicksigns.ClickSignsClient;
 import de.clickism.clicksigns.sign.template.Template;
 import de.clickism.clicksigns.ui.UiConstants;
+import de.clickism.clicksigns.ui.components.SearchBar;
 import de.clickism.clicksigns.ui.components.sign.SignTextField;
 import de.clickism.clicksigns.ui.components.sign.SignView;
 import de.clickism.clicksigns.ui.editable.EditableRoadSign;
@@ -19,6 +20,7 @@ import static de.clickism.clicksigns.util.ComponentUtil.t;
 
 public class TemplateSelectScreen extends UiScreen<TemplateSelectScreen> {
     private final State<Boolean> showLocal = state(false);
+    private final Ref<TemplateList> listRef = ref();
 
     private Consumer<Template> onTemplateSelected = template -> {};
     private boolean reloadedLocal = false;
@@ -30,8 +32,9 @@ public class TemplateSelectScreen extends UiScreen<TemplateSelectScreen> {
 
     @Override
     public void build() {
-        Ref<TemplateList> listRef = ref();
         Ref<TemplatePreview> previewRef = ref();
+        var searchBar = memo("search-bar", () -> new SearchBar()
+            .onQueryChanged(query -> listRef.get().filter(query)));
 
         if (showLocal.get() && !reloadedLocal) {
             reloadedLocal = true;
@@ -109,9 +112,14 @@ public class TemplateSelectScreen extends UiScreen<TemplateSelectScreen> {
                             .style(style()
                                 .backgroundColor(UiColor.BLACK_A30))
                             .children(
+                                box()
+                                    .growWidth()
+                                    .padding(6, 6, 0, 6)
+                                    .children(searchBar),
                                 new TemplateList()
                                     .ref(listRef)
                                     .showLocal(showLocal.get())
+                                    .filter(searchBar.query())
                                     .grow()
                                     .onTemplateSelected(template -> previewRef.get().select(template))
                             ),

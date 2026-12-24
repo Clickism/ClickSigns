@@ -15,4 +15,7 @@ public interface ClickSignsUiConfig {
 
     ConfigOption<Set<String>> COLLAPSED_TEXTURE_GROUPS =
         CONFIG.setOption("collapsed_texture_groups", String.class, Set.of());
+
+    ConfigOption<Set<String>> COLLAPSED_TEMPLATE_GROUPS =
+        CONFIG.setOption("collapsed_template_groups", String.class, Set.of());
 }

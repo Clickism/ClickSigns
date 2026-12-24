@@ -7,6 +7,7 @@ import de.clickism.clicksigns.sign.texture.source.TextureSource;
 import de.clickism.clicksigns.ui.UiConstants;
 import de.clickism.clicksigns.ui.UiUtil;
 import de.clickism.clicksigns.ui.components.CollapseState;
+import de.clickism.clicksigns.ui.components.CollapsibleList;
 import de.clickism.clicksigns.ui.components.CommonComponents;
 import de.clickism.clicksigns.ui.components.SearchBar;
 import de.clickism.clickui.State;
@@ -33,11 +34,8 @@ public class TextureSelectScreen extends UiScreen<TextureSelectScreen> implement
     private static final int PANEL_WIDTH = 300;
 
     private final Component title;
-    private final List<TextureList.Section> signSections;
+    private final List<CollapsibleList.Section<TextureList.Item>> signSections;
     private final UiColor backgroundColor;
-    private Consumer<TextureSource> onTextureSelected = source -> {};
-    private @Nullable Supplier<List<TextureList.Section>> gameSectionsSupplier;
-
     private final State<Boolean> showGameTextures = state(false);
     private final State<String> searchQuery = state("");
     private final CollapseState signCollapseState = CollapseState.ofConfig(
@@ -45,94 +43,17 @@ public class TextureSelectScreen extends UiScreen<TextureSelectScreen> implement
         ClickSignsUiConfig.COLLAPSED_TEXTURE_GROUPS
     );
     private final CollapseState gameCollapseState = CollapseState.inMemory(true);
+    private Consumer<TextureSource> onTextureSelected = source -> {};
+    private @Nullable Supplier<List<CollapsibleList.Section<TextureList.Item>>> gameSectionsSupplier;
 
     public TextureSelectScreen(
         Component title,
-        List<TextureList.Section> signSections,
+        List<CollapsibleList.Section<TextureList.Item>> signSections,
         UiColor backgroundColor
     ) {
         this.title = title;
         this.signSections = signSections;
         this.backgroundColor = backgroundColor;
-    }
-
-    public TextureSelectScreen onTextureSelected(Consumer<TextureSource> onTextureSelected) {
-        this.onTextureSelected = onTextureSelected;
-        return this;
-    }
-
-    public TextureSelectScreen withGameTextures(ColorResolver colorResolver) {
-        this.gameSectionsSupplier = () -> GameTextureCatalog.sections(colorResolver);
-        return this;
-    }
-
-    @Override
-    public void build() {
-        boolean hasGameTextures = gameSectionsSupplier != null;
-        boolean showingGame = hasGameTextures && showGameTextures.get();
-        var sections = showingGame ? gameSectionsSupplier.get() : signSections;
-        var collapseState = showingGame ? gameCollapseState : signCollapseState;
-
-        this.alignCenter()
-            .grow()
-            .padding(8)
-            .childGap(6)
-            .children(
-                islandHeader(title),
-                hasGameTextures ? categoryToggleBar() : null,
-                memo("search-bar", () -> new SearchBar()
-                    .onQueryChanged(searchQuery::update)
-                    .maxWidth(PANEL_WIDTH)),
-                darkBoxOutlined()
-                    .grow()
-                    .scrollable(false)
-                    .maxHeight(400)
-                    .crossAlign(Align.CENTER)
-                    .maxWidth(PANEL_WIDTH)
-                    .padding(0)
-                    .style(style()
-                        .backgroundColor(backgroundColor))
-                    .children(
-                        new TextureList(sections)
-                            .collapseState(collapseState)
-                            .filter(searchQuery.get())
-                            .onTextureSelected(source -> {
-                                onTextureSelected.accept(source);
-                                close();
-                            })
-                            .grow()
-                    )
-            );
-    }
-
-    private UiElement<?> categoryToggleBar() {
-        return box()
-            .horizontal()
-            .growWidth()
-            .maxWidth(PANEL_WIDTH)
-            .childGap(4)
-            .children(
-                button(t("clicksigns.ui.textures.signTextures"))
-                    .growWidth()
-                    .style(style()
-                        .when(context -> showGameTextures.get(), style()
-                            .alpha(UiConstants.INACTIVE_ALPHA)))
-                    .onClick(event -> {
-                        if (showGameTextures.get()) {
-                            showGameTextures.update(false);
-                        }
-                    }),
-                button(t("clicksigns.ui.textures.gameTextures"))
-                    .growWidth()
-                    .style(style()
-                        .when(context -> !showGameTextures.get(), style()
-                            .alpha(UiConstants.INACTIVE_ALPHA)))
-                    .onClick(event -> {
-                        if (!showGameTextures.get()) {
-                            showGameTextures.update(true);
-                        }
-                    })
-            );
     }
 
     /**
@@ -187,7 +108,9 @@ public class TextureSelectScreen extends UiScreen<TextureSelectScreen> implement
         Collection<TextureType> categoriesToShow,
         Consumer<TextureSource> onTextureSelected
     ) {
-        float textureScale = categoriesToShow.contains(TextureType.SYMBOL) ? 3.0f : 2.0f;
+        float textureScale = categoriesToShow.contains(TextureType.SYMBOL)
+            ? 3.0f
+            : 2.0f;
         var signSections = TextureTree.build(categoriesToShow, colorResolver, textureScale);
         return new TextureSelectScreen(
             t("clicksigns.ui.textureButton.textureMenu.header"),
@@ -196,5 +119,90 @@ public class TextureSelectScreen extends UiScreen<TextureSelectScreen> implement
         )
             .withGameTextures(colorResolver)
             .onTextureSelected(onTextureSelected);
+    }
+
+    public TextureSelectScreen onTextureSelected(Consumer<TextureSource> onTextureSelected) {
+        this.onTextureSelected = onTextureSelected;
+        return this;
+    }
+
+    public TextureSelectScreen withGameTextures(ColorResolver colorResolver) {
+        this.gameSectionsSupplier = () -> GameTextureCatalog.sections(colorResolver);
+        return this;
+    }
+
+    @Override
+    public void build() {
+        boolean hasGameTextures = gameSectionsSupplier != null;
+        boolean showingGame = hasGameTextures && showGameTextures.get();
+        var sections = showingGame
+            ? gameSectionsSupplier.get()
+            : signSections;
+        var collapseState = showingGame
+            ? gameCollapseState
+            : signCollapseState;
+
+        this.alignCenter()
+            .grow()
+            .padding(8)
+            .childGap(6)
+            .children(
+                islandHeader(title),
+                hasGameTextures
+                    ? categoryToggleBar()
+                    : null,
+                memo("search-bar", () -> new SearchBar()
+                    .onQueryChanged(searchQuery::update)
+                    .maxWidth(PANEL_WIDTH)),
+                darkBoxOutlined()
+                    .grow()
+                    .scrollable(false)
+                    .maxHeight(400)
+                    .crossAlign(Align.CENTER)
+                    .maxWidth(PANEL_WIDTH)
+                    .padding(0)
+                    .style(style()
+                        .backgroundColor(backgroundColor))
+                    .children(
+                        new TextureList(sections)
+                            .collapseState(collapseState)
+                            .filter(searchQuery.get())
+                            .onTextureSelected(source -> {
+                                onTextureSelected.accept(source);
+                                close();
+                            })
+                            .grow()
+                    )
+            );
+    }
+
+    private UiElement<?> categoryToggleBar() {
+        return box()
+            .horizontal()
+            .growWidth()
+            .maxWidth(PANEL_WIDTH)
+            .childGap(4)
+            .children(
+                button(t("clicksigns.ui.textures.signTextures"))
+                    .growWidth()
+                    .style(style()
+                        .when(context -> showGameTextures.get(), style()
+                            .alpha(UiConstants.INACTIVE_ALPHA)))
+                    .onClick(event -> {
+                        if (showGameTextures.get()) {
+                            showGameTextures.update(false);
+                        }
+                    }),
+                button(t("clicksigns.ui.textures.gameTextures"))
+                    .growWidth()
+                    .style(style()
+                        .when(context -> !showGameTextures.get(), style()
+                            .alpha(UiConstants.INACTIVE_ALPHA)))
+                    .onClick(event -> {
+                        if (!showGameTextures.get()) {
+                            showGameTextures.update(true);
+                        }
+                    })
+            );
     }
 }

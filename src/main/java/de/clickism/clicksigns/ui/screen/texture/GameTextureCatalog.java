@@ -4,6 +4,7 @@ import de.clickism.clicksigns.sign.color.ColorResolver;
 import de.clickism.clicksigns.sign.texture.Texture;
 import de.clickism.clicksigns.sign.texture.source.TextureSource;
 import de.clickism.clicksigns.sign.texture.source.processors.Tiler;
+import de.clickism.clicksigns.ui.components.CollapsibleList;
 import de.clickism.clicksigns.util.Insets;
 import de.clickism.clicksigns.util.Scale;
 import de.clickism.clicksigns.util.Util;
@@ -66,24 +67,26 @@ public final class GameTextureCatalog {
     }
 
     /**
-     * Returns all game texture groups as {@link TextureList.Section}s ready for display in {@link TextureList}.
+     * Returns all game texture groups as {@link CollapsibleList.Section}s ready for display in {@link TextureList}.
      */
-    public static List<TextureList.Section> sections(ColorResolver colorResolver) {
+    public static List<CollapsibleList.Section<TextureList.Item>> sections(ColorResolver colorResolver) {
         return groups().stream()
             .map(group -> toSection(group, colorResolver))
             .toList();
     }
 
-    private static TextureList.Section toSection(TabGroup group, ColorResolver colorResolver) {
+    private static CollapsibleList.Section<TextureList.Item> toSection(TabGroup group, ColorResolver colorResolver) {
         var icon = group.icon();
-        return new TextureList.Section(
+        return new CollapsibleList.Section<>(
             group.key(),
             group.name(),
             null,
-            icon != null ? () -> icon.previewTexture(colorResolver).location() : null,
+            icon != null
+                ? () -> icon.previewTexture(colorResolver).location()
+                : null,
             group.entries().stream().map(e -> toItem(e, colorResolver)).toList(),
             group.subGroups().stream()
-                .map(sub -> new TextureList.Section(
+                .map(sub -> new CollapsibleList.Section<>(
                     sub.key(),
                     sub.name(),
                     null,
@@ -124,7 +127,9 @@ public final class GameTextureCatalog {
         var minecraft = Minecraft.getInstance();
         var level = minecraft.level;
         var player = minecraft.player;
-        var features = level != null ? level.enabledFeatures() : null;
+        var features = level != null
+            ? level.enabledFeatures()
+            : null;
         boolean hasPermissions = player != null && player.canUseGameMasterBlocks();
 
         if (cachedGroups != null
@@ -205,7 +210,9 @@ public final class GameTextureCatalog {
             }
 
             var tabId = BuiltInRegistries.CREATIVE_MODE_TAB.getKey(tab);
-            var key = "game_tab:" + (tabId != null ? tabId.toString() : tabIndex);
+            var key = "game_tab:" + (tabId != null
+                ? tabId.toString()
+                : tabIndex);
             var icon = resolveTabIcon(tab, resources);
             groups.add(new TabGroup(key, tab.getDisplayName(), icon, List.copyOf(entries), List.of()));
             tabIndex++;
@@ -327,13 +334,17 @@ public final class GameTextureCatalog {
 
     private static @Nullable Identifier tryFind(String namespace, String path, Set<Identifier> available) {
         var id = Identifier.tryBuild(namespace, path);
-        return id != null && available.contains(id) ? id : null;
+        return id != null && available.contains(id)
+            ? id
+            : null;
     }
 
     private static String displayNameFromPath(Identifier id) {
         var path = id.getPath();
         int lastSlash = path.lastIndexOf('/');
-        var fileName = lastSlash >= 0 ? path.substring(lastSlash + 1) : path;
+        var fileName = lastSlash >= 0
+            ? path.substring(lastSlash + 1)
+            : path;
         if (fileName.endsWith(PNG_EXTENSION)) {
             fileName = fileName.substring(0, fileName.length() - PNG_EXTENSION.length());
         }
@@ -344,7 +355,9 @@ public final class GameTextureCatalog {
             if (!sb.isEmpty()) sb.append(' ');
             sb.append(Util.capitalize(part));
         }
-        return sb.isEmpty() ? fileName : sb.toString();
+        return sb.isEmpty()
+            ? fileName
+            : sb.toString();
     }
 
     private record ScannedResources(

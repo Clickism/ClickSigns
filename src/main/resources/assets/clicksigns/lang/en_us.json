@@ -23,6 +23,7 @@
   "clicksigns.ui.ctrl": "Ctrl",
   "clicksigns.ui.delete": "Delete",
   "clicksigns.ui.search": "Search...",
+  "clicksigns.ui.noResults": "No results found",
 
   "clicksigns.ui.textureList.tooltip.leftClick": "Select texture",
 
@@ -48,7 +49,6 @@
   "clicksigns.ui.textures.tileset": "(Tileset)",
   "clicksigns.ui.textures.signTextures": "Sign Textures",
   "clicksigns.ui.textures.gameTextures": "Game Textures",
-  "clicksigns.ui.textures.noResults": "No textures found",
   "clicksigns.ui.textures.game.other": "Other",
   "clicksigns.ui.textures.game.other.mobEffects": "Status Effects",
   "clicksigns.ui.textures.game.other.paintings": "Paintings",

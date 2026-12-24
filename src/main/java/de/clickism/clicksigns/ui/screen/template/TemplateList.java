@@ -1,11 +1,12 @@
 package de.clickism.clicksigns.ui.screen.template;
 
-import com.mojang.blaze3d.Blaze3D;
 import de.clickism.clicksigns.ClickSignsClient;
-import de.clickism.clicksigns.registry.Category;
+import de.clickism.clicksigns.ClickSignsUiConfig;
 import de.clickism.clicksigns.registry.SignRegistries;
 import de.clickism.clicksigns.sign.template.LocalTemplateManager;
 import de.clickism.clicksigns.sign.template.Template;
+import de.clickism.clicksigns.ui.components.CollapseState;
+import de.clickism.clicksigns.ui.components.CollapsibleList;
 import de.clickism.clicksigns.ui.components.CommonComponents;
 import de.clickism.clicksigns.ui.components.sign.SignView;
 import de.clickism.clicksigns.ui.editable.EditableRoadSign;
@@ -14,114 +15,106 @@ import de.clickism.clickui.State;
 import de.clickism.clickui.UiColor;
 import de.clickism.clickui.UiComponent;
 import de.clickism.clickui.UiElement;
-import de.clickism.clickui.layout.Align;
 import de.clickism.clickui.style.Border;
-import de.clickism.clickui.style.Style;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Consumer;
 
 import static de.clickism.clicksigns.util.ComponentUtil.t;
 
 public class TemplateList extends UiComponent<TemplateList> implements CommonComponents {
+    private static final Comparator<Template> TEMPLATE_NAME_ORDER =
+        Comparator.comparing(template -> template.meta().name().getString(), String.CASE_INSENSITIVE_ORDER);
 
     private final State<Boolean> showLocal = state(false);
+    private final State<String> searchQuery = state("");
     private final List<Template> templates = new ArrayList<>();
+    private final CollapseState collapseState = CollapseState.ofConfig(
+        ClickSignsUiConfig.CONFIG,
+        ClickSignsUiConfig.COLLAPSED_TEMPLATE_GROUPS
+    );
+
     private Consumer<Template> onTemplateSelected = template -> {};
     private @Nullable Template selected = null;
 
     @Override
     protected void build() {
-        // Scrollable box
-        var box = box()
-            .grow()
-            .scrollable(true);
-        add(box);
-
+        var sections = showLocal.get() ? buildLocalSections() : buildResourceSections();
         templates.clear();
-        if (showLocal.get()) {
-            // Add local templates
-            var localTemplates = ClickSignsClient.LOCAL_TEMPLATE_MANAGER.templates().stream()
-                .sorted(Comparator.comparing(template -> template.meta().name().getString()))
-                .toList();
-            // Category header with button
-            box.add(
-                category(
-                    t("clicksigns.template.category.local"),
-                    // Add directory button
-                    button(t("📥", "clicksigns.template.category.local.openDirectory"))
-                        .defaultBackground(false)
-                        .height(12)
-                        .padding(3, 4)
-                        .buttonColor(UiColor.DARK_GRAY)
-                        .style(style()
-                            .fontScale(0.825f)
-                            .backgroundColor(UiColor.WHITE_A20))
-                        .onClick(event -> Util.openPath(
-                            LocalTemplateManager.localTemplateDirectory()
-                        ))
-                )
-            );
-            if (!localTemplates.isEmpty()) {
-                localTemplates.forEach(template -> {
-                    box.add(entry(template));
-                    templates.add(template);
-                });
-            }
-        } else {
-            // Add resource templates
-            SignRegistries.RESOURCE_TEMPLATES.allCategories().stream()
-                .sorted(Category.ORDER)
-                .forEach(category -> {
-                    var entries = category.resolveEntries().stream()
-                        .sorted(Comparator.comparing(template -> template.meta().name().getString()))
-                        .toList();
-                    if (entries.isEmpty()) return;
-                    if (!category.isNameless()) {
-                        box.add(category(category.displayName()));
-                    }
-                    entries.forEach(template -> {
-                        box.add(entry(template));
-                        templates.add(template);
-                    });
-                });
+        for (var section : sections) {
+            section.collectItems(templates);
         }
+
+        add(new CollapsibleList<>(sections)
+            .filter(searchQuery.get())
+            .collapseState(collapseState)
+            .itemMatcher(this::matchesQuery)
+            .itemsRenderer(this::entriesColumn)
+            .grow());
     }
 
-    public List<Template> templates() {
-        return templates;
+    private List<CollapsibleList.Section<Template>> buildLocalSections() {
+        var localTemplates = ClickSignsClient.LOCAL_TEMPLATE_MANAGER.templates().stream()
+            .sorted(TEMPLATE_NAME_ORDER)
+            .toList();
+        var section = new CollapsibleList.Section<>(
+            "local",
+            t("clicksigns.template.category.local"),
+            null,
+            null,
+            header -> header.add(
+                button(t("📥", "clicksigns.template.category.local.openDirectory"))
+                    .defaultBackground(false)
+                    .height(12)
+                    .padding(3, 4)
+                    .buttonColor(UiColor.DARK_GRAY)
+                    .style(style()
+                        .fontScale(0.825f)
+                        .backgroundColor(UiColor.WHITE_A20))
+                    .onClick(event -> {
+                        event.consume();
+                        Util.openPath(LocalTemplateManager.localTemplateDirectory());
+                    })
+            ),
+            localTemplates,
+            List.of()
+        );
+        return List.of(section);
     }
 
-    private UiElement<?> category(Component name, UiElement<?>... children) {
-        return box()
-            .padding(8, 24)
-            .childGap(4)
+    private List<CollapsibleList.Section<Template>> buildResourceSections() {
+        var allTemplates = SignRegistries.RESOURCE_TEMPLATES.all().stream()
+            .sorted(TEMPLATE_NAME_ORDER)
+            .toList();
+        return CollapsibleList.groupByPackAndCategory(
+            allTemplates,
+            template -> template.identifier().getNamespace(),
+            Template::resolveCategory,
+            Map.of()
+        );
+    }
+
+    private boolean matchesQuery(Template template, String lowerQuery) {
+        var meta = template.meta();
+        return CollapsibleList.containsLower(meta.name(), lowerQuery)
+            || CollapsibleList.containsLower(meta.author(), lowerQuery)
+            || CollapsibleList.containsLower(template.identifier().toString(), lowerQuery)
+            || CollapsibleList.containsLower(packDisplayNameOf(template), lowerQuery);
+    }
+
+    private UiElement<?> entriesColumn(List<Template> entries) {
+        var column = box()
             .growWidth()
-            .horizontal()
-            .alignCenter()
-            .children(
-                box()
-                    .padding(2, 4, 3, 4)
-                    .childGap(8)
-                    .growWidth()
-                    .alignCenter()
-                    .horizontal()
-                    .overrideStyle(Style.empty()
-                        .borderColor(UiColor.LIGHT_GRAY)
-                        .backgroundColor(UiColor.BLACK_A50))
-                    .children(
-                        text(name)
-                            .padding(1, 0, 0, 0)
-                    )
-                    .children(
-                        children
-                    )
-            )
-            ;
+            .childGap(2);
+        for (var template : entries) {
+            column.add(entry(template));
+        }
+        return column;
     }
 
     private UiElement<?> entry(Template template) {
@@ -129,7 +122,7 @@ public class TemplateList extends UiComponent<TemplateList> implements CommonCom
         return box()
             .horizontal()
             .childGap(2)
-            .padding(4, 12, 3, 24)
+            .padding(4, 6, 3, 6)
             .growWidth()
             .children(
                 text(name.copy())
@@ -186,6 +179,15 @@ public class TemplateList extends UiComponent<TemplateList> implements CommonCom
             return pack.name();
         }
         return Component.literal(Util.capitalize(namespace));
+    }
+
+    public List<Template> templates() {
+        return templates;
+    }
+
+    public TemplateList filter(@Nullable String searchQuery) {
+        this.searchQuery.update(searchQuery == null ? "" : searchQuery);
+        return this;
     }
 
     public TemplateList onTemplateSelected(Consumer<Template> onTemplateSelected) {
