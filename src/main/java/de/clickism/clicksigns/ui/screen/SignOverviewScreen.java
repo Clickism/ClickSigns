@@ -9,6 +9,7 @@ import de.clickism.clicksigns.sign.element.SymbolElement;
 import de.clickism.clicksigns.sign.element.TextElement;
 import de.clickism.clicksigns.ui.components.AlignmentSelector;
 import de.clickism.clicksigns.ui.components.CommonComponents;
+import de.clickism.clicksigns.ui.components.OffsetsSelector;
 import de.clickism.clicksigns.ui.components.sign.SignView;
 import de.clickism.clicksigns.ui.components.sign.SymbolView;
 import de.clickism.clicksigns.ui.editable.EditableRoadSign;
@@ -17,6 +18,7 @@ import de.clickism.clicksigns.ui.screen.template.TemplateSelectScreen;
 import de.clickism.clickui.Ref;
 import de.clickism.clickui.UiColor;
 import de.clickism.clickui.UiScreen;
+import de.clickism.clickui.layout.Align;
 import net.minecraft.core.BlockPos;
 
 import static de.clickism.clicksigns.ui.UiConstants.UI_SCALE;
@@ -95,8 +97,25 @@ public class SignOverviewScreen extends UiScreen<SignOverviewScreen> implements 
                     .childGap(8)
                     .growWidth()
                     .children(
-                        // Spacer
-                        box().growWidth(),
+                        // Offset container
+                        box()
+                            .growWidth()
+                            .crossAlign(Align.END)
+                            .children(
+                                box()
+                                    .padding(4)
+                                    .childGap(4)
+                                    .style(style()
+                                        .backgroundColor(UiColor.BLACK_A50))
+                                    .children(
+                                        // Header
+                                        smallHeader(t("clicksigns.overview.offsets")).padding(0),
+                                        // Selector
+                                        new OffsetsSelector()
+                                            .offsets(roadSign.offsets())
+                                            .onOffsetsChange(roadSign::offsets)
+                                    )
+                            ),
 
                         // Button container
                         box()

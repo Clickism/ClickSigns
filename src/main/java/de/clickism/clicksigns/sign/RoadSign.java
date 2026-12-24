@@ -9,12 +9,14 @@ import de.clickism.clicksigns.sign.element.TextElement;
 import de.clickism.clicksigns.sign.texture.Texture;
 import de.clickism.clicksigns.sign.texture.source.TextureSource;
 import de.clickism.clicksigns.sign.texture.source.processors.AlphaMask;
+import de.clickism.clicksigns.util.Offsets;
 import de.clickism.clicksigns.util.PixelSized;
 import de.clickism.clicksigns.util.Size;
 
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * Represents a road sign with a front texture, back texture, and elements.
@@ -53,15 +55,26 @@ import java.util.List;
  * @param backSource  texture of the back of the road sign
  * @param elements    elements of the road sign
  * @param alignment   alignment of the road sign
+ * @param offsets     3D render offsets of the road sign in pixels
  */
 public record RoadSign(
     TextureSource frontSource,
     TextureSource backSource,
     List<SignElement> elements,
-    Alignment alignment
+    Alignment alignment,
+    Offsets offsets
 ) implements PixelSized {
     public static final Size MIN_SIGN_SIZE = new Size(6, 6);
     public static final Size MAX_SIGN_SIZE = new Size(144, 144); // 9 Blocks
+    public static final int MIN_OFFSET = -16;
+    public static final int MAX_OFFSET = 16;
+
+    public RoadSign {
+        Objects.requireNonNull(offsets, "offsets cannot be null");
+        if (!offsets.isWithinBounds(MIN_OFFSET, MAX_OFFSET)) {
+            throw new IllegalArgumentException("offsets must be between " + MIN_OFFSET + " and " + MAX_OFFSET);
+        }
+    }
 
     /**
      * The default alignment for road signs when no alignment is set.
@@ -107,7 +120,8 @@ public record RoadSign(
                 TextElement.createDefault().withPosition(9, 8).withAlignment(Alignment.CENTER_RIGHT),
                 TextElement.createDefault().withPosition(9, 4).withAlignment(Alignment.CENTER_RIGHT)
             ),
-            DEFAULT_ALIGNMENT
+            DEFAULT_ALIGNMENT,
+            Offsets.ZERO
         );
     }
 
@@ -226,7 +240,7 @@ public record RoadSign(
             }
             elements = newElements;
         }
-        return new RoadSign(frontSource, backSource, elements, alignment);
+        return new RoadSign(frontSource, backSource, elements, alignment, offsets);
     }
 
     /**
@@ -238,7 +252,7 @@ public record RoadSign(
      * @return a new road sign with the updated back texture
      */
     public RoadSign withBack(TextureSource backSource) {
-        return new RoadSign(frontSource, backSource, elements, alignment);
+        return new RoadSign(frontSource, backSource, elements, alignment, offsets);
     }
 
     /**
@@ -248,7 +262,7 @@ public record RoadSign(
      * @return a new road sign with the updated elements
      */
     public RoadSign withElements(Collection<SignElement> elements) {
-        return new RoadSign(frontSource, backSource, new ArrayList<>(elements), alignment);
+        return new RoadSign(frontSource, backSource, new ArrayList<>(elements), alignment, offsets);
     }
 
     /**
@@ -258,6 +272,16 @@ public record RoadSign(
      * @return a new road sign with the updated alignment
      */
     public RoadSign withAlignment(Alignment alignment) {
-        return new RoadSign(frontSource, backSource, elements, alignment);
+        return new RoadSign(frontSource, backSource, elements, alignment, offsets);
+    }
+
+    /**
+     * Creates a new road sign with the given offsets.
+     *
+     * @param offsets new offsets for the road sign
+     * @return a new road sign with the updated offsets
+     */
+    public RoadSign withOffsets(Offsets offsets) {
+        return new RoadSign(frontSource, backSource, elements, alignment, offsets);
     }
 }

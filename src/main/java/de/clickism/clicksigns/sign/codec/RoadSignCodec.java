@@ -8,6 +8,7 @@ import de.clickism.clicksigns.sign.Alignment;
 import de.clickism.clicksigns.sign.RoadSign;
 import de.clickism.clicksigns.sign.element.SignElement;
 import de.clickism.clicksigns.sign.texture.source.TextureSource;
+import de.clickism.clicksigns.util.Offsets;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -43,6 +44,11 @@ public interface RoadSignCodec {
                     });
                     tag.putCollection("elements", sign.elements(), SignElementCodec.codec().tagWriter());
                     tag.putString("alignment", sign.alignment().name());
+                    if (!sign.offsets().isZero()) {
+                        tag.putTag("offsets", offsets -> {
+                            Offsets.codec().writeTag(offsets, sign.offsets());
+                        });
+                    }
                 },
                 (tag) -> {
                     var frontTag = tag.getTag("front").orElseThrow();
@@ -57,7 +63,12 @@ public interface RoadSignCodec {
                             ? tag.getString("alignment").orElseThrow()
                             : RoadSign.DEFAULT_ALIGNMENT.name()
                     );
-                    return new RoadSign(front, back, new ArrayList<>(elements), alignment);
+                    var offsets = tag.contains("offsets")
+                        ? tag.getTag("offsets")
+                        .map(Offsets.codec()::readTagOrThrow)
+                        .orElseThrow()
+                        : Offsets.ZERO;
+                    return new RoadSign(front, back, new ArrayList<>(elements), alignment, offsets);
                 }
             ),
             PacketCodec.of(
@@ -66,13 +77,15 @@ public interface RoadSignCodec {
                     TextureSource.codec().writePacket(buf, sign.backSource());
                     PacketCodec.writeCollection(buf, sign.elements(), SignElementCodec.codec().packetWriter());
                     buf.writeInt(sign.alignment().ordinal());
+                    Offsets.codec().writePacket(buf, sign.offsets());
                 },
                 (buf) -> {
                     var front = TextureSource.codec().readPacket(buf);
                     var back = TextureSource.codec().readPacket(buf);
                     var elements = PacketCodec.readList(buf, SignElementCodec.codec().packetReader());
                     var alignment = Alignment.values()[buf.readInt()];
-                    return new RoadSign(front, back, elements, alignment);
+                    var offsets = Offsets.codec().readPacket(buf);
+                    return new RoadSign(front, back, elements, alignment, offsets);
                 }
             )
         );

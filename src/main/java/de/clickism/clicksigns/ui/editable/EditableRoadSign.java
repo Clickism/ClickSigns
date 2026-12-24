@@ -8,6 +8,7 @@ import de.clickism.clicksigns.sign.element.SignElement;
 import de.clickism.clicksigns.sign.element.SymbolElement;
 import de.clickism.clicksigns.sign.element.TextElement;
 import de.clickism.clicksigns.sign.texture.source.TextureSource;
+import de.clickism.clicksigns.util.Offsets;
 import de.clickism.clicksigns.util.Size;
 import de.clickism.clickui.layout.Point;
 
@@ -29,6 +30,7 @@ public class EditableRoadSign {
     private TextureSource frontSource;
     private TextureSource backSource;
     private Alignment alignment;
+    private Offsets offsets;
 
     /**
      * Creates a new EditableRoadSign with the specified properties.
@@ -135,6 +137,25 @@ public class EditableRoadSign {
      */
     public void alignment(Alignment alignment) {
         this.alignment = alignment;
+        notifyListeners();
+    }
+
+    /**
+     * Gets the offsets of the road sign.
+     *
+     * @return the offsets of the road sign
+     */
+    public Offsets offsets() {
+        return offsets;
+    }
+
+    /**
+     * Sets the offsets of the road sign.
+     *
+     * @param offsets the new offsets of the road sign
+     */
+    public void offsets(Offsets offsets) {
+        this.offsets = offsets;
         notifyListeners();
     }
 
@@ -346,6 +367,7 @@ public class EditableRoadSign {
         this.frontSource = roadSign.frontSource();
         this.backSource = roadSign.backSource();
         this.alignment = roadSign.alignment();
+        this.offsets = roadSign.offsets();
         this.elements.clear();
         // Convert elements to editable elements
         for (SignElement element : roadSign.elements()) {
@@ -364,6 +386,6 @@ public class EditableRoadSign {
         List<SignElement> fixedElements = elements.values().stream()
             .map(Editable::current)
             .toList();
-        return new RoadSign(frontSource, backSource, fixedElements, alignment);
+        return new RoadSign(frontSource, backSource, fixedElements, alignment, offsets);
     }
 }

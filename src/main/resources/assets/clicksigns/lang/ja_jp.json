@@ -11,6 +11,11 @@
   "clicksigns.overview.templates": "テンプレート",
   "clicksigns.overview.edit": "編集",
   "clicksigns.overview.alignment": "配置",
+  "clicksigns.overview.offsets": "オフセット",
+  "clicksigns.overview.offsets.x": "左右",
+  "clicksigns.overview.offsets.y": "上下",
+  "clicksigns.overview.offsets.z": "前後",
+  "clicksigns.overview.offsets.reset": "リセット",
 
   "clicksigns.signElements.text": "テキスト要素",
   "clicksigns.signElements.symbol": "図柄要素",

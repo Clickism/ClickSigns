@@ -11,6 +11,11 @@
   "clicksigns.overview.templates": "Templates",
   "clicksigns.overview.edit": "Edit",
   "clicksigns.overview.alignment": "Alignment",
+  "clicksigns.overview.offsets": "Offsets",
+  "clicksigns.overview.offsets.x": "Left / Right",
+  "clicksigns.overview.offsets.y": "Up / Down",
+  "clicksigns.overview.offsets.z": "Forward / Back",
+  "clicksigns.overview.offsets.reset": "Reset",
 
   "clicksigns.signElements.text": "Text Element",
   "clicksigns.signElements.symbol": "Symbol Element",

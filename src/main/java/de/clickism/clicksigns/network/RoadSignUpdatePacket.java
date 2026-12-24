@@ -124,6 +124,11 @@ public record RoadSignUpdatePacket(
             ClickSigns.LOGGER.warn("Player {} tried to send a road sign with null elements.", player.getName().getString());
             return false;
         }
+        // Check offsets are within bounds
+        if (!roadSign.offsets().isWithinBounds(RoadSign.MIN_OFFSET, RoadSign.MAX_OFFSET)) {
+            ClickSigns.LOGGER.warn("Player {} tried to send a road sign with invalid offsets ({}).", player.getName().getString(), roadSign.offsets());
+            return false;
+        }
         // Check declared size is within bounds
         if (!isSizeWithinBonuds(roadSign.frontSource().declaredSize(), RoadSign.MIN_SIGN_SIZE, RoadSign.MAX_SIGN_SIZE)) {
             return false;

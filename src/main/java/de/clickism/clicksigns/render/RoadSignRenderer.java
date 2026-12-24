@@ -13,6 +13,8 @@ import de.clickism.clicksigns.sign.element.SymbolElement;
 import de.clickism.clicksigns.sign.element.TextElement;
 import org.jetbrains.annotations.NotNull;
 
+import static de.clickism.clicksigns.util.Constants.BLOCK_PIXELS;
+
 /**
  * Road sign renderer.
  */
@@ -74,7 +76,13 @@ public final class RoadSignRenderer {
         offsetX -= alignment.offset().x / 2;
         offsetY -= alignment.offset().y / 2;
 
-        stack.translate(offsetX, offsetY, 0);
+        // Apply offsets
+        var offsets = roadSign.offsets();
+        stack.translate(
+            offsetX + offsets.x() / BLOCK_PIXELS,
+            offsetY + offsets.y() / BLOCK_PIXELS,
+            offsets.z() / BLOCK_PIXELS
+        );
     }
 
     /**
