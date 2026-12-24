@@ -39,6 +39,56 @@ public class TilerControls extends ProcessorControls<Tiler, TilerControls> {
         this.tileVertical = state(this.processor.current().tileVertical());
     }
 
+    private static int maxInset(int imageSize, int oppositeInset) {
+        return imageSize >= 0
+            ? Math.max(0, imageSize - Math.max(0, oppositeInset))
+            : Integer.MAX_VALUE;
+    }
+
+    public static void renderInsetsOverlay(RenderContext context, Rect bounds, Image image, Tiler tiler) {
+        if (bounds.isEmpty() || image.width() <= 0 || image.height() <= 0) {
+            return;
+        }
+        var graphics = context.graphics();
+        var insets = tiler.insets();
+        int x = bounds.x();
+        int y = bounds.y();
+        int w = bounds.width();
+        int h = bounds.height();
+
+        if (tiler.tileHorizontal()) {
+            int imgW = image.width();
+            int leftPx = Mth.clamp(insets.left(), 0, imgW);
+            int rightPx = Mth.clamp(insets.right(), 0, imgW);
+            if (leftPx > 0) {
+                int x2 = Math.max(x + 1, x + Math.round(w * (leftPx / (float) imgW)));
+                graphics.fill(x, y, x2, y + h, LEFT_INSET_COLOR.alpha(0.3f).color());
+                graphics.fill(x2 - 1, y, x2, y + h, LEFT_INSET_COLOR.alpha(0.9f).color());
+            }
+            if (rightPx > 0) {
+                int x1 = Math.min(x + w - 1, x + Math.round(w * ((imgW - rightPx) / (float) imgW)));
+                graphics.fill(x1, y, x + w, y + h, RIGHT_INSET_COLOR.alpha(0.3f).color());
+                graphics.fill(x1, y, x1 + 1, y + h, RIGHT_INSET_COLOR.alpha(0.9f).color());
+            }
+        }
+
+        if (tiler.tileVertical()) {
+            int imgH = image.height();
+            int topPx = Mth.clamp(insets.top(), 0, imgH);
+            int bottomPx = Mth.clamp(insets.bottom(), 0, imgH);
+            if (topPx > 0) {
+                int y2 = Math.max(y + 1, y + Math.round(h * (topPx / (float) imgH)));
+                graphics.fill(x, y, x + w, y2, TOP_INSET_COLOR.alpha(0.3f).color());
+                graphics.fill(x, y2 - 1, x + w, y2, TOP_INSET_COLOR.alpha(0.9f).color());
+            }
+            if (bottomPx > 0) {
+                int y1 = Math.min(y + h - 1, y + Math.round(h * ((imgH - bottomPx) / (float) imgH)));
+                graphics.fill(x, y1, x + w, y + h, BOTTOM_INSET_COLOR.alpha(0.3f).color());
+                graphics.fill(x, y1, x + w, y1 + 1, BOTTOM_INSET_COLOR.alpha(0.9f).color());
+            }
+        }
+    }
+
     @Override
     protected UiElement<?> controls() {
         var tiler = currentTiler();
@@ -173,12 +223,6 @@ public class TilerControls extends ProcessorControls<Tiler, TilerControls> {
         );
     }
 
-    private static int maxInset(int imageSize, int oppositeInset) {
-        return imageSize >= 0
-            ? Math.max(0, imageSize - Math.max(0, oppositeInset))
-            : Integer.MAX_VALUE;
-    }
-
     private UiElement<?> insetControl(
         @Translatable String translationKey,
         int value,
@@ -227,49 +271,5 @@ public class TilerControls extends ProcessorControls<Tiler, TilerControls> {
                         invalidateTree();
                     })
             );
-    }
-
-    public static void renderInsetsOverlay(RenderContext context, Rect bounds, Image image, Tiler tiler) {
-        if (bounds.isEmpty() || image.width() <= 0 || image.height() <= 0) {
-            return;
-        }
-        var graphics = context.graphics();
-        var insets = tiler.insets();
-        int x = bounds.x();
-        int y = bounds.y();
-        int w = bounds.width();
-        int h = bounds.height();
-
-        if (tiler.tileHorizontal()) {
-            int imgW = image.width();
-            int leftPx = Mth.clamp(insets.left(), 0, imgW);
-            int rightPx = Mth.clamp(insets.right(), 0, imgW);
-            if (leftPx > 0) {
-                int x2 = Math.max(x + 1, x + Math.round(w * (leftPx / (float) imgW)));
-                graphics.fill(x, y, x2, y + h, LEFT_INSET_COLOR.alpha(0.3f).color());
-                graphics.fill(x2 - 1, y, x2, y + h, LEFT_INSET_COLOR.alpha(0.9f).color());
-            }
-            if (rightPx > 0) {
-                int x1 = Math.min(x + w - 1, x + Math.round(w * ((imgW - rightPx) / (float) imgW)));
-                graphics.fill(x1, y, x + w, y + h, RIGHT_INSET_COLOR.alpha(0.3f).color());
-                graphics.fill(x1, y, x1 + 1, y + h, RIGHT_INSET_COLOR.alpha(0.9f).color());
-            }
-        }
-
-        if (tiler.tileVertical()) {
-            int imgH = image.height();
-            int topPx = Mth.clamp(insets.top(), 0, imgH);
-            int bottomPx = Mth.clamp(insets.bottom(), 0, imgH);
-            if (topPx > 0) {
-                int y2 = Math.max(y + 1, y + Math.round(h * (topPx / (float) imgH)));
-                graphics.fill(x, y, x + w, y2, TOP_INSET_COLOR.alpha(0.3f).color());
-                graphics.fill(x, y2 - 1, x + w, y2, TOP_INSET_COLOR.alpha(0.9f).color());
-            }
-            if (bottomPx > 0) {
-                int y1 = Math.min(y + h - 1, y + Math.round(h * ((imgH - bottomPx) / (float) imgH)));
-                graphics.fill(x, y1, x + w, y + h, BOTTOM_INSET_COLOR.alpha(0.3f).color());
-                graphics.fill(x, y1, x + w, y1 + 1, BOTTOM_INSET_COLOR.alpha(0.9f).color());
-            }
-        }
     }
 }
