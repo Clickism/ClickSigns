@@ -270,8 +270,8 @@ public class EditableRoadSign {
      * @param id the UUID of the sign element to remove
      */
     public void removeElement(UUID id) {
-        notifyListeners();
         elements.remove(id);
+        notifyListeners();
     }
 
     /**

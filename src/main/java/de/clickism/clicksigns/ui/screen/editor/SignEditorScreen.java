@@ -24,8 +24,10 @@ public class SignEditorScreen extends UiScreen<SignEditorScreen>
      */
     private final SignEditorContext context;
     private final EditorActionHandler actionHandler;
+    private final RoadSign initialSign;
 
     private Consumer<RoadSign> onSignChange = sign -> {};
+    private Consumer<RoadSign> onSignPreview = sign -> {};
 
     /*
      * We keep the component and also the editor and control components stable, and handle
@@ -41,6 +43,7 @@ public class SignEditorScreen extends UiScreen<SignEditorScreen>
      * @param sign The sign to edit.
      */
     public SignEditorScreen(@NotNull RoadSign sign) {
+        this.initialSign = sign;
         var editableSign = new EditableRoadSign(sign);
         // Update the sign view and controls when the sign changes
         editableSign.onSignChanged(() -> {
@@ -48,6 +51,7 @@ public class SignEditorScreen extends UiScreen<SignEditorScreen>
             this.elementControlsRef.get().invalidateTree();
             this.propertyControlsRef.get().invalidateTree();
             this.signViewRef.get().invalidateTree(); // So that size is also updated, when changed through texture editor
+            this.onSignPreview.accept(editableSign.build());
         });
         // Create context
         this.context = new SignEditorContext(editableSign);
@@ -72,6 +76,24 @@ public class SignEditorScreen extends UiScreen<SignEditorScreen>
     public SignEditorScreen onSignChange(Consumer<RoadSign> onSignChange) {
         this.onSignChange = onSignChange;
         return this;
+    }
+
+    /**
+     * Set a callback to be called whenever the sign is modified during editing,
+     * for live client-side previewing.
+     *
+     * @param onSignPreview The callback to be called with the updated preview sign.
+     * @return This screen.
+     */
+    public SignEditorScreen onSignPreview(Consumer<RoadSign> onSignPreview) {
+        this.onSignPreview = onSignPreview;
+        return this;
+    }
+
+    @Override
+    public void handleClose() {
+        this.onSignPreview.accept(this.initialSign);
+        super.handleClose();
     }
 
     @Override

@@ -1,6 +1,7 @@
 package de.clickism.clicksigns.ui.screen;
 
 import de.clickism.clicksigns.entity.RoadSignBlockEntity;
+import de.clickism.clicksigns.entity.RoadSignBlockEntityRenderer;
 import de.clickism.clicksigns.network.RoadSignUpdatePacket;
 import de.clickism.clicksigns.platform.Platform;
 import de.clickism.clicksigns.sign.RoadSign;
@@ -51,6 +52,17 @@ public class SignOverviewScreen extends UiScreen<SignOverviewScreen> implements 
             roadSign = RoadSign.createDefault();
         }
         this.roadSign = new EditableRoadSign(roadSign);
+        this.roadSign.onSignChanged(this::updatePreview);
+    }
+
+    private void updatePreview() {
+        RoadSignBlockEntityRenderer.setPreview(blockPos, roadSign.build());
+    }
+
+    @Override
+    public void handleClose() {
+        RoadSignBlockEntityRenderer.clearPreview();
+        super.handleClose();
     }
 
     @Override
@@ -139,7 +151,8 @@ public class SignOverviewScreen extends UiScreen<SignOverviewScreen> implements 
                                         Platform.network().sendToServer(
                                             new RoadSignUpdatePacket(blockPos, roadSign.build())
                                         );
-                                        // Close screen
+                                        // Clear preview and close screen
+                                        RoadSignBlockEntityRenderer.clearPreview();
                                         this.close();
                                     }),
                                 // Template button
@@ -161,6 +174,7 @@ public class SignOverviewScreen extends UiScreen<SignOverviewScreen> implements 
                                     .onClick(e -> {
                                         new SignEditorScreen(roadSign.build())
                                             .onSignChange(roadSign::copyFrom)
+                                            .onSignPreview(preview -> RoadSignBlockEntityRenderer.setPreview(blockPos, preview))
                                             .open();
                                     })
                             ),

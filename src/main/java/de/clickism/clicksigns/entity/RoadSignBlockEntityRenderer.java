@@ -4,8 +4,10 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import de.clickism.clicksigns.render.RenderContext;
 import de.clickism.clicksigns.render.RoadSignRenderer;
 import de.clickism.clicksigns.sign.RoadSign;
+import de.clickism.clickui.util.Util;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.Vec3;
 
 import static net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING;
@@ -33,10 +35,32 @@ public class RoadSignBlockEntityRenderer
     //implements BlockEntityRenderer<RoadSignBlockEntity>
 {
 
+    private static BlockPos previewPos = null;
+    private static RoadSign previewSign = null;
+
     /**
      * Keep the default road sign cached
      */
     private RoadSign defaultRoadSign = null;
+
+    /**
+     * Sets a client-side preview road sign to render at the given position.
+     *
+     * @param pos      the position of the road sign block entity
+     * @param roadSign the preview road sign to render
+     */
+    public static void setPreview(BlockPos pos, RoadSign roadSign) {
+        previewPos = pos;
+        previewSign = roadSign;
+    }
+
+    /**
+     * Clears any active client-side preview road sign.
+     */
+    public static void clearPreview() {
+        previewPos = null;
+        previewSign = null;
+    }
 
     public RoadSignBlockEntityRenderer(BlockEntityRendererProvider.Context context) {
         // No initialization needed
@@ -125,6 +149,13 @@ public class RoadSignBlockEntityRenderer
      * @return the road sign to render
      */
     private RoadSign roadSignToRender(RoadSignBlockEntity entity) {
+        if (previewPos != null && previewSign != null) {
+            if (Util.currentScreen() == null) {
+                clearPreview();
+            } else if (entity.getBlockPos().equals(previewPos)) {
+                return previewSign;
+            }
+        }
         var roadSign = entity.roadSign();
         if (roadSign == null) {
             roadSign = getOrCreateDefault();
