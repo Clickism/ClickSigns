@@ -23,6 +23,11 @@ public class CollapsibleSection extends UiComponent<CollapsibleSection> implemen
         this.content = content;
     }
 
+    public CollapsibleSection collapsed(boolean isCollapsed) {
+        collapsed.update(isCollapsed);
+        return this;
+    }
+
     public CollapsibleSection bind(CollapseState state, String key) {
         collapsed.update(state.isCollapsed(key));
         onToggle = next -> state.setCollapsed(key, next);

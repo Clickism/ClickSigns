@@ -7,6 +7,7 @@ import de.clickism.clickui.elements.Box;
 import de.clickism.clickui.elements.Button;
 import de.clickism.clickui.elements.Text;
 import de.clickism.clickui.layout.Align;
+import de.clickism.clickui.style.Border;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 
@@ -84,6 +85,8 @@ public interface CommonComponents extends BaseComponents {
             .padding(4)
             .style(style()
                 .backgroundColor(UiColor.BLACK_A50)
+                .borderPositionLeft(Border.Position.INSIDE)
+                .borderPositionRight(Border.Position.INSIDE)
                 .borderColor(UiColor.LIGHT_GRAY.alpha(0.5f)));
     }
 

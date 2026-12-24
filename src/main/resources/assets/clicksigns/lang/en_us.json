@@ -22,6 +22,7 @@
   "clicksigns.ui.drag": "Drag",
   "clicksigns.ui.ctrl": "Ctrl",
   "clicksigns.ui.delete": "Delete",
+  "clicksigns.ui.search": "Search...",
 
   "clicksigns.ui.textureList.tooltip.leftClick": "Select texture",
 
@@ -45,6 +46,14 @@
   "clicksigns.ui.textures.flip": "Flip",
   "clicksigns.ui.textures.static": "(Static)",
   "clicksigns.ui.textures.tileset": "(Tileset)",
+  "clicksigns.ui.textures.signTextures": "Sign Textures",
+  "clicksigns.ui.textures.gameTextures": "Game Textures",
+  "clicksigns.ui.textures.noResults": "No textures found",
+  "clicksigns.ui.textures.game.other": "Other",
+  "clicksigns.ui.textures.game.other.mobEffects": "Status Effects",
+  "clicksigns.ui.textures.game.other.paintings": "Paintings",
+  "clicksigns.ui.textures.game.other.items": "Items",
+  "clicksigns.ui.textures.game.other.blocks": "Blocks",
 
   "clicksigns.editor.sign.elements.header": "Add Elements",
   "clicksigns.editor.sign.elements.addSymbol": "Add Symbol",

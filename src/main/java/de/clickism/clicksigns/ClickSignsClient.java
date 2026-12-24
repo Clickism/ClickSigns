@@ -7,6 +7,7 @@ import de.clickism.clicksigns.sign.reload.texture.TexturePresetsListener;
 import de.clickism.clicksigns.sign.reload.texture.TextureReloadListener;
 import de.clickism.clicksigns.sign.template.LocalTemplateManager;
 import de.clickism.clicksigns.sign.texture.source.TextureCache;
+import de.clickism.clicksigns.ui.screen.texture.GameTextureCatalog;
 import de.clickism.configured.LoadPolicy;
 
 /**
@@ -31,6 +32,7 @@ public class ClickSignsClient {
         Platform.get().addReloadListener(manager -> {
             TextureCache.clear(); // Clear texture caches on resource reload
             SignLayoutCache.clear(); // Clear cached element layouts (font/texture sizes may change)
+            GameTextureCatalog.clearCache(); // Clear cached game texture catalog
         });
         Platform.get().addReloadListener(new PackListener());
         Platform.get().addReloadListener(new TexturePresetsListener());

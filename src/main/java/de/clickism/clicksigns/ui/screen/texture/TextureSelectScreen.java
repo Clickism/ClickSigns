@@ -1,93 +1,137 @@
 package de.clickism.clicksigns.ui.screen.texture;
 
-import de.clickism.clicksigns.registry.Category;
-import de.clickism.clicksigns.registry.SignRegistries;
-import de.clickism.clicksigns.sign.Symbol;
+import de.clickism.clicksigns.ClickSignsUiConfig;
 import de.clickism.clicksigns.sign.color.ColorResolver;
 import de.clickism.clicksigns.sign.texture.TextureType;
 import de.clickism.clicksigns.sign.texture.source.TextureSource;
 import de.clickism.clicksigns.ui.UiConstants;
 import de.clickism.clicksigns.ui.UiUtil;
+import de.clickism.clicksigns.ui.components.CollapseState;
 import de.clickism.clicksigns.ui.components.CommonComponents;
-import de.clickism.clicksigns.util.Scale;
+import de.clickism.clicksigns.ui.components.SearchBar;
+import de.clickism.clickui.State;
 import de.clickism.clickui.UiColor;
+import de.clickism.clickui.UiElement;
 import de.clickism.clickui.UiScreen;
 import de.clickism.clickui.layout.Align;
-import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Collection;
-import java.util.HashMap;
-import java.util.Map;
+import java.util.List;
 import java.util.function.Consumer;
-import java.util.stream.Stream;
+import java.util.function.Supplier;
 
-import static de.clickism.clicksigns.ui.components.TextureButton.TEXTURE_SIZE;
 import static de.clickism.clicksigns.util.ComponentUtil.t;
 
 /**
- * A screen that allows the user to select a texture from a list of available textures.
- * The screen displays a title, a scrollable list of textures, and handles texture selection events
+ * A screen that allows the user to select a texture from sign packs or in-game textures.
+ * The screen displays a title, top category tabs (Sign Textures / Game Textures), a search bar,
+ * and a scrollable categorized {@link TextureList}.
  */
 public class TextureSelectScreen extends UiScreen<TextureSelectScreen> implements CommonComponents {
+    private static final int PANEL_WIDTH = 300;
+
     private final Component title;
-    private final Collection<TextureList.Entry> entries;
+    private final List<TextureList.Section> signSections;
     private final UiColor backgroundColor;
-    private Consumer<TextureList.Entry> onTextureSelected = entry -> {};
-    private float textureScale = UiConstants.UI_SCALE;
+    private Consumer<TextureSource> onTextureSelected = source -> {};
+    private @Nullable Supplier<List<TextureList.Section>> gameSectionsSupplier;
 
-    private final Map<Category<?>, Component> categoryDescriptions = new HashMap<>();
+    private final State<Boolean> showGameTextures = state(false);
+    private final State<String> searchQuery = state("");
+    private final CollapseState signCollapseState = CollapseState.ofConfig(
+        ClickSignsUiConfig.CONFIG,
+        ClickSignsUiConfig.COLLAPSED_TEXTURE_GROUPS
+    );
+    private final CollapseState gameCollapseState = CollapseState.inMemory(true);
 
-    public TextureSelectScreen(Component title, Collection<TextureList.Entry> entries, UiColor backgroundColor) {
+    public TextureSelectScreen(
+        Component title,
+        List<TextureList.Section> signSections,
+        UiColor backgroundColor
+    ) {
         this.title = title;
-        this.entries = entries;
+        this.signSections = signSections;
         this.backgroundColor = backgroundColor;
     }
 
-    public TextureSelectScreen onTextureSelected(Consumer<TextureList.Entry> onTextureSelected) {
+    public TextureSelectScreen onTextureSelected(Consumer<TextureSource> onTextureSelected) {
         this.onTextureSelected = onTextureSelected;
         return this;
     }
 
-    public TextureSelectScreen textureScale(float textureScale) {
-        this.textureScale = textureScale;
-        invalidateTree();
-        return this;
-    }
-
-    public TextureSelectScreen categoryDescriptions(Map<Category<?>, Component> categoryDescriptions) {
-        this.categoryDescriptions.clear();
-        this.categoryDescriptions.putAll(categoryDescriptions);
+    public TextureSelectScreen withGameTextures(ColorResolver colorResolver) {
+        this.gameSectionsSupplier = () -> GameTextureCatalog.sections(colorResolver);
         return this;
     }
 
     @Override
     public void build() {
+        boolean hasGameTextures = gameSectionsSupplier != null;
+        boolean showingGame = hasGameTextures && showGameTextures.get();
+        var sections = showingGame ? gameSectionsSupplier.get() : signSections;
+        var collapseState = showingGame ? gameCollapseState : signCollapseState;
+
         this.alignCenter()
             .grow()
             .padding(8)
-            .childGap(8)
+            .childGap(6)
             .children(
                 islandHeader(title),
+                hasGameTextures ? categoryToggleBar() : null,
+                memo("search-bar", () -> new SearchBar()
+                    .onQueryChanged(searchQuery::update)
+                    .maxWidth(PANEL_WIDTH)),
                 darkBoxOutlined()
                     .grow()
                     .scrollable(false)
                     .maxHeight(400)
                     .crossAlign(Align.CENTER)
-                    .maxWidth(300)
+                    .maxWidth(PANEL_WIDTH)
                     .padding(0)
                     .style(style()
                         .backgroundColor(backgroundColor))
                     .children(
-                        new TextureList(entries, textureScale)
-                            .onTextureSelected(texture -> {
-                                onTextureSelected.accept(texture);
+                        new TextureList(sections)
+                            .collapseState(collapseState)
+                            .filter(searchQuery.get())
+                            .onTextureSelected(source -> {
+                                onTextureSelected.accept(source);
                                 close();
                             })
-                            .categoryDescriptions(categoryDescriptions)
                             .grow()
                     )
+            );
+    }
+
+    private UiElement<?> categoryToggleBar() {
+        return box()
+            .horizontal()
+            .growWidth()
+            .maxWidth(PANEL_WIDTH)
+            .childGap(4)
+            .children(
+                button(t("clicksigns.ui.textures.signTextures"))
+                    .growWidth()
+                    .style(style()
+                        .when(context -> showGameTextures.get(), style()
+                            .alpha(UiConstants.INACTIVE_ALPHA)))
+                    .onClick(event -> {
+                        if (showGameTextures.get()) {
+                            showGameTextures.update(false);
+                        }
+                    }),
+                button(t("clicksigns.ui.textures.gameTextures"))
+                    .growWidth()
+                    .style(style()
+                        .when(context -> !showGameTextures.get(), style()
+                            .alpha(UiConstants.INACTIVE_ALPHA)))
+                    .onClick(event -> {
+                        if (!showGameTextures.get()) {
+                            showGameTextures.update(true);
+                        }
+                    })
             );
     }
 
@@ -143,67 +187,14 @@ public class TextureSelectScreen extends UiScreen<TextureSelectScreen> implement
         Collection<TextureType> categoriesToShow,
         Consumer<TextureSource> onTextureSelected
     ) {
-        var categoryDescriptions = new HashMap<Category<?>, Component>();
-        var entries = categoriesToShow.stream()
-            .flatMap(category -> {
-                var categoryEntries = entriesForCategory(category, colorResolver).toList();
-                var description = categoryDescriptionFor(category);
-                if (description != null) {
-                    categoryEntries.forEach(entry -> {
-                        for (var c = entry.category(); c != null; c = c.parent()) {
-                            categoryDescriptions.putIfAbsent(c, description);
-                        }
-                    });
-                }
-                return categoryEntries.stream();
-            })
-            .toList();
-        return new TextureSelectScreen(t("clicksigns.ui.textureButton.textureMenu.header"), entries, backgroundColor)
-            .textureScale(categoriesToShow.contains(TextureType.SYMBOL)
-                ? 3.0f
-                : 2.0f)
-            .categoryDescriptions(categoryDescriptions)
-            .onTextureSelected(entry -> {
-                if (entry == null) return;
-                var texture = SignRegistries.TEXTURES.get(entry.identifier());
-                if (texture == null) return;
-                onTextureSelected.accept(texture.textureSource().resize(TEXTURE_SIZE, TEXTURE_SIZE));
-            });
-    }
-
-    /**
-     * Returns a stream of TextureList.Entry objects for the given texture type.
-     *
-     * @param type          the texture type to retrieve entries for
-     * @param colorResolver the color resolver to apply to the textures
-     * @return a stream of TextureList.Entry objects for the specified type
-     */
-    private static Stream<TextureList.Entry> entriesForCategory(TextureType type, ColorResolver colorResolver) {
-        return SignRegistries.TEXTURES.all().stream()
-            .filter(texture -> texture.type() == type)
-            .map(texture -> {
-                var resolved = texture.textureSource()
-                    .resizeAtLeast(TEXTURE_SIZE, TEXTURE_SIZE)
-                    .resolve(colorResolver);
-                var displayScale = texture instanceof Symbol symbol
-                    ? symbol.defaultScale()
-                    : Scale.ONE;
-                return TextureList.entry(
-                    resolved,
-                    texture.identifier(),
-                    texture.resolveCategory(),
-                    displayScale
-                );
-            });
-    }
-
-    private static @Nullable Component categoryDescriptionFor(TextureType category) {
-        return switch (category) {
-            case TILESET -> t("clicksigns.ui.textures.tileset").copy()
-                .withStyle(ChatFormatting.DARK_GRAY);
-            case STATIC -> t("clicksigns.ui.textures.static").copy()
-                .withStyle(ChatFormatting.DARK_GRAY);
-            default -> null;
-        };
+        float textureScale = categoriesToShow.contains(TextureType.SYMBOL) ? 3.0f : 2.0f;
+        var signSections = TextureTree.build(categoriesToShow, colorResolver, textureScale);
+        return new TextureSelectScreen(
+            t("clicksigns.ui.textureButton.textureMenu.header"),
+            signSections,
+            backgroundColor
+        )
+            .withGameTextures(colorResolver)
+            .onTextureSelected(onTextureSelected);
     }
 }

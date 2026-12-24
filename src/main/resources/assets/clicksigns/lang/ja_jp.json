@@ -22,6 +22,7 @@
   "clicksigns.ui.drag": "ドラッグ",
   "clicksigns.ui.ctrl": "Ctrl",
   "clicksigns.ui.delete": "Delete",
+  "clicksigns.ui.search": "検索...",
 
   "clicksigns.ui.textureList.tooltip.leftClick": "テクスチャを選択",
 
@@ -45,6 +46,14 @@
   "clicksigns.ui.textures.flip": "反転",
   "clicksigns.ui.textures.static": "（静的）",
   "clicksigns.ui.textures.tileset": "（タイルセット）",
+  "clicksigns.ui.textures.signTextures": "看板テクスチャ",
+  "clicksigns.ui.textures.gameTextures": "ゲームテクスチャ",
+  "clicksigns.ui.textures.noResults": "テクスチャが見つかりません",
+  "clicksigns.ui.textures.game.other": "その他",
+  "clicksigns.ui.textures.game.other.mobEffects": "ステータス効果",
+  "clicksigns.ui.textures.game.other.paintings": "絵画",
+  "clicksigns.ui.textures.game.other.items": "アイテム",
+  "clicksigns.ui.textures.game.other.blocks": "ブロック",
 
   "clicksigns.editor.sign.elements.header": "要素を追加",
   "clicksigns.editor.sign.elements.addSymbol": "図柄を追加",
