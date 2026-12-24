@@ -71,13 +71,15 @@ public class SymbolView extends UiComponent<SymbolView>
         var current = symbolElement.current();
         if (!(current instanceof SymbolElement symbol)) return;
         if (event.isLeftClick()) {
-            // Cycle to next symbol in the same category
-            if (!(symbol.resolveSymbol().nextInCategory() instanceof Symbol nextSymbol)) return;
+            // Cycle to next symbol in the same category (only for registered symbols)
+            var currentSymbol = symbol.resolveSymbol();
+            if (currentSymbol.isError()) return;
+            if (!(currentSymbol.nextInCategory() instanceof Symbol nextSymbol)) return;
             sign.updateSymbolElement(
                 symbolElement.id(),
                 element -> element.withTextureSource(nextSymbol.textureSource())
                     // Only change scale if scale wasn't changed from default
-                    .withScale(element.scale().equals(element.resolveSymbol().defaultScale())
+                    .withScale(element.scale().equals(currentSymbol.defaultScale())
                         ? nextSymbol.defaultScale()
                         : element.scale())
             );

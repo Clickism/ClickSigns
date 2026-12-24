@@ -35,4 +35,13 @@ public record Symbol(
     public TextureType type() {
         return TextureType.SYMBOL;
     }
+
+    /**
+     * Checks if this symbol is the error symbol.
+     *
+     * @return true if this symbol is the error symbol, false otherwise
+     */
+    public boolean isError() {
+        return this.equals(ERROR_SYMBOL);
+    }
 }

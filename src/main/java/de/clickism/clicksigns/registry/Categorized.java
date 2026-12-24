@@ -48,6 +48,6 @@ public interface Categorized<T extends Identifiable & Categorized<T>> extends Id
         int index = items.indexOf(this.identifier());
         if (index == -1) return (T) this;
         var nextId = items.get((index + 1) % items.size());
-        return registry().getOrThrow(nextId);
+        return registry().getOrDefault(nextId, (T) this);
     }
 }

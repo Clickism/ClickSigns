@@ -85,6 +85,17 @@ public class Registry<T extends Identifiable> {
     }
 
     /**
+     * Gets the entry with the given identifier, or the given default entry if it doesn't exist.
+     *
+     * @param id           the identifier of the entry to get
+     * @param defaultEntry the default entry to return if the identifier doesn't exist
+     * @return the entry with the given identifier, or the default entry if it doesn't exist
+     */
+    public T getOrDefault(Identifier id, T defaultEntry) {
+        return entries.getOrDefault(id, defaultEntry);
+    }
+
+    /**
      * Gets all registered entries in the registry.
      *
      * @return unmodifiable collection of all registered entries
