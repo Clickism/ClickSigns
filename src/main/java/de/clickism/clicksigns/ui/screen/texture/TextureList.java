@@ -37,7 +37,7 @@ import static de.clickism.clicksigns.util.ComponentUtil.t;
  * Used for both sign pack textures and in-game textures.
  */
 public class TextureList extends UiComponent<TextureList> implements CommonComponents {
-    private static final int AUTO_EXPAND_LIMIT = 10;
+    private static final int AUTO_EXPAND_LIMIT = 200;
 
     private static final UiColor TOP_BORDER = UiColor.LIGHT_GRAY.alpha(0.6f);
     private static final UiColor NESTED_BORDER = UiColor.GRAY.alpha(0.5f);

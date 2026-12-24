@@ -135,7 +135,7 @@ public class SearchBar extends UiComponent<SearchBar> implements CommonComponent
                 field,
                 !query.get().isEmpty()
                     ? button("✕")
-                        .width(18)
+                        .size(20)
                         .buttonColor(UiColor.GRAY)
                         .onClick(event -> clearQuery())
                     : null
