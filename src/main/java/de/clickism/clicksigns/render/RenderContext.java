@@ -168,8 +168,8 @@ public final class RenderContext {
      */
     public void withTextTransform(Font font, Runnable action) {
         withPose(() -> {
-            rotate(Axis.YP, 180);
-            rotate(Axis.ZP, 180);
+            stack.translate(0, 0, elementStep / 2);
+            stack.scale(1, -1, elementStep * RenderConstants.TEXT_Z_SCALE_FACTOR);
             stack.translate(0, -font.lineHeight, 0);
             action.run();
         });
@@ -203,34 +203,32 @@ public final class RenderContext {
         int backgroundColor,
         int outlineColor
     ) {
-        withTranslation(0, 0, -elementStep / 2, () -> {
-            //? if >=26.1 {
-            source.order(order).submitText(
-                stack,
-                x, y,
-                string,
-                shadow,
-                mode,
-                lightCoords,
-                color,
-                backgroundColor,
-                outlineColor
-            );
-            //?} else {
-            /*var font = Util.font();
-            font.drawInBatch(
-                string,
-                x, y,
-                color,
-                shadow,
-                stack.last().pose(),
-                source,
-                mode,
-                backgroundColor,
-                lightCoords
-            );
-            *///?}
-        });
+        //? if >=26.1 {
+        source.order(order).submitText(
+            stack,
+            x, y,
+            string,
+            shadow,
+            mode,
+            lightCoords,
+            color,
+            backgroundColor,
+            outlineColor
+        );
+        //?} else {
+        /*var font = Util.font();
+        font.drawInBatch(
+            string,
+            x, y,
+            color,
+            shadow,
+            stack.last().pose(),
+            source,
+            mode,
+            backgroundColor,
+            lightCoords
+        );
+        *///?}
     }
 }
 //~}

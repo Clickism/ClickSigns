@@ -21,9 +21,9 @@ import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 //?} else {
-//import net.minecraft.client.Minecraft;
-//import net.minecraft.client.renderer.MultiBufferSource;
-//?}
+/*import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.MultiBufferSource;
+*///?}
 
 /**
  * Renderer for road signs

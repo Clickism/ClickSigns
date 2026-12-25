@@ -26,6 +26,12 @@ public class RenderConstants {
      * Base render order for the sign surface, to ensure it is rendered before any elements.
      */
     public static final int BASE_ORDER = 0;
+    /**
+     * Multiplier applied to {@link #elementStep(float)} to scale font-space Z offsets
+     * (such as bold's +0.001f and underline/strikethrough's +0.01f) into the remaining
+     * half-step of a text element's depth layer.
+     */
+    public static final float TEXT_Z_SCALE_FACTOR = 25f;
 
     /**
      * Computes the per-layer Z separation for a sign at the given distance from the camera.
