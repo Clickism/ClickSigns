@@ -89,15 +89,10 @@ public class TextureList extends UiComponent<TextureList> implements CommonCompo
         var displayScale = item.displayScale().apply(texture);
         var baseTooltip = buildItemTooltip(item, false);
         var shiftTooltip = buildItemTooltip(item, true);
-
-        return new Box() {
-            @Override
-            public UiElement<?> tooltip() {
-                return KeyUtil.hasShiftDown()
-                    ? shiftTooltip
-                    : baseTooltip;
-            }
-        }
+        return box()
+            .tooltip(() -> KeyUtil.hasShiftDown()
+                ? shiftTooltip
+                : baseTooltip)
             .children(UiUtil.imageOf(texture, displayScale))
             .style(style()
                 .whenHovered(style()

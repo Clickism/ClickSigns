@@ -28,7 +28,8 @@ public class ImageWithPicker extends UiComponent<ImageWithPicker> implements Com
     private final Image image;
     private final int size;
     private @Nullable de.clickism.clickui.elements.Image imageElement;
-    private @Nullable Integer hoveredPixel = null;
+    private @Nullable Integer cachedTooltipPixel = null;
+    private @Nullable UiElement<?> cachedTooltipElement = null;
 
     private @Nullable UiElement<?> extraTooltip = null;
     private @Nullable Overlay overlay = null;
@@ -44,9 +45,12 @@ public class ImageWithPicker extends UiComponent<ImageWithPicker> implements Com
         this.texture = source.resolve(colorResolver);
         this.image = source.resolveImage(colorResolver);
         this.size = imageSize;
+        this.tooltip(this::resolveTooltip);
         this.onClick(event -> {
-            if (event.isLeftClick() && hoveredPixel != null) {
-                var colorHex = String.format("#%06x", (0xFFFFFF & hoveredPixel));
+            if (!event.isLeftClick()) return;
+            var pixel = pixelAt(event.x(), event.y());
+            if (pixel != null) {
+                var colorHex = String.format("#%06x", (0xFFFFFF & pixel));
                 UiUtil.copyToClipboard(colorHex);
                 event.playSound();
             }
@@ -55,9 +59,7 @@ public class ImageWithPicker extends UiComponent<ImageWithPicker> implements Com
 
     public ImageWithPicker extraTooltip(@Nullable UiElement<?> extraTooltip) {
         this.extraTooltip = extraTooltip;
-        if (hoveredPixel != null) {
-            tooltip(tooltipToShow());
-        }
+        this.cachedTooltipElement = null;
         return this;
     }
 
@@ -69,8 +71,6 @@ public class ImageWithPicker extends UiComponent<ImageWithPicker> implements Com
 
     @Override
     protected void build() {
-        this.hoveredPixel = null;
-        this.tooltip((UiElement<?>) null);
         this.imageElement = UiUtil.imageOf(texture)
             .grow()
             .maxWidth(size)
@@ -98,33 +98,34 @@ public class ImageWithPicker extends UiComponent<ImageWithPicker> implements Com
             .children(imageElement);
     }
 
-    @Override
-    public void render(RenderContext context) {
-        var previousPixel = hoveredPixel;
-        if (!state().hovered() || imageElement == null) {
-            hoveredPixel = null;
-        } else {
-            var bounds = imageElement.imageRenderBounds();
-            if (bounds.isEmpty()) {
-                hoveredPixel = null;
-            } else {
-                int imageX = Mth.floor((context.mouseX() - bounds.x()) * (image.width() / (float) bounds.width()));
-                int imageY = Mth.floor((context.mouseY() - bounds.y()) * (image.height() / (float) bounds.height()));
-                if (imageX >= 0 && imageX < image.width() && imageY >= 0 && imageY < image.height()) {
-                    hoveredPixel = image.pixelAt(imageX, imageY);
-                } else {
-                    hoveredPixel = null;
-                }
-            }
+    private @Nullable Integer pixelAt(int mouseX, int mouseY) {
+        if (imageElement == null || image == null) return null;
+        var bounds = imageElement.imageRenderBounds();
+        if (bounds.isEmpty()) return null;
+        int imageX = Mth.floor((mouseX - bounds.x()) * (image.width() / (float) bounds.width()));
+        int imageY = Mth.floor((mouseY - bounds.y()) * (image.height() / (float) bounds.height()));
+        if (imageX >= 0 && imageX < image.width() && imageY >= 0 && imageY < image.height()) {
+            return image.pixelAt(imageX, imageY);
         }
-        if (!Objects.equals(previousPixel, hoveredPixel)) {
-            tooltip(tooltipToShow());
-        }
+        return null;
     }
 
-    private @Nullable UiElement<?> tooltipToShow() {
-        if (hoveredPixel == null) return null;
-        var colorHex = l(String.format("#%06x", (0xFFFFFF & hoveredPixel)));
+    private @Nullable UiElement<?> resolveTooltip(RenderContext context) {
+        var pixel = pixelAt(context.mouseX(), context.mouseY());
+        if (pixel == null) {
+            cachedTooltipPixel = null;
+            cachedTooltipElement = null;
+            return null;
+        }
+        if (!Objects.equals(cachedTooltipPixel, pixel) || cachedTooltipElement == null) {
+            cachedTooltipPixel = pixel;
+            cachedTooltipElement = buildTooltip(pixel);
+        }
+        return cachedTooltipElement;
+    }
+
+    private UiElement<?> buildTooltip(int pixel) {
+        var colorHex = l(String.format("#%06x", (0xFFFFFF & pixel)));
         var colorBox = box()
             .horizontal()
             .childGap(2)
@@ -132,7 +133,7 @@ public class ImageWithPicker extends UiComponent<ImageWithPicker> implements Com
             .children(
                 box()
                     .size(10)
-                    .style(style().backgroundColor(UiColor.rgba(hoveredPixel))),
+                    .style(style().backgroundColor(UiColor.rgba(pixel))),
                 text(colorHex).padding(1, 0, 0, 0)
             );
         return box()
