@@ -32,6 +32,7 @@ public class EditableRoadSign {
     private Alignment alignment;
     private AxisValues offsets;
     private AxisValues rotation;
+    private boolean glowing;
 
     /**
      * Creates a new EditableRoadSign with the specified properties.
@@ -176,6 +177,25 @@ public class EditableRoadSign {
      */
     public void rotation(AxisValues rotation) {
         this.rotation = rotation;
+        notifyListeners();
+    }
+
+    /**
+     * Gets whether the road sign renders at full brightness.
+     *
+     * @return true if the road sign is glowing, false otherwise
+     */
+    public boolean glowing() {
+        return glowing;
+    }
+
+    /**
+     * Sets whether the road sign renders at full brightness.
+     *
+     * @param glowing true to render at full brightness, false otherwise
+     */
+    public void glowing(boolean glowing) {
+        this.glowing = glowing;
         notifyListeners();
     }
 
@@ -389,6 +409,7 @@ public class EditableRoadSign {
         this.alignment = roadSign.alignment();
         this.offsets = roadSign.offsets();
         this.rotation = roadSign.rotation();
+        this.glowing = roadSign.glowing();
         this.elements.clear();
         // Convert elements to editable elements
         for (SignElement element : roadSign.elements()) {
@@ -407,6 +428,6 @@ public class EditableRoadSign {
         List<SignElement> fixedElements = elements.values().stream()
             .map(Editable::current)
             .toList();
-        return new RoadSign(frontSource, backSource, fixedElements, alignment, offsets, rotation);
+        return new RoadSign(frontSource, backSource, fixedElements, alignment, offsets, rotation, glowing);
     }
 }

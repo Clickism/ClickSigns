@@ -57,6 +57,7 @@ import java.util.Objects;
  * @param alignment   alignment of the road sign
  * @param offsets     3D render offsets of the road sign in pixels
  * @param rotation    3D render rotation of the road sign in degrees
+ * @param glowing     whether the road sign renders at full brightness
  */
 public record RoadSign(
     TextureSource frontSource,
@@ -64,7 +65,8 @@ public record RoadSign(
     List<SignElement> elements,
     Alignment alignment,
     AxisValues offsets,
-    AxisValues rotation
+    AxisValues rotation,
+    boolean glowing
 ) implements PixelSized {
     public static final Size MIN_SIGN_SIZE = new Size(6, 6);
     public static final Size MAX_SIGN_SIZE = new Size(144, 144); // 9 Blocks
@@ -130,7 +132,8 @@ public record RoadSign(
             ),
             DEFAULT_ALIGNMENT,
             AxisValues.ZERO,
-            AxisValues.ZERO
+            AxisValues.ZERO,
+            false
         );
     }
 
@@ -249,7 +252,7 @@ public record RoadSign(
             }
             elements = newElements;
         }
-        return new RoadSign(frontSource, backSource, elements, alignment, offsets, rotation);
+        return new RoadSign(frontSource, backSource, elements, alignment, offsets, rotation, glowing);
     }
 
     /**
@@ -261,7 +264,7 @@ public record RoadSign(
      * @return a new road sign with the updated back texture
      */
     public RoadSign withBack(TextureSource backSource) {
-        return new RoadSign(frontSource, backSource, elements, alignment, offsets, rotation);
+        return new RoadSign(frontSource, backSource, elements, alignment, offsets, rotation, glowing);
     }
 
     /**
@@ -271,7 +274,7 @@ public record RoadSign(
      * @return a new road sign with the updated elements
      */
     public RoadSign withElements(Collection<SignElement> elements) {
-        return new RoadSign(frontSource, backSource, new ArrayList<>(elements), alignment, offsets, rotation);
+        return new RoadSign(frontSource, backSource, new ArrayList<>(elements), alignment, offsets, rotation, glowing);
     }
 
     /**
@@ -281,7 +284,7 @@ public record RoadSign(
      * @return a new road sign with the updated alignment
      */
     public RoadSign withAlignment(Alignment alignment) {
-        return new RoadSign(frontSource, backSource, elements, alignment, offsets, rotation);
+        return new RoadSign(frontSource, backSource, elements, alignment, offsets, rotation, glowing);
     }
 
     /**
@@ -291,7 +294,7 @@ public record RoadSign(
      * @return a new road sign with the updated offsets
      */
     public RoadSign withOffsets(AxisValues offsets) {
-        return new RoadSign(frontSource, backSource, elements, alignment, offsets, rotation);
+        return new RoadSign(frontSource, backSource, elements, alignment, offsets, rotation, glowing);
     }
 
     /**
@@ -301,6 +304,16 @@ public record RoadSign(
      * @return a new road sign with the updated rotation
      */
     public RoadSign withRotation(AxisValues rotation) {
-        return new RoadSign(frontSource, backSource, elements, alignment, offsets, rotation);
+        return new RoadSign(frontSource, backSource, elements, alignment, offsets, rotation, glowing);
+    }
+
+    /**
+     * Creates a new road sign with the given glowing state.
+     *
+     * @param glowing whether the road sign renders at full brightness
+     * @return a new road sign with the updated glowing state
+     */
+    public RoadSign withGlowing(boolean glowing) {
+        return new RoadSign(frontSource, backSource, elements, alignment, offsets, rotation, glowing);
     }
 }

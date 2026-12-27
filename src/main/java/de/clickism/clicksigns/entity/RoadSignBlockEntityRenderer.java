@@ -1,6 +1,7 @@
 package de.clickism.clicksigns.entity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import de.clickism.clicksigns.render.RenderConstants;
 import de.clickism.clicksigns.render.RenderContext;
 import de.clickism.clicksigns.render.RoadSignRenderer;
 import de.clickism.clicksigns.sign.RoadSign;
@@ -29,7 +30,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
  * Renderer for road signs
  */
 public class RoadSignBlockEntityRenderer
-    //? if >= 26.1 {
+    //? if >=26.1 {
     implements BlockEntityRenderer<RoadSignBlockEntity, RoadSignBlockEntityRenderer.RenderState>
     //?} else
     //implements BlockEntityRenderer<RoadSignBlockEntity>
@@ -77,8 +78,11 @@ public class RoadSignBlockEntityRenderer
     ) {
         var roadSign = state.roadSign;
         var direction = state.direction;
+        var light = roadSign.glowing()
+            ? RenderConstants.FULL_BRIGHT
+            : state.lightCoords;
         var renderer = new RoadSignRenderer(
-            new RenderContext(poseStack, submitNodeCollector, state.lightCoords, direction, state.cameraDistance),
+            new RenderContext(poseStack, submitNodeCollector, light, direction, state.cameraDistance),
             roadSign
         );
         renderer.render();
@@ -124,8 +128,9 @@ public class RoadSignBlockEntityRenderer
         var roadSign = roadSignToRender(entity);
         var direction = entity.getBlockState().getValue(HORIZONTAL_FACING);
         var cameraPosition = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
+        var effectiveLight = roadSign.glowing() ? RenderConstants.FULL_BRIGHT : light;
         var renderer = new RoadSignRenderer(
-            new RenderContext(stack, source, light, direction, cameraDistance(entity, cameraPosition)),
+            new RenderContext(stack, source, effectiveLight, direction, cameraDistance(entity, cameraPosition)),
             roadSign
         );
         renderer.render();

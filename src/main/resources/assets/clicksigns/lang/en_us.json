@@ -50,6 +50,7 @@
 
   "clicksigns.editor.sign.header": "Road Sign",
   "clicksigns.editor.sign.textures": "Sign Textures",
+  "clicksigns.editor.sign.glowing": "Glowing",
   "clicksigns.ui.textures.front": "Front",
   "clicksigns.ui.textures.back": "Back",
   "clicksigns.ui.textures.edit": "Edit",

@@ -46,6 +46,11 @@ class SignPropertyControls extends UiComponent<SignPropertyControls> implements 
                 .onFrontSelected(roadSign::frontSource)
                 .onBackSelected(roadSign::backSource)
                 .maskBack(),
+            checkboxWithText(
+                t("clicksigns.editor.sign.glowing"),
+                roadSign.glowing(),
+                roadSign::glowing
+            ),
             // Add element controls
             smallHeader(t("clicksigns.editor.sign.elements.header")),
 

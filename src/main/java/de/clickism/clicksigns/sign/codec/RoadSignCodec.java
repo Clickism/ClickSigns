@@ -54,6 +54,9 @@ public interface RoadSignCodec {
                             AxisValues.codec().writeTag(rotation, sign.rotation());
                         });
                     }
+                    if (sign.glowing()) {
+                        tag.putBoolean("glowing", true);
+                    }
                 },
                 (tag) -> {
                     var frontTag = tag.getTag("front").orElseThrow();
@@ -78,7 +81,8 @@ public interface RoadSignCodec {
                         .map(AxisValues.codec()::readTagOrThrow)
                         .orElseThrow()
                         : AxisValues.ZERO;
-                    return new RoadSign(front, back, new ArrayList<>(elements), alignment, offsets, rotation);
+                    var glowing = tag.getBoolean("glowing").orElse(false);
+                    return new RoadSign(front, back, new ArrayList<>(elements), alignment, offsets, rotation, glowing);
                 }
             ),
             PacketCodec.of(
@@ -89,6 +93,7 @@ public interface RoadSignCodec {
                     buf.writeInt(sign.alignment().ordinal());
                     AxisValues.codec().writePacket(buf, sign.offsets());
                     AxisValues.codec().writePacket(buf, sign.rotation());
+                    buf.writeBoolean(sign.glowing());
                 },
                 (buf) -> {
                     var front = TextureSource.codec().readPacket(buf);
@@ -97,7 +102,8 @@ public interface RoadSignCodec {
                     var alignment = Alignment.values()[buf.readInt()];
                     var offsets = AxisValues.codec().readPacket(buf);
                     var rotation = AxisValues.codec().readPacket(buf);
-                    return new RoadSign(front, back, elements, alignment, offsets, rotation);
+                    var glowing = buf.readBoolean();
+                    return new RoadSign(front, back, elements, alignment, offsets, rotation, glowing);
                 }
             )
         );

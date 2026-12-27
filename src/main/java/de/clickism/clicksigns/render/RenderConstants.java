@@ -27,6 +27,10 @@ public class RenderConstants {
      */
     public static final int BASE_ORDER = 0;
     /**
+     * Packed full-bright lightmap coordinates (sky light 15, block light 15).
+     */
+    public static final int FULL_BRIGHT = 0x00F000F0;
+    /**
      * Multiplier applied to {@link #elementStep(float)} to scale font-space Z offsets
      * (such as bold's +0.001f and underline/strikethrough's +0.01f) into the remaining
      * half-step of a text element's depth layer.

@@ -50,6 +50,7 @@
 
   "clicksigns.editor.sign.header": "道路標識",
   "clicksigns.editor.sign.textures": "看板のテクスチャ",
+  "clicksigns.editor.sign.glowing": "発光",
   "clicksigns.ui.textures.front": "前面",
   "clicksigns.ui.textures.back": "背面",
   "clicksigns.ui.textures.edit": "編集",
