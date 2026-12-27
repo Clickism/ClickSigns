@@ -83,6 +83,18 @@ public final class RoadSignRenderer {
             offsetY + offsets.y() / BLOCK_PIXELS,
             offsets.z() / BLOCK_PIXELS
         );
+
+        // Apply rotation around sign center
+        var rotation = roadSign.rotation();
+        if (!rotation.isZero()) {
+            float centerX = roadSign.blockWidth() / 2;
+            float centerY = roadSign.blockHeight() / 2;
+            stack.translate(centerX, centerY, 0);
+            if (rotation.y() != 0) context.rotate(Axis.YP, rotation.y());
+            if (rotation.x() != 0) context.rotate(Axis.XP, -rotation.x());
+            if (rotation.z() != 0) context.rotate(Axis.ZP, -rotation.z());
+            stack.translate(-centerX, -centerY, 0);
+        }
     }
 
     /**

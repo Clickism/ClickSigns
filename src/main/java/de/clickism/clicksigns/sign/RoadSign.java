@@ -9,7 +9,7 @@ import de.clickism.clicksigns.sign.element.TextElement;
 import de.clickism.clicksigns.sign.texture.Texture;
 import de.clickism.clicksigns.sign.texture.source.TextureSource;
 import de.clickism.clicksigns.sign.texture.source.processors.AlphaMask;
-import de.clickism.clicksigns.util.Offsets;
+import de.clickism.clicksigns.util.AxisValues;
 import de.clickism.clicksigns.util.PixelSized;
 import de.clickism.clicksigns.util.Size;
 
@@ -56,23 +56,31 @@ import java.util.Objects;
  * @param elements    elements of the road sign
  * @param alignment   alignment of the road sign
  * @param offsets     3D render offsets of the road sign in pixels
+ * @param rotation    3D render rotation of the road sign in degrees
  */
 public record RoadSign(
     TextureSource frontSource,
     TextureSource backSource,
     List<SignElement> elements,
     Alignment alignment,
-    Offsets offsets
+    AxisValues offsets,
+    AxisValues rotation
 ) implements PixelSized {
     public static final Size MIN_SIGN_SIZE = new Size(6, 6);
     public static final Size MAX_SIGN_SIZE = new Size(144, 144); // 9 Blocks
     public static final int MIN_OFFSET = -16;
     public static final int MAX_OFFSET = 16;
+    public static final int MIN_ROTATION = -180;
+    public static final int MAX_ROTATION = 180;
 
     public RoadSign {
         Objects.requireNonNull(offsets, "offsets cannot be null");
         if (!offsets.isWithinBounds(MIN_OFFSET, MAX_OFFSET)) {
             throw new IllegalArgumentException("offsets must be between " + MIN_OFFSET + " and " + MAX_OFFSET);
+        }
+        Objects.requireNonNull(rotation, "rotation cannot be null");
+        if (!rotation.isWithinBounds(MIN_ROTATION, MAX_ROTATION)) {
+            throw new IllegalArgumentException("rotation must be between " + MIN_ROTATION + " and " + MAX_ROTATION);
         }
     }
 
@@ -121,7 +129,8 @@ public record RoadSign(
                 TextElement.createDefault().withPosition(9, 4).withAlignment(Alignment.CENTER_RIGHT)
             ),
             DEFAULT_ALIGNMENT,
-            Offsets.ZERO
+            AxisValues.ZERO,
+            AxisValues.ZERO
         );
     }
 
@@ -240,7 +249,7 @@ public record RoadSign(
             }
             elements = newElements;
         }
-        return new RoadSign(frontSource, backSource, elements, alignment, offsets);
+        return new RoadSign(frontSource, backSource, elements, alignment, offsets, rotation);
     }
 
     /**
@@ -252,7 +261,7 @@ public record RoadSign(
      * @return a new road sign with the updated back texture
      */
     public RoadSign withBack(TextureSource backSource) {
-        return new RoadSign(frontSource, backSource, elements, alignment, offsets);
+        return new RoadSign(frontSource, backSource, elements, alignment, offsets, rotation);
     }
 
     /**
@@ -262,7 +271,7 @@ public record RoadSign(
      * @return a new road sign with the updated elements
      */
     public RoadSign withElements(Collection<SignElement> elements) {
-        return new RoadSign(frontSource, backSource, new ArrayList<>(elements), alignment, offsets);
+        return new RoadSign(frontSource, backSource, new ArrayList<>(elements), alignment, offsets, rotation);
     }
 
     /**
@@ -272,7 +281,7 @@ public record RoadSign(
      * @return a new road sign with the updated alignment
      */
     public RoadSign withAlignment(Alignment alignment) {
-        return new RoadSign(frontSource, backSource, elements, alignment, offsets);
+        return new RoadSign(frontSource, backSource, elements, alignment, offsets, rotation);
     }
 
     /**
@@ -281,7 +290,17 @@ public record RoadSign(
      * @param offsets new offsets for the road sign
      * @return a new road sign with the updated offsets
      */
-    public RoadSign withOffsets(Offsets offsets) {
-        return new RoadSign(frontSource, backSource, elements, alignment, offsets);
+    public RoadSign withOffsets(AxisValues offsets) {
+        return new RoadSign(frontSource, backSource, elements, alignment, offsets, rotation);
+    }
+
+    /**
+     * Creates a new road sign with the given rotation.
+     *
+     * @param rotation new rotation for the road sign in degrees
+     * @return a new road sign with the updated rotation
+     */
+    public RoadSign withRotation(AxisValues rotation) {
+        return new RoadSign(frontSource, backSource, elements, alignment, offsets, rotation);
     }
 }

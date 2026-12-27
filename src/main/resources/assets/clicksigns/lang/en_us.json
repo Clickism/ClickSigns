@@ -15,7 +15,11 @@
   "clicksigns.overview.offsets.x": "Left / Right",
   "clicksigns.overview.offsets.y": "Up / Down",
   "clicksigns.overview.offsets.z": "Forward / Back",
-  "clicksigns.overview.offsets.reset": "Reset",
+  "clicksigns.overview.rotation": "Rotation",
+  "clicksigns.overview.rotation.x": "Pitch (Up / Down)",
+  "clicksigns.overview.rotation.y": "Yaw (Left / Right)",
+  "clicksigns.overview.rotation.z": "Roll (Tilt)",
+  "clicksigns.overview.reset": "Reset",
 
   "clicksigns.signElements.text": "Text Element",
   "clicksigns.signElements.symbol": "Symbol Element",

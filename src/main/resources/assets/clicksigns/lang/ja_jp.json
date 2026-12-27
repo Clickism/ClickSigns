@@ -15,7 +15,11 @@
   "clicksigns.overview.offsets.x": "左右",
   "clicksigns.overview.offsets.y": "上下",
   "clicksigns.overview.offsets.z": "前後",
-  "clicksigns.overview.offsets.reset": "リセット",
+  "clicksigns.overview.rotation": "回転",
+  "clicksigns.overview.rotation.x": "上下回転",
+  "clicksigns.overview.rotation.y": "左右回転",
+  "clicksigns.overview.rotation.z": "傾き",
+  "clicksigns.overview.reset": "リセット",
 
   "clicksigns.signElements.text": "テキスト要素",
   "clicksigns.signElements.symbol": "図柄要素",

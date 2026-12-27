@@ -10,17 +10,20 @@ import de.clickism.clicksigns.sign.element.SymbolElement;
 import de.clickism.clicksigns.sign.element.TextElement;
 import de.clickism.clicksigns.ui.components.AlignmentSelector;
 import de.clickism.clicksigns.ui.components.CommonComponents;
-import de.clickism.clicksigns.ui.components.OffsetsSelector;
+import de.clickism.clicksigns.ui.components.AxisValuesSelector;
 import de.clickism.clicksigns.ui.components.sign.SignView;
 import de.clickism.clicksigns.ui.components.sign.SymbolView;
 import de.clickism.clicksigns.ui.editable.EditableRoadSign;
 import de.clickism.clicksigns.ui.screen.editor.SignEditorScreen;
 import de.clickism.clicksigns.ui.screen.template.TemplateSelectScreen;
 import de.clickism.clickui.Ref;
+import de.clickism.clickui.State;
 import de.clickism.clickui.UiColor;
 import de.clickism.clickui.UiScreen;
+import de.clickism.clickui.elements.Box;
 import de.clickism.clickui.layout.Align;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 
 import static de.clickism.clicksigns.ui.UiConstants.UI_SCALE;
 import static de.clickism.clicksigns.util.ComponentUtil.confirmWithIcon;
@@ -38,6 +41,7 @@ public class SignOverviewScreen extends UiScreen<SignOverviewScreen> implements 
 
     private final BlockPos blockPos;
     private final EditableRoadSign roadSign;
+    private final State<Boolean> showRotation = state(false);
 
     /**
      * Creates a new road sign overview screen for the given block entity.
@@ -109,7 +113,7 @@ public class SignOverviewScreen extends UiScreen<SignOverviewScreen> implements 
                     .childGap(8)
                     .growWidth()
                     .children(
-                        // Offset container
+                        // Transform container (Offsets / Rotation)
                         box()
                             .growWidth()
                             .crossAlign(Align.END)
@@ -120,12 +124,19 @@ public class SignOverviewScreen extends UiScreen<SignOverviewScreen> implements 
                                     .style(style()
                                         .backgroundColor(UiColor.BLACK_A50))
                                     .children(
-                                        // Header
-                                        smallHeader(t("clicksigns.overview.offsets")).padding(0),
+                                        // Headers
+                                        row(
+                                            tabHeader(t("clicksigns.overview.offsets"), !showRotation.get(), () -> showRotation.update(false)),
+                                            tabHeader(t("clicksigns.overview.rotation"), showRotation.get(), () -> showRotation.update(true))
+                                        ).childGap(2),
                                         // Selector
-                                        new OffsetsSelector()
-                                            .offsets(roadSign.offsets())
-                                            .onOffsetsChange(roadSign::offsets)
+                                        showRotation.get()
+                                            ? AxisValuesSelector.forRotation()
+                                                .value(roadSign.rotation())
+                                                .onValueChange(roadSign::rotation)
+                                            : AxisValuesSelector.forOffsets()
+                                                .value(roadSign.offsets())
+                                                .onValueChange(roadSign::offsets)
                                     )
                             ),
 
@@ -198,6 +209,32 @@ public class SignOverviewScreen extends UiScreen<SignOverviewScreen> implements 
                                     )
                             )
                     )
+            );
+    }
+
+    private Box tabHeader(Component text, boolean active, Runnable onClick) {
+        return box()
+            .padding(3, 2, 2, 2)
+            .growWidth()
+            .alignCenter()
+            .style(style()
+                .borderColorBottom(active ? UiColor.WHITE_A60 : UiColor.WHITE_A20)
+                .backgroundColor(UiColor.WHITE.alpha(active ? 0.12f : 0.03f))
+                .when(context -> !active, style()
+                    .whenHovered(style()
+                        .backgroundColor(UiColor.WHITE.alpha(0.08f))
+                        .borderColorBottom(UiColor.WHITE_A40))))
+            .onClick(event -> {
+                if (!active) {
+                    event.playSound();
+                    onClick.run();
+                }
+            })
+            .children(
+                text(text)
+                    .style(style()
+                        .fontScale(0.75f)
+                        .alpha(active ? 0.95f : 0.5f))
             );
     }
 }

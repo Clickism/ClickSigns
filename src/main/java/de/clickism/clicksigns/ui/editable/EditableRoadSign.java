@@ -8,7 +8,7 @@ import de.clickism.clicksigns.sign.element.SignElement;
 import de.clickism.clicksigns.sign.element.SymbolElement;
 import de.clickism.clicksigns.sign.element.TextElement;
 import de.clickism.clicksigns.sign.texture.source.TextureSource;
-import de.clickism.clicksigns.util.Offsets;
+import de.clickism.clicksigns.util.AxisValues;
 import de.clickism.clicksigns.util.Size;
 import de.clickism.clickui.layout.Point;
 
@@ -30,7 +30,8 @@ public class EditableRoadSign {
     private TextureSource frontSource;
     private TextureSource backSource;
     private Alignment alignment;
-    private Offsets offsets;
+    private AxisValues offsets;
+    private AxisValues rotation;
 
     /**
      * Creates a new EditableRoadSign with the specified properties.
@@ -145,7 +146,7 @@ public class EditableRoadSign {
      *
      * @return the offsets of the road sign
      */
-    public Offsets offsets() {
+    public AxisValues offsets() {
         return offsets;
     }
 
@@ -154,8 +155,27 @@ public class EditableRoadSign {
      *
      * @param offsets the new offsets of the road sign
      */
-    public void offsets(Offsets offsets) {
+    public void offsets(AxisValues offsets) {
         this.offsets = offsets;
+        notifyListeners();
+    }
+
+    /**
+     * Gets the rotation of the road sign in degrees.
+     *
+     * @return the rotation of the road sign
+     */
+    public AxisValues rotation() {
+        return rotation;
+    }
+
+    /**
+     * Sets the rotation of the road sign in degrees.
+     *
+     * @param rotation the new rotation of the road sign
+     */
+    public void rotation(AxisValues rotation) {
+        this.rotation = rotation;
         notifyListeners();
     }
 
@@ -368,6 +388,7 @@ public class EditableRoadSign {
         this.backSource = roadSign.backSource();
         this.alignment = roadSign.alignment();
         this.offsets = roadSign.offsets();
+        this.rotation = roadSign.rotation();
         this.elements.clear();
         // Convert elements to editable elements
         for (SignElement element : roadSign.elements()) {
@@ -386,6 +407,6 @@ public class EditableRoadSign {
         List<SignElement> fixedElements = elements.values().stream()
             .map(Editable::current)
             .toList();
-        return new RoadSign(frontSource, backSource, fixedElements, alignment, offsets);
+        return new RoadSign(frontSource, backSource, fixedElements, alignment, offsets, rotation);
     }
 }

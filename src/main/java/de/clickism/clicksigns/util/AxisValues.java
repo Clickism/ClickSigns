@@ -5,33 +5,33 @@ import de.clickism.clicksigns.serialization.codec.PacketCodec;
 import de.clickism.clicksigns.serialization.codec.TagCodec;
 
 /**
- * Represents a 3D offset in pixels along the X, Y, and Z axes.
+ * Represents integer values along the X, Y, and Z axes.
  *
- * @param x horizontal offset in pixels
- * @param y vertical offset in pixels
- * @param z depth offset in pixels
+ * @param x x-axis value
+ * @param y y-axis value
+ * @param z z-axis value
  */
-public record Offsets(
+public record AxisValues(
     int x,
     int y,
     int z
 ) {
-    public static final Offsets ZERO = new Offsets(0, 0, 0);
+    public static final AxisValues ZERO = new AxisValues(0, 0, 0);
 
     public boolean isZero() {
         return x == 0 && y == 0 && z == 0;
     }
 
-    public Offsets withX(int x) {
-        return new Offsets(x, y, z);
+    public AxisValues withX(int x) {
+        return new AxisValues(x, y, z);
     }
 
-    public Offsets withY(int y) {
-        return new Offsets(x, y, z);
+    public AxisValues withY(int y) {
+        return new AxisValues(x, y, z);
     }
 
-    public Offsets withZ(int z) {
-        return new Offsets(x, y, z);
+    public AxisValues withZ(int z) {
+        return new AxisValues(x, y, z);
     }
 
     public boolean isWithinBounds(int min, int max) {
@@ -40,7 +40,7 @@ public record Offsets(
             && z >= min && z <= max;
     }
 
-    public static CommonCodec<Offsets> codec() {
+    public static CommonCodec<AxisValues> codec() {
         return CommonCodec.of(
             TagCodec.of(
                 (writer, value) -> {
@@ -48,7 +48,7 @@ public record Offsets(
                     writer.putInt("y", value.y);
                     writer.putInt("z", value.z);
                 },
-                reader -> new Offsets(
+                reader -> new AxisValues(
                     reader.getInt("x").orElse(0),
                     reader.getInt("y").orElse(0),
                     reader.getInt("z").orElse(0)
@@ -60,7 +60,7 @@ public record Offsets(
                     buffer.writeInt(value.y);
                     buffer.writeInt(value.z);
                 },
-                buffer -> new Offsets(
+                buffer -> new AxisValues(
                     buffer.readInt(),
                     buffer.readInt(),
                     buffer.readInt()

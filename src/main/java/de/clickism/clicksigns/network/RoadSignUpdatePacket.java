@@ -129,6 +129,11 @@ public record RoadSignUpdatePacket(
             ClickSigns.LOGGER.warn("Player {} tried to send a road sign with invalid offsets ({}).", player.getName().getString(), roadSign.offsets());
             return false;
         }
+        // Check rotation is within bounds
+        if (!roadSign.rotation().isWithinBounds(RoadSign.MIN_ROTATION, RoadSign.MAX_ROTATION)) {
+            ClickSigns.LOGGER.warn("Player {} tried to send a road sign with invalid rotation ({}).", player.getName().getString(), roadSign.rotation());
+            return false;
+        }
         // Check declared size is within bounds
         if (!isSizeWithinBonuds(roadSign.frontSource().declaredSize(), RoadSign.MIN_SIGN_SIZE, RoadSign.MAX_SIGN_SIZE)) {
             return false;
