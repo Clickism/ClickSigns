@@ -5,8 +5,6 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import de.clickism.clicksigns.sign.texture.Texture;
 import de.clickism.clicksigns.util.Scale;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.core.Direction;
-import org.joml.Vector3f;
 
 /**
  * A utility class for rendering textures and solid colors in a given render context.
@@ -129,23 +127,21 @@ public class TextureRenderer {
      * Creates a vertex with the given positions and UV coordinates
      */
     private void vertex(VertexConsumer buffer, PoseStack.Pose pose, float x, float y, float u, float v, int clr) {
-        var xAxis = context.direction().getAxis() == Direction.Axis.X;
-
+        // Use a constant world-space Z normal to avoid harsh directional diffuse shading across rotations
         //? if >=1.21.1 {
         buffer.addVertex(pose.pose(), x, y, 0)
             .setColor(clr)
             .setUv(u, v)
             .setOverlay(OverlayTexture.NO_OVERLAY)
             .setLight(context.light())
-            .setNormal(pose, xAxis ? 1 : 0, 0, xAxis ? 0 : 1);
+            .setNormal(0, 0, 1);
         //?} else {
-        /*var normal = pose.normal().transform(new Vector3f(xAxis ? 1 : 0, 0, xAxis ? 0 : 1)).normalize();
-        buffer.vertex(pose.pose(), x, y, 0)
+        /*buffer.vertex(pose.pose(), x, y, 0)
             .color(clr)
             .uv(u, v)
             .overlayCoords(OverlayTexture.NO_OVERLAY)
             .uv2(context.light())
-            .normal(normal.x(), normal.y(), normal.z())
+            .normal(0, 0, 1)
             .endVertex();
         *///?}
     }
